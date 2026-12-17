@@ -57,7 +57,9 @@ namespace Ptcgl.ModManager
             {
                 if (IsPortable)
                 {
-                    return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PTCGL.ModManager");
+                    // Green/portable: settings live next to the exe, so deleting the manager
+                    // folder removes everything the manager itself created.
+                    return RepoRoot;
                 }
                 return Path.Combine(RepoRoot, "build", "manager");
             }
@@ -103,7 +105,7 @@ namespace Ptcgl.ModManager
             else
             {
                 // First run on a new machine: use the built-in proxy preset. If the game
-                // already has a plugin config with Network values, inherit those instead so
+                // already has a plugin config with non-empty Network values, inherit those so
                 // existing users keep their own settings.
                 ProxyUrl = DefaultProxyUrl;
                 NoProxy = DefaultNoProxy;
@@ -112,11 +114,16 @@ namespace Ptcgl.ModManager
                 {
                     var cfg = ReadConfig(gameDir);
                     string v;
-                    if (TryGetIni(cfg, "Network", "ProxyUrl", out v)) ProxyUrl = v ?? "";
-                    if (TryGetIni(cfg, "Network", "NoProxy", out v)) NoProxy = v ?? "";
+                    if (TryGetIni(cfg, "Network", "ProxyUrl", out v) && !string.IsNullOrWhiteSpace(v)) ProxyUrl = v.Trim();
+                    if (TryGetIni(cfg, "Network", "NoProxy", out v) && !string.IsNullOrWhiteSpace(v)) NoProxy = v.Trim();
                 }
-                SaveSettings();
             }
+
+            // Older versions could save an empty settings.ini (e.g. inherited from a blank
+            // plugin config); always fall back to the built-in preset when values are empty.
+            if (string.IsNullOrWhiteSpace(ProxyUrl)) ProxyUrl = DefaultProxyUrl;
+            if (string.IsNullOrWhiteSpace(NoProxy)) NoProxy = DefaultNoProxy;
+            SaveSettings();
         }
 
         public static string FindRepoRootFrom(string exeDir)
@@ -427,7 +434,7 @@ namespace Ptcgl.ModManager
                 try
                 {
                     var backupBase = IsPortable
-                        ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PTCGL.ModManager", "backups")
+                        ? Path.Combine(RepoRoot, "backups")
                         : Path.Combine(RepoRoot, "build", "backups");
                     var backupRoot = Path.Combine(backupBase, "manager-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
                     Directory.CreateDirectory(backupRoot);

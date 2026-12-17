@@ -1,5 +1,17 @@
 # 更新日志
 
+## v0.3.6 — 2026-12-17
+
+### 修复 / 变更
+
+- **修复全新电脑代理栏空白**：旧版本可能已生成内容为空的 `settings.ini`（继承空白插件配置），
+  导致新版本不再填入默认值；现当 `ProxyUrl`/`NoProxy` 为空时一律回退内置预设
+  `http://127.0.0.1:7890` / `cdn.studio-prod.pokemon.com`，并忽略已有游戏配置中的空白值。
+- **管理器完全绿色化**：便携模式下设置与备份改存放到程序目录
+  （`settings.ini`、`backups\`），不再写入 `%APPDATA%` / `%LOCALAPPDATA%`；
+  删除管理器文件夹即无残留（旧版本留下的 `%APPDATA%\PTCGL.ModManager` 与
+  `%LOCALAPPDATA%\PTCGL.ModManager` 可手动删除）。
+
 ## v0.3.5 — 2026-12-17
 
 ### 变更

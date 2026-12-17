@@ -17,7 +17,7 @@ BepInEx 与插件目录中，可随时卸载恢复原版。
 二、按钮说明
 ------------
 - 安装汉化（含 BepInEx）：缺少 BepInEx 或插件时自动安装；包内插件版本变化时覆盖更新（旧插件会备份到
-  %LOCALAPPDATA%\PTCGL.ModManager\backups）；同版本重复点击不会清除卡图缓存。
+  程序目录\backups）；同版本重复点击不会清除卡图缓存。
 - 卸载汉化（含 BepInEx）：删除汉化插件，并移除由本工具安装的 BepInEx（winhttp.dll、doorstop 配置、
   BepInEx 目录），游戏目录恢复原版。若 BepInEx 是你自行安装的（没有本工具的安装标记），则只删插件、保留 BepInEx。
   改用 Quaxly 或不再使用本汉化时使用此项。
@@ -41,7 +41,7 @@ BepInEx 与插件目录中，可随时卸载恢复原版。
 五、配置文件位置
 ----------------
 - 游戏插件配置：<游戏目录>\BepInEx\config\ptcgl.zh-cn.mod.cfg
-- 管理器设置（代理等）：%APPDATA%\PTCGL.ModManager\settings.ini
+- 管理器设置（代理等）：程序目录\settings.ini（与 PTCGL.ModManager.exe 同目录，绿色保存）
 - 日志：<游戏目录>\BepInEx\LogOutput.log
 
 六、免责声明与许可
