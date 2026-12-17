@@ -398,6 +398,21 @@ namespace Ptcgl.ModManager
                 throw new InvalidOperationException("未找到已构建的插件（payload\\plugin 或 build\\out\\plugins\\PTCGL.ChineseMod）。请确认发布包完整解压，或先运行 scripts\\build.ps1。");
             }
             var pluginDir = PluginDir(gameDir);
+
+            // Keep the downloaded Chinese card-image cache across plugin updates.
+            string cacheBackup = null;
+            var cacheDir = Path.Combine(pluginDir, "cards-cache");
+            if (Directory.Exists(cacheDir))
+            {
+                try
+                {
+                    cacheBackup = pluginDir + ".cards-cache.tmp";
+                    if (Directory.Exists(cacheBackup)) Directory.Delete(cacheBackup, true);
+                    Directory.Move(cacheDir, cacheBackup);
+                }
+                catch { cacheBackup = null; }
+            }
+
             if (Directory.Exists(pluginDir))
             {
                 try
@@ -413,14 +428,59 @@ namespace Ptcgl.ModManager
                 Directory.Delete(pluginDir, true);
             }
             CopyDirectory(PluginSource, pluginDir);
+
+            if (cacheBackup != null)
+            {
+                try
+                {
+                    if (!Directory.Exists(cacheDir)) Directory.Move(cacheBackup, cacheDir);
+                }
+                catch { }
+            }
         }
 
         private void EnsurePlugin(string gameDir)
         {
             var pluginDir = PluginDir(gameDir);
-            if (!File.Exists(Path.Combine(pluginDir, "PTCGL.Plugin.dll")))
+            var installed = Path.Combine(pluginDir, "PTCGL.Plugin.dll");
+            var source = Path.Combine(PluginSource, "PTCGL.Plugin.dll");
+            if (!File.Exists(installed))
             {
                 CopyPluginFresh(gameDir);
+                return;
+            }
+
+            // Already installed: only overwrite when the payload is a different build.
+            // This keeps cards-cache / untranslated diagnostics intact for same-version reinstalls.
+            try
+            {
+                if (!File.Exists(source) || !FilesEqual(installed, source))
+                {
+                    CopyPluginFresh(gameDir);
+                }
+            }
+            catch
+            {
+                CopyPluginFresh(gameDir);
+            }
+        }
+
+        private static bool FilesEqual(string a, string b)
+        {
+            var fa = new FileInfo(a);
+            var fb = new FileInfo(b);
+            if (fa.Length != fb.Length) return false;
+            using (var sha = System.Security.Cryptography.SHA256.Create())
+            using (var sa = File.OpenRead(a))
+            using (var sb = File.OpenRead(b))
+            {
+                var ha = sha.ComputeHash(sa);
+                var hb = sha.ComputeHash(sb);
+                for (var i = 0; i < ha.Length; i++)
+                {
+                    if (ha[i] != hb[i]) return false;
+                }
+                return true;
             }
         }
 
@@ -439,8 +499,8 @@ namespace Ptcgl.ModManager
             }
         }
 
-        /// <summary>开启汉化：必要时自动安装 BepInEx/插件，移除 disabled 标记并启用配置。</summary>
-        public string EnableLocalization()
+        /// <summary>安装汉化：必要时安装 BepInEx 与插件（负载版本变化时更新插件），并启用配置。</summary>
+        public string InstallLocalization()
         {
             RequireNotRunning();
             var gameDir = RequireGameDir();
@@ -450,53 +510,10 @@ namespace Ptcgl.ModManager
             var marker = Path.Combine(PluginDir(gameDir), DisabledFileName);
             if (File.Exists(marker)) File.Delete(marker);
             WriteConfig(gameDir, true, true);
-            return "汉化已开启。请直接启动 Pokemon TCG Live.exe（不要经由 Quaxly 启动器）。";
+            return "汉化已安装并启用。请直接启动 Pokemon TCG Live.exe（不要经由 Quaxly 启动器）。";
         }
 
-        /// <summary>关闭汉化：写入 disabled 标记并关闭配置开关（保留 BepInEx 与插件文件，便于随时再开启）。</summary>
-        public string DisableLocalization()
-        {
-            RequireNotRunning();
-            var gameDir = RequireGameDir();
-            SaveSettings();
-            var pluginDir = PluginDir(gameDir);
-            if (File.Exists(Path.Combine(pluginDir, "PTCGL.Plugin.dll")))
-            {
-                File.WriteAllText(Path.Combine(pluginDir, DisabledFileName), "disabled by PTCGL.ModManager\r\n", new UTF8Encoding(false));
-                WriteConfig(gameDir, false, false);
-                return "已切换为原版模式（汉化插件已禁用，文件仍保留，可随时重新开启）。";
-            }
-            return "当前未安装汉化插件，游戏本身即为原版。";
-        }
-
-        /// <summary>重新安装汉化：用 build\out 中的最新插件覆盖安装，清除禁用标记并启用配置。</summary>
-        public string ReinstallLocalization()
-        {
-            RequireNotRunning();
-            var gameDir = RequireGameDir();
-            SaveSettings();
-            EnsureBepInEx(gameDir);
-            CopyPluginFresh(gameDir);
-            WriteConfig(gameDir, true, true);
-            return "已重新安装并启用汉化（最新构建产物已复制到 BepInEx\\plugins\\" + PluginFolderName + "）。";
-        }
-
-        /// <summary>仅卸载插件目录，保留 BepInEx。</summary>
-        public string UninstallPluginOnly()
-        {
-            RequireNotRunning();
-            var gameDir = RequireGameDir();
-            SaveSettings();
-            var pluginDir = PluginDir(gameDir);
-            if (Directory.Exists(pluginDir))
-            {
-                Directory.Delete(pluginDir, true);
-                return "已卸载汉化插件（BepInEx 保留）。可随时点击“重新安装汉化”。";
-            }
-            return "汉化插件目录不存在，无需卸载。";
-        }
-
-        /// <summary>完整卸载：移除插件目录，并移除由本工具/脚本安装的 BepInEx 文件（依赖标记文件）。</summary>
+        /// <summary>卸载汉化（含 BepInEx）：移除插件目录，并移除由本工具/脚本安装的 BepInEx 文件（依赖标记文件）。</summary>
         public string UninstallAll()
         {
             RequireNotRunning();

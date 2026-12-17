@@ -4,9 +4,9 @@
 不修改 `Pokemon TCG Live.exe` 与任何原始游戏文件；BepInEx 插件、翻译数据、字体包全部位于游戏目录下独立的
 `BepInEx/plugins/PTCGL.ChineseMod/` 中，可一键卸载。
 
-> 当前版本：**v0.3.1**（2026-12-17 构建）。已完成：环境/旧项目/Quaxly 方案分析、BepInEx 5 插件框架、界面文本汉化、
+> 当前版本：**v0.3.2**（2026-12-17 构建）。已完成：环境/旧项目/Quaxly 方案分析、BepInEx 5 插件框架、界面文本汉化、
 > 启动页/语言选择汉化、中文字体加载与字体门控、卡牌数据库文本汉化、可选游戏进程代理配置、未翻译文本/记号不一致导出、
-> **图形化管理器 `PTCGL.ModManager.exe`（一键切换汉化/原版、重新安装、卸载、代理设置）**、**全部 211 条缺失卡名补译**、
+> **图形化管理器 `PTCGL.ModManager.exe`（一键安装汉化 / 卸载汉化（含 BepInEx）、代理设置）**、**全部 211 条缺失卡名补译**、
 > **卡牌卡图（卡面图片）中文化（从 Quaxly 兼容清单服务器下载中文卡图资源包替换英文卡图，失败自动回退英文）**。
 > 尚未实现：完整 Updater 差异报告、C# 版 ExtractText/CompareDatabase/ValidateTranslation 工具、文本溢出微调；
 > 招式名（缺 3,956 条唯一文本）与招式/卡牌效果文本（缺 3,465 条唯一文本）待分批翻译。
@@ -63,19 +63,16 @@ PTCGL-ModDev/
 └── THIRD-PARTY-NOTICES.md
 ```
 
-## 图形化管理器（切换汉化 / 原版 / 重装 / 卸载）
+## 图形化管理器（安装 / 卸载）
 
 双击项目根目录的 `启动汉化管理器.cmd`（或 `PTCGL.ModManager.exe`）打开窗口：
 
-- 状态区：游戏目录、游戏进程、BepInEx、汉化插件、词典版本、当前汉化状态（汉化已启用 / 汉化已关闭（原版模式）/ 未安装（原版））。
+- 状态区：游戏目录、游戏进程、BepInEx、汉化插件、词典版本、当前汉化状态。
 - 按钮：
-  - **开启汉化 / 启用**：缺少 BepInEx 或插件时自动从项目内资源安装，移除 `disabled` 标记，写入启用配置；
-  - **关闭汉化（原版）**：在插件目录写入 `disabled` 标记并关闭配置开关（此时插件不加载译文、不设置代理、不打任何补丁，游戏按原版运行；文件保留，可随时重新开启）；
-  - **重新安装汉化**：用 `build\out` 中最新构建产物覆盖安装并启用；
-  - **仅卸载汉化插件**：删除插件目录（保留 BepInEx）；
-  - **完整卸载（含 BepInEx）**：删除插件目录及由本工具安装的 BepInEx 文件，恢复原版游戏目录；
+  - **安装汉化（含 BepInEx）**：缺少 BepInEx 或插件时自动安装；插件版本变化时用最新构建覆盖（旧插件备份）；写入启用配置；
+  - **卸载汉化（含 BepInEx）**：删除插件的，并移除由本工具安装的 BepInEx 文件，游戏目录恢复原版（改用 Quaxly 前使用此项）；
   - **保存代理设置**：编辑并保存 `ProxyUrl` / `NoProxy`（重启游戏后生效；管理器首次运行会自动继承现有配置中的代理设置）。
-- 支持命令行（便于脚本/自动化）：`PTCGL.ModManager.exe --status | --enable | --disable | --reinstall | --uninstall-plugin | --uninstall-all | --set-proxy <url> <noProxy>`。
+- 支持命令行（便于脚本/自动化）：`PTCGL.ModManager.exe --status | --install | --uninstall | --set-proxy <url> <noProxy>`。
 
 ## 快速开始
 
@@ -117,7 +114,7 @@ powershell -ExecutionPolicy Bypass -File scripts\package-release.ps1
 生成 `dist\PTCGL.ModManager-<版本>\` 与 `dist\PTCGL.ModManager-<版本>.zip`（含 `.sha256`）。压缩包为方案 A 便携布局：
 
 ```text
-PTCGL.ModManager-0.3.1/
+PTCGL.ModManager-0.3.2/
 ├── PTCGL.ModManager.exe        # 无需 .NET SDK；Win10/11 自带 .NET Framework 4.x
 ├── 启动汉化管理器.cmd
 ├── payload/plugin/             # 游戏插件（DLL、译文、中文字体包）

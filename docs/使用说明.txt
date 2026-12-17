@@ -10,20 +10,17 @@ BepInEx 与插件目录中，可随时卸载恢复原版。
 1. 将压缩包完整解压到任意文件夹（不要只把 exe 单独拷出来，payload 目录必须与 exe 放在一起）。
 2. 若游戏正在运行，请先完全关闭。
 3. 双击 "启动汉化管理器.cmd"（或直接运行 PTCGL.ModManager.exe）。
-4. 点击“开启汉化 / 启用”：首次会自动安装随包附带的 BepInEx 5.4.23.6 与汉化插件到游戏目录。
+4. 点击“安装汉化（含 BepInEx）”：首次会自动安装随包附带的 BepInEx 5.4.23.6 与汉化插件到游戏目录。
 5. 直接启动游戏 Pokemon TCG Live.exe（不要经由 Quaxly 启动器）。首次进入主菜单/卡组时会下载
    中文卡图资源包并缓存到 BepInEx\plugins\PTCGL.ChineseMod\cards-cache\，之后直接读缓存。
 
 二、按钮说明
 ------------
-- 开启汉化 / 启用：安装（如缺失）并启用汉化插件。
-- 关闭汉化（原版）：写入 disabled 标记并关闭配置开关，游戏按原版运行；文件保留，可随时再开启。
-- 重新安装汉化：用发布包内的最新插件覆盖安装并启用（旧插件会备份到
-  %LOCALAPPDATA%\PTCGL.ModManager\backups）。
-- 仅卸载汉化插件：只删除 BepInEx\plugins\PTCGL.ChineseMod，保留 BepInEx 框架及其它插件。
-- 完整卸载（含 BepInEx）：删除汉化插件，并移除由本工具安装的 BepInEx（winhttp.dll、doorstop 配置、
-  BepInEx 目录）。若 BepInEx 是你自行安装的（没有本工具的安装标记），则只删插件、保留 BepInEx。
-  一般“不再使用本汉化”或“改用 Quaxly”时选完整卸载；只想暂时恢复原版可选“关闭汉化（原版）”。
+- 安装汉化（含 BepInEx）：缺少 BepInEx 或插件时自动安装；包内插件版本变化时覆盖更新（旧插件会备份到
+  %LOCALAPPDATA%\PTCGL.ModManager\backups）；同版本重复点击不会清除卡图缓存。
+- 卸载汉化（含 BepInEx）：删除汉化插件，并移除由本工具安装的 BepInEx（winhttp.dll、doorstop 配置、
+  BepInEx 目录），游戏目录恢复原版。若 BepInEx 是你自行安装的（没有本工具的安装标记），则只删插件、保留 BepInEx。
+  改用 Quaxly 或不再使用本汉化时使用此项。
 
 三、网络代理（可选）
 --------------------

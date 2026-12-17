@@ -44,18 +44,11 @@ namespace Ptcgl.ModManager
                     case "--status":
                         PrintStatus(core.GetStatus());
                         return 0;
+                    case "--install":
                     case "--enable":
-                        Console.WriteLine(core.EnableLocalization());
+                        Console.WriteLine(core.InstallLocalization());
                         return 0;
-                    case "--disable":
-                        Console.WriteLine(core.DisableLocalization());
-                        return 0;
-                    case "--reinstall":
-                        Console.WriteLine(core.ReinstallLocalization());
-                        return 0;
-                    case "--uninstall-plugin":
-                        Console.WriteLine(core.UninstallPluginOnly());
-                        return 0;
+                    case "--uninstall":
                     case "--uninstall-all":
                         Console.WriteLine(core.UninstallAll());
                         return 0;
@@ -66,7 +59,7 @@ namespace Ptcgl.ModManager
                         return 0;
                     case "--help":
                     case "-h":
-                        Console.WriteLine("用法: PTCGL.ModManager.exe [--status | --enable | --disable | --reinstall | --uninstall-plugin | --uninstall-all | --set-proxy <url> <noProxy>]");
+                        Console.WriteLine("用法: PTCGL.ModManager.exe [--status | --install | --uninstall | --set-proxy <url> <noProxy>]");
                         Console.WriteLine("不带参数时打开图形界面。");
                         return 0;
                     default:
@@ -104,7 +97,7 @@ namespace Ptcgl.ModManager
 
         private Label _lblGameDir, _lblProcess, _lblBepInEx, _lblPlugin, _lblState, _lblVersion, _lblMessage;
         private TextBox _txtProxy, _txtNoProxy;
-        private Button _btnEnable, _btnDisable, _btnReinstall, _btnUninstallPlugin, _btnUninstallAll, _btnSaveProxy, _btnOpenDir, _btnOpenLog, _btnRefresh;
+        private Button _btnInstall, _btnUninstall, _btnSaveProxy, _btnOpenDir, _btnOpenLog, _btnRefresh;
 
         public MainForm(ModManagerCore core)
         {
@@ -117,7 +110,7 @@ namespace Ptcgl.ModManager
         {
             Text = "PTCGL 简体中文汉化管理器";
             Font = new Font("Microsoft YaHei UI", 9.5f);
-            ClientSize = new Size(760, 590);
+            ClientSize = new Size(760, 540);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
@@ -131,7 +124,7 @@ namespace Ptcgl.ModManager
             };
             Controls.Add(header);
 
-            var statusBox = new GroupBox { Text = "当前状态", Location = new Point(20, 52), Size = new Size(720, 196) };
+            var statusBox = new GroupBox { Text = "当前状态", Location = new Point(20, 52), Size = new Size(720, 186) };
             Controls.Add(statusBox);
 
             _lblGameDir = AddRow(statusBox, "游戏目录：", 26);
@@ -148,25 +141,22 @@ namespace Ptcgl.ModManager
             };
             statusBox.Controls.Add(_lblState);
 
-            var opsBox = new GroupBox { Text = "汉化控制（切换汉化 / 原版）", Location = new Point(20, 258), Size = new Size(720, 126) };
+            var opsBox = new GroupBox { Text = "汉化安装 / 卸载", Location = new Point(20, 248), Size = new Size(720, 86) };
             Controls.Add(opsBox);
 
-            _btnEnable = MakeButton(opsBox, "开启汉化 / 启用", new Point(18, 28), new Size(150, 36), (s, e) => SafeRun(() => _core.EnableLocalization()));
-            _btnDisable = MakeButton(opsBox, "关闭汉化（原版）", new Point(178, 28), new Size(150, 36), (s, e) => SafeRun(() => _core.DisableLocalization()));
-            _btnReinstall = MakeButton(opsBox, "重新安装汉化", new Point(338, 28), new Size(150, 36), (s, e) => ConfirmRun("将用最新构建产物覆盖安装汉化插件并启用，确定继续？", () => _core.ReinstallLocalization()));
-            _btnUninstallPlugin = MakeButton(opsBox, "仅卸载汉化插件", new Point(18, 74), new Size(150, 36), (s, e) => ConfirmRun("将删除 BepInEx\\plugins\\PTCGL.ChineseMod（保留 BepInEx），确定继续？", () => _core.UninstallPluginOnly()));
-            _btnUninstallAll = MakeButton(opsBox, "完整卸载（含 BepInEx）", new Point(178, 74), new Size(190, 36), (s, e) => ConfirmRun("将删除汉化插件以及由本 Mod 安装的 BepInEx，恢复原版游戏目录。确定继续？", () => _core.UninstallAll()));
+            _btnInstall = MakeButton(opsBox, "安装汉化（含 BepInEx）", new Point(18, 28), new Size(220, 36), (s, e) => SafeRun(() => _core.InstallLocalization()));
+            _btnUninstall = MakeButton(opsBox, "卸载汉化（含 BepInEx）", new Point(252, 28), new Size(220, 36), (s, e) => ConfirmRun("将删除汉化插件以及由本 Mod 安装的 BepInEx，游戏恢复原版。\r\n（若之后要用 Quaxly，也需要这样完全卸载）\r\n确定继续？", () => _core.UninstallAll()));
 
             var hint = new Label
             {
-                Text = "提示：开启/关闭/重新安装后需重启游戏；请直接启动 Pokemon TCG Live.exe，不要通过 Quaxly 启动器启动本 Mod。切换使用 Quaxly 汉化前建议先“完整卸载”。",
-                Location = new Point(378, 78),
-                Size = new Size(330, 44),
+                Text = "提示：安装后需重启游戏，直接启动 Pokemon TCG Live.exe。\r\n改用 Quaxly 前请先点击“卸载汉化（含 BepInEx）”。",
+                Location = new Point(486, 22),
+                Size = new Size(226, 48),
                 ForeColor = Color.DimGray
             };
             opsBox.Controls.Add(hint);
 
-            var proxyBox = new GroupBox { Text = "网络代理（可选，仅对游戏进程生效，修改后需重启游戏）", Location = new Point(20, 392), Size = new Size(720, 108) };
+            var proxyBox = new GroupBox { Text = "网络代理（可选，仅对游戏进程生效，修改后需重启游戏）", Location = new Point(20, 344), Size = new Size(720, 108) };
             Controls.Add(proxyBox);
 
             proxyBox.Controls.Add(new Label { Text = "代理地址：", Location = new Point(18, 32), AutoSize = true });
@@ -181,15 +171,15 @@ namespace Ptcgl.ModManager
 
             _btnSaveProxy = MakeButton(proxyBox, "保存代理设置", new Point(584, 42), new Size(120, 32), (s, e) => SafeRun(() => _core.SaveProxySettings(_txtProxy.Text, _txtNoProxy.Text)));
 
-            _btnOpenDir = MakeButton(this, "打开游戏目录", new Point(20, 514), new Size(120, 32), (s, e) => OpenPath(_core.FindGameDir()));
-            _btnOpenLog = MakeButton(this, "打开日志", new Point(148, 514), new Size(100, 32), (s, e) =>
+            _btnOpenDir = MakeButton(this, "打开游戏目录", new Point(20, 466), new Size(120, 32), (s, e) => OpenPath(_core.FindGameDir()));
+            _btnOpenLog = MakeButton(this, "打开日志", new Point(148, 466), new Size(100, 32), (s, e) =>
             {
                 var dir = _core.FindGameDir();
                 if (dir != null) OpenPath(Path.Combine(dir, "BepInEx", "LogOutput.log"));
             });
-            _btnRefresh = MakeButton(this, "刷新状态", new Point(256, 514), new Size(100, 32), (s, e) => RefreshStatus());
+            _btnRefresh = MakeButton(this, "刷新状态", new Point(256, 466), new Size(100, 32), (s, e) => RefreshStatus());
 
-            _lblMessage = new Label { Location = new Point(370, 520), Size = new Size(370, 24), ForeColor = Color.DimGray, Text = "就绪" };
+            _lblMessage = new Label { Location = new Point(370, 472), Size = new Size(370, 24), ForeColor = Color.DimGray, Text = "就绪" };
             Controls.Add(_lblMessage);
         }
 

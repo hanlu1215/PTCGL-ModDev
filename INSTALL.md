@@ -13,26 +13,20 @@
 
 | 按钮 | 效果 |
 | --- | --- |
-| 开启汉化 / 启用 | 确保 BepInEx 与插件已安装，移除 `disabled` 标记，配置启用（首次缺文件会自动从项目内安装） |
-| 关闭汉化（原版） | 写入 `disabled` 标记并关闭配置开关；插件不加载译文/字体/代理/补丁，游戏按原版运行（BepInEx 仍随进程加载但无操作），可随时再开启 |
-| 重新安装汉化 | 用 `build\out\plugins\PTCGL.ChineseMod` 最新构建覆盖安装并启用 |
-| 仅卸载汉化插件 | 删除插件目录，保留 BepInEx |
-| 完整卸载（含 BepInEx） | 删除插件及由本工具安装的 BepInEx（`winhttp.dll`、`doorstop_config.ini`、`.doorstop_version`、`BepInEx\`），游戏目录恢复安装前状态 |
+| 安装汉化（含 BepInEx） | 确保 BepInEx 与插件已安装（缺失时自动从项目/发布包内资源安装），插件版本变化时覆盖更新，移除 `disabled` 标记并启用配置 |
+| 卸载汉化（含 BepInEx） | 删除插件及由本工具安装的 BepInEx（`winhttp.dll`、`doorstop_config.ini`、`.doorstop_version`、`BepInEx\`），游戏目录恢复安装前状态。若 BepInEx 是自行安装的（无安装标记），则只删插件、保留 BepInEx |
 | 保存代理设置 | 保存 `ProxyUrl` / `NoProxy` 到管理器设置与游戏插件配置（重启游戏生效）；首次运行自动继承已有配置中的代理值 |
 
 命令行也可调用（便于自动化/脚本）：
 
 ```powershell
 .\PTCGL.ModManager.exe --status
-.\PTCGL.ModManager.exe --disable        # 切换原版
-.\PTCGL.ModManager.exe --enable         # 开启汉化（必要时自动安装）
-.\PTCGL.ModManager.exe --reinstall      # 重新汉化（覆盖最新构建产物）
-.\PTCGL.ModManager.exe --uninstall-plugin
-.\PTCGL.ModManager.exe --uninstall-all
+.\PTCGL.ModManager.exe --install        # 安装/启用汉化（必要时自动安装 BepInEx 与插件）
+.\PTCGL.ModManager.exe --uninstall      # 卸载汉化（含由本工具安装的 BepInEx）
 .\PTCGL.ModManager.exe --set-proxy http://127.0.0.1:7890 cdn.studio-prod.pokemon.com
 ```
 
-游戏运行时管理器会拒绝修改（请先完全关闭游戏）。使用 Quaxly 汉化前建议先执行“完整卸载”，避免两套注入宿主冲突。
+游戏运行时管理器会拒绝修改（请先完全关闭游戏）。使用 Quaxly 前请先执行“卸载汉化（含 BepInEx）”，避免两套注入宿主冲突。
 
 ## 3. 手动安装（脚本）
 
