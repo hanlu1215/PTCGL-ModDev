@@ -1,0 +1,287 @@
+using System;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Windows.Forms;
+
+namespace Ptcgl.ModManager
+{
+    internal static class Program
+    {
+        [DllImport("kernel32.dll")]
+        private static extern IntPtr GetConsoleWindow();
+
+        [DllImport("user32.dll")]
+        private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+        [STAThread]
+        private static int Main(string[] args)
+        {
+            var exeDir = AppDomain.CurrentDomain.BaseDirectory;
+            var core = new ModManagerCore(ModManagerCore.FindRepoRootFrom(exeDir));
+
+            if (args != null && args.Length > 0)
+            {
+                return RunCli(core, args);
+            }
+
+            var hwnd = GetConsoleWindow();
+            if (hwnd != IntPtr.Zero) ShowWindow(hwnd, 0);
+
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+            Application.Run(new MainForm(core));
+            return 0;
+        }
+
+        private static int RunCli(ModManagerCore core, string[] args)
+        {
+            try
+            {
+                switch (args[0].ToLowerInvariant())
+                {
+                    case "--status":
+                        PrintStatus(core.GetStatus());
+                        return 0;
+                    case "--enable":
+                        Console.WriteLine(core.EnableLocalization());
+                        return 0;
+                    case "--disable":
+                        Console.WriteLine(core.DisableLocalization());
+                        return 0;
+                    case "--reinstall":
+                        Console.WriteLine(core.ReinstallLocalization());
+                        return 0;
+                    case "--uninstall-plugin":
+                        Console.WriteLine(core.UninstallPluginOnly());
+                        return 0;
+                    case "--uninstall-all":
+                        Console.WriteLine(core.UninstallAll());
+                        return 0;
+                    case "--set-proxy":
+                        var proxy = args.Length > 1 ? args[1] : "";
+                        var noProxy = args.Length > 2 ? args[2] : "";
+                        Console.WriteLine(core.SaveProxySettings(proxy, noProxy));
+                        return 0;
+                    case "--help":
+                    case "-h":
+                        Console.WriteLine("用法: PTCGL.ModManager.exe [--status | --enable | --disable | --reinstall | --uninstall-plugin | --uninstall-all | --set-proxy <url> <noProxy>]");
+                        Console.WriteLine("不带参数时打开图形界面。");
+                        return 0;
+                    default:
+                        Console.Error.WriteLine("未知参数: " + args[0]);
+                        return 2;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine("错误: " + ex.Message);
+                return 1;
+            }
+        }
+
+        private static void PrintStatus(ManagerStatus st)
+        {
+            Console.WriteLine("GAME_DIR=" + (st.GameDir ?? ""));
+            Console.WriteLine("GAME_FOUND=" + st.GameFound);
+            Console.WriteLine("GAME_RUNNING=" + st.GameRunning);
+            Console.WriteLine("BEPINEX_INSTALLED=" + st.BepInExInstalled);
+            Console.WriteLine("PLUGIN_INSTALLED=" + st.PluginInstalled);
+            Console.WriteLine("DISABLED_MARKER=" + st.DisabledMarker);
+            Console.WriteLine("UI_ENABLED=" + st.UiEnabled);
+            Console.WriteLine("CARD_ENABLED=" + st.CardEnabled);
+            Console.WriteLine("PROXY_URL=" + (st.ProxyUrl ?? ""));
+            Console.WriteLine("NO_PROXY=" + (st.NoProxy ?? ""));
+            Console.WriteLine("TRANSLATION_VERSION=" + (st.TranslationVersion ?? ""));
+            Console.WriteLine("STATE=" + st.StateText);
+        }
+    }
+
+    internal sealed class MainForm : Form
+    {
+        private readonly ModManagerCore _core;
+
+        private Label _lblGameDir, _lblProcess, _lblBepInEx, _lblPlugin, _lblState, _lblVersion, _lblMessage;
+        private TextBox _txtProxy, _txtNoProxy;
+        private Button _btnEnable, _btnDisable, _btnReinstall, _btnUninstallPlugin, _btnUninstallAll, _btnSaveProxy, _btnOpenDir, _btnOpenLog, _btnRefresh;
+
+        public MainForm(ModManagerCore core)
+        {
+            _core = core;
+            BuildUi();
+            RefreshStatus();
+        }
+
+        private void BuildUi()
+        {
+            Text = "PTCGL 简体中文汉化管理器";
+            Font = new Font("Microsoft YaHei UI", 9.5f);
+            ClientSize = new Size(760, 590);
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            MaximizeBox = false;
+            StartPosition = FormStartPosition.CenterScreen;
+
+            var header = new Label
+            {
+                Text = "Pokémon TCG Live 简体中文汉化 · 安装/切换/卸载管理",
+                Font = new Font("Microsoft YaHei UI", 12f, FontStyle.Bold),
+                Location = new Point(20, 14),
+                AutoSize = true
+            };
+            Controls.Add(header);
+
+            var statusBox = new GroupBox { Text = "当前状态", Location = new Point(20, 52), Size = new Size(720, 196) };
+            Controls.Add(statusBox);
+
+            _lblGameDir = AddRow(statusBox, "游戏目录：", 26);
+            _lblProcess = AddRow(statusBox, "游戏进程：", 50);
+            _lblBepInEx = AddRow(statusBox, "BepInEx：", 74);
+            _lblPlugin = AddRow(statusBox, "汉化插件：", 98);
+            _lblVersion = AddRow(statusBox, "词典版本：", 122);
+            _lblState = new Label
+            {
+                Location = new Point(20, 150),
+                Size = new Size(680, 34),
+                Font = new Font("Microsoft YaHei UI", 11.5f, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleLeft
+            };
+            statusBox.Controls.Add(_lblState);
+
+            var opsBox = new GroupBox { Text = "汉化控制（切换汉化 / 原版）", Location = new Point(20, 258), Size = new Size(720, 126) };
+            Controls.Add(opsBox);
+
+            _btnEnable = MakeButton(opsBox, "开启汉化 / 启用", new Point(18, 28), new Size(150, 36), (s, e) => SafeRun(() => _core.EnableLocalization()));
+            _btnDisable = MakeButton(opsBox, "关闭汉化（原版）", new Point(178, 28), new Size(150, 36), (s, e) => SafeRun(() => _core.DisableLocalization()));
+            _btnReinstall = MakeButton(opsBox, "重新安装汉化", new Point(338, 28), new Size(150, 36), (s, e) => ConfirmRun("将用最新构建产物覆盖安装汉化插件并启用，确定继续？", () => _core.ReinstallLocalization()));
+            _btnUninstallPlugin = MakeButton(opsBox, "仅卸载汉化插件", new Point(18, 74), new Size(150, 36), (s, e) => ConfirmRun("将删除 BepInEx\\plugins\\PTCGL.ChineseMod（保留 BepInEx），确定继续？", () => _core.UninstallPluginOnly()));
+            _btnUninstallAll = MakeButton(opsBox, "完整卸载（含 BepInEx）", new Point(178, 74), new Size(190, 36), (s, e) => ConfirmRun("将删除汉化插件以及由本 Mod 安装的 BepInEx，恢复原版游戏目录。确定继续？", () => _core.UninstallAll()));
+
+            var hint = new Label
+            {
+                Text = "提示：开启/关闭/重新安装后需重启游戏；请直接启动 Pokemon TCG Live.exe，不要通过 Quaxly 启动器启动本 Mod。切换使用 Quaxly 汉化前建议先“完整卸载”。",
+                Location = new Point(378, 78),
+                Size = new Size(330, 44),
+                ForeColor = Color.DimGray
+            };
+            opsBox.Controls.Add(hint);
+
+            var proxyBox = new GroupBox { Text = "网络代理（可选，仅对游戏进程生效，修改后需重启游戏）", Location = new Point(20, 392), Size = new Size(720, 108) };
+            Controls.Add(proxyBox);
+
+            proxyBox.Controls.Add(new Label { Text = "代理地址：", Location = new Point(18, 32), AutoSize = true });
+            _txtProxy = new TextBox { Location = new Point(92, 28), Size = new Size(250, 26), Text = _core.ProxyUrl ?? "" };
+            proxyBox.Controls.Add(_txtProxy);
+            proxyBox.Controls.Add(new Label { Text = "例：http://127.0.0.1:7890（留空=关闭代理）", Location = new Point(352, 32), AutoSize = true, ForeColor = Color.DimGray });
+
+            proxyBox.Controls.Add(new Label { Text = "绕过直连：", Location = new Point(18, 68), AutoSize = true });
+            _txtNoProxy = new TextBox { Location = new Point(92, 64), Size = new Size(250, 26), Text = _core.NoProxy ?? "" };
+            proxyBox.Controls.Add(_txtNoProxy);
+            proxyBox.Controls.Add(new Label { Text = "例：cdn.studio-prod.pokemon.com（逗号分隔）", Location = new Point(352, 68), AutoSize = true, ForeColor = Color.DimGray });
+
+            _btnSaveProxy = MakeButton(proxyBox, "保存代理设置", new Point(584, 42), new Size(120, 32), (s, e) => SafeRun(() => _core.SaveProxySettings(_txtProxy.Text, _txtNoProxy.Text)));
+
+            _btnOpenDir = MakeButton(this, "打开游戏目录", new Point(20, 514), new Size(120, 32), (s, e) => OpenPath(_core.FindGameDir()));
+            _btnOpenLog = MakeButton(this, "打开日志", new Point(148, 514), new Size(100, 32), (s, e) =>
+            {
+                var dir = _core.FindGameDir();
+                if (dir != null) OpenPath(Path.Combine(dir, "BepInEx", "LogOutput.log"));
+            });
+            _btnRefresh = MakeButton(this, "刷新状态", new Point(256, 514), new Size(100, 32), (s, e) => RefreshStatus());
+
+            _lblMessage = new Label { Location = new Point(370, 520), Size = new Size(370, 24), ForeColor = Color.DimGray, Text = "就绪" };
+            Controls.Add(_lblMessage);
+        }
+
+        private static Label AddRow(GroupBox box, string caption, int y)
+        {
+            var lblCap = new Label { Text = caption, Location = new Point(18, y), Size = new Size(110, 22), ForeColor = Color.DimGray };
+            var lblVal = new Label { Text = "-", Location = new Point(128, y), Size = new Size(574, 22), AutoEllipsis = true };
+            box.Controls.Add(lblCap);
+            box.Controls.Add(lblVal);
+            return lblVal;
+        }
+
+        private static Button MakeButton(Control parent, string text, Point location, Size size, EventHandler onClick)
+        {
+            var btn = new Button { Text = text, Location = location, Size = size, UseVisualStyleBackColor = true };
+            btn.Click += onClick;
+            parent.Controls.Add(btn);
+            return btn;
+        }
+
+        private void RefreshStatus()
+        {
+            try
+            {
+                var st = _core.GetStatus();
+                _lblGameDir.Text = st.GameFound ? st.GameDir : "未找到（请确认游戏已安装，或先用 scripts\\install.ps1）";
+                _lblProcess.Text = st.GameRunning ? "运行中（请先关闭游戏再操作）" : "未运行";
+                _lblProcess.ForeColor = st.GameRunning ? Color.Firebrick : Color.DarkGreen;
+                _lblBepInEx.Text = st.BepInExInstalled ? "已安装（BepInEx 5.4.23.6）" : "未安装";
+                _lblPlugin.Text = st.PluginInstalled
+                    ? (st.DisabledMarker ? "已安装（已写入 disabled 禁用标记）" : "已安装")
+                    : "未安装";
+                _lblVersion.Text = string.IsNullOrEmpty(st.TranslationVersion) ? "-" : st.TranslationVersion;
+                _lblState.Text = st.StateText;
+                if (!st.PluginInstalled) _lblState.ForeColor = Color.DimGray;
+                else if (st.DisabledMarker || !st.UiEnabled || !st.CardEnabled) _lblState.ForeColor = Color.DarkOrange;
+                else _lblState.ForeColor = Color.DarkGreen;
+
+                if (!_txtProxy.Focused) _txtProxy.Text = st.ProxyUrl ?? "";
+                if (!_txtNoProxy.Focused) _txtNoProxy.Text = st.NoProxy ?? "";
+                _lblMessage.Text = "状态已刷新 " + DateTime.Now.ToString("HH:mm:ss");
+            }
+            catch (Exception ex)
+            {
+                _lblMessage.Text = "读取状态失败: " + ex.Message;
+            }
+        }
+
+        private void SafeRun(Func<string> action)
+        {
+            try
+            {
+                Cursor = Cursors.WaitCursor;
+                var msg = action();
+                RefreshStatus();
+                _lblMessage.Text = "操作完成";
+                MessageBox.Show(this, msg, "PTCGL 汉化管理器", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                _lblMessage.Text = "操作失败";
+                MessageBox.Show(this, ex.Message, "PTCGL 汉化管理器 - 错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                Cursor = Cursors.Default;
+            }
+        }
+
+        private void ConfirmRun(string question, Func<string> action)
+        {
+            if (MessageBox.Show(this, question, "确认", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                SafeRun(action);
+            }
+        }
+
+        private void OpenPath(string path)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(path) || (!File.Exists(path) && !Directory.Exists(path)))
+                {
+                    MessageBox.Show(this, "路径不存在：" + (path ?? ""), "提示", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                Process.Start(new ProcessStartInfo { FileName = path, UseShellExecute = true });
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, ex.Message, "错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+    }
+}

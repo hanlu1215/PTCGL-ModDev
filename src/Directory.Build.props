@@ -1,0 +1,12 @@
+<Project>
+
+  <PropertyGroup>
+    <!--
+      Defaults for local reference paths used by the SDK-style projects.
+      Override with environment variables or `dotnet build -p:GameManagedDir=... -p:BepInExCoreDir=...`.
+    -->
+    <GameManagedDir Condition="'$(GameManagedDir)' == ''">$(USERPROFILE)\The Pokémon Company International\Pokémon Trading Card Game Live\Pokemon TCG Live_Data\Managed</GameManagedDir>
+    <BepInExCoreDir Condition="'$(BepInExCoreDir)' == ''">$(USERPROFILE)\The Pokémon Company International\Pokémon Trading Card Game Live\BepInEx\core</BepInExCoreDir>
+  </PropertyGroup>
+
+</Project>

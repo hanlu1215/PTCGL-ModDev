@@ -1,0 +1,39 @@
+{
+ "schemaVersion": 2,
+ "locale": "zh-CN",
+ "generatedAt": "2026-12-16T15:44:21.048Z",
+ "gameData": {
+  "cardDatabaseFiles": 165,
+  "cardRows": 39438
+ },
+ "ui": {
+  "keys": 6555
+ },
+ "cards": {
+  "format": "flat archetypeID -> { \"<source column>\": \"<zh translation>\" }",
+  "archetypesWithTranslation": 10366,
+  "fieldTranslations": 164237,
+  "fieldConflictsResolvedByMajority": 111,
+  "lastSupplementMerge": {
+   "fieldsApplied": 215,
+   "archetypesTouched": 215,
+   "skippedTokenMismatch": 0,
+   "skippedConflict": 0,
+   "supplementUsed": 211
+  }
+ },
+ "sources": [
+  {
+   "project": "Hill-98/ptcg-live-zh-mod",
+   "url": "https://github.com/Hill-98/ptcg-live-zh-mod",
+   "license": "GPL-3.0",
+   "usage": "Reused text_zh-CN (all.json, startup.json) and databases_zh-CN (names/attks-name/attks-text); card data remapped to stable archetypeID keys."
+  },
+  {
+   "project": "manual-zh-CN-supplement",
+   "url": "translations/zh-CN/cards_supplement.json",
+   "license": "GPL-3.0",
+   "usage": "Manual Simplified Chinese card name/attack/effect translations merged by tools-extract/merge_card_supplement.mjs"
+  }
+ ]
+}

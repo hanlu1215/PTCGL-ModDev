@@ -1,0 +1,16 @@
+# 构建产物与临时文件
+build/
+*.user
+*.suo
+.vs/
+
+# 本地工具链与解压/反编译参考（体积大、可重新获取，不纳入版本库）
+.tools/
+reference/
+
+# 由 scripts/build.ps1 生成的根目录管理器可执行文件
+PTCGL.ModManager.exe
+
+# 系统文件
+Thumbs.db
+desktop.ini

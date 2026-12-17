@@ -1,0 +1,2899 @@
+﻿{
+    "generatedAt":  "2026-12-16T12:07:04.2647763Z",
+    "gameDir":  "C:\\Users\\hanlu\\The Pokémon Company International\\Pokémon Trading Card Game Live",
+    "fileCount":  482,
+    "files":  [
+                  {
+                      "path":  "Pokemon TCG Live.exe",
+                      "size":  678040,
+                      "sha256":  "1fee14f2b6498822309838dfa83f64d93e4f8eec9f46562b9fe4a35c94a8c114",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "UnityPlayer.dll",
+                      "size":  35773864,
+                      "sha256":  "e8519d73c626c96b191a0215a31e03ae00ca485a6ecf28d629b07e01c7101f39",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "D3D12/D3D12Core.dll",
+                      "size":  4725304,
+                      "sha256":  "625bd40005b1c3708695d5256ecf230d278e6b8edba5a88af70f3d91324f3052",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "MonoBleedingEdge/EmbedRuntime/mono-2.0-bdwgc.dll",
+                      "size":  7828904,
+                      "sha256":  "ea73d85a6ee0d776ebed64d101e6e8b20f132b658d969c137454725d94561092",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "MonoBleedingEdge/EmbedRuntime/MonoPosixHelper.dll",
+                      "size":  611240,
+                      "sha256":  "430838d22b1e68f3875a5504b19d214c69cab7f7958bf9ed4a5441a4ff2fe7b1",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "MonoBleedingEdge/etc/mono/browscap.ini",
+                      "size":  311984,
+                      "sha256":  "4ddd50f31fb968f30bedefc253a46dc3f2890192d05cdaa9e0a64a056eee807e",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "MonoBleedingEdge/etc/mono/config",
+                      "size":  3815,
+                      "sha256":  "5776169973a26a387b8b3e5c0f2301a7ab9a6dd7c7d3efa22a96abc47fbf8662",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "MonoBleedingEdge/etc/mono/2.0/DefaultWsdlHelpGenerator.aspx",
+                      "size":  60575,
+                      "sha256":  "751861040b69ea63a3827507b7c8da9c7f549dc181c1c8af4b7ca78cc97d710a",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "MonoBleedingEdge/etc/mono/2.0/machine.config",
+                      "size":  29066,
+                      "sha256":  "e91782a27fa39fc6c1d6ee8b08529f5d35052310d0006034b878eb04b8f2af30",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "MonoBleedingEdge/etc/mono/2.0/settings.map",
+                      "size":  2622,
+                      "sha256":  "49c6160f9d54af4270a3b4e997fc4a8301f79b9e2070118fa46ddbcbbc44f9a2",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "MonoBleedingEdge/etc/mono/2.0/web.config",
+                      "size":  11635,
+                      "sha256":  "cf2b54339e069b9e42f7d6795eecbf562c50c1011f4ca8f65f578fe52d97ff92",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "MonoBleedingEdge/etc/mono/2.0/Browsers/Compat.browser",
+                      "size":  1605,
+                      "sha256":  "8a1082057ac5681dcd4e9c227ed7fb8eb42ac1618963b5de3b65739dd77e2741",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "MonoBleedingEdge/etc/mono/4.0/DefaultWsdlHelpGenerator.aspx",
+                      "size":  60575,
+                      "sha256":  "751861040b69ea63a3827507b7c8da9c7f549dc181c1c8af4b7ca78cc97d710a",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "MonoBleedingEdge/etc/mono/4.0/machine.config",
+                      "size":  33598,
+                      "sha256":  "e60aec2c5115d65b3acb3c55ea21576dbd770f579166c017125571e46ae560ed",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "MonoBleedingEdge/etc/mono/4.0/settings.map",
+                      "size":  2622,
+                      "sha256":  "ce1db1ad8a9512073164e3eccdc193f7eda036e1a9733caec4635de21b2865c8",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "MonoBleedingEdge/etc/mono/4.0/web.config",
+                      "size":  18802,
+                      "sha256":  "e38bb8cc68fe5b4edecdfd288d094b9e8ced7629039b2a347682aba0d8bd7492",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "MonoBleedingEdge/etc/mono/4.0/Browsers/Compat.browser",
+                      "size":  1605,
+                      "sha256":  "8a1082057ac5681dcd4e9c227ed7fb8eb42ac1618963b5de3b65739dd77e2741",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "MonoBleedingEdge/etc/mono/4.5/DefaultWsdlHelpGenerator.aspx",
+                      "size":  60575,
+                      "sha256":  "751861040b69ea63a3827507b7c8da9c7f549dc181c1c8af4b7ca78cc97d710a",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "MonoBleedingEdge/etc/mono/4.5/machine.config",
+                      "size":  34056,
+                      "sha256":  "ee950004b576fb28dc85f4b0435ed04bf96612de2e8b53be84d07afe85a0de6c",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "MonoBleedingEdge/etc/mono/4.5/settings.map",
+                      "size":  2622,
+                      "sha256":  "ce1db1ad8a9512073164e3eccdc193f7eda036e1a9733caec4635de21b2865c8",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "MonoBleedingEdge/etc/mono/4.5/web.config",
+                      "size":  18811,
+                      "sha256":  "c4cbddd4fd9347b58cc5a72b36dc4ba1ad2bb699e65869d05cd3fb9865f0d824",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "MonoBleedingEdge/etc/mono/4.5/Browsers/Compat.browser",
+                      "size":  1605,
+                      "sha256":  "8a1082057ac5681dcd4e9c227ed7fb8eb42ac1618963b5de3b65739dd77e2741",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "MonoBleedingEdge/etc/mono/mconfig/config.xml",
+                      "size":  25817,
+                      "sha256":  "0c56e34c69124510fa8c19e7b4c2ca6c1c4ff460ae19f798dd0ca035809e396d",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_BurstDebugInformation_DoNotShip/Data/Plugins/x86_64/lib_burst_generated.txt",
+                      "size":  37345,
+                      "sha256":  "e24d5672b15865f8f9135c9862a726aacb12d7ddcb557d210e8e8743243ca22b",
+                      "mtime":  "2026-12-03T11:56:10.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/app.info",
+                      "size":  24,
+                      "sha256":  "04a80fede5dd4af825598a4932345cf89d9b400effb58de66aba9edaafef6e69",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/boot.config",
+                      "size":  156,
+                      "sha256":  "1ce3ef41b583e760e48fb39c105bff2c800dac0aebbe37a53f86f86fb103f23c",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/globalgamemanagers",
+                      "size":  384788,
+                      "sha256":  "8ad5742792f46a1dc6511853e68c1013ce530495ce3d5664511ad04b7ac02a8e",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/globalgamemanagers.assets",
+                      "size":  625056,
+                      "sha256":  "2db9f56a69e8b660ff39dead0a49a7941adf7b7dd61842ecde6a1403c57b3f97",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/level0",
+                      "size":  3024,
+                      "sha256":  "01d7a1ee4fb42696decc12f2befcd7f901791510d444e6fdba4ae0f3dbd07e1d",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/level1",
+                      "size":  55276,
+                      "sha256":  "947b52f6bd3992714913933f5733c0e0ebae71067323c5e13d37d44a9e4d522a",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/level2",
+                      "size":  1628,
+                      "sha256":  "33ada940de8d4f83345216634e0ea59fc246b444c74340800c1a943583bbf525",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/level3",
+                      "size":  2648,
+                      "sha256":  "3ec1a9fabf70e50475d7b6bed7b419e9865d424eb589769ee2f4d59e7ce6c4e8",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/level4",
+                      "size":  15389968,
+                      "sha256":  "4eb4d4a54ea5f6aea847e0108dfc5430c1d1cb0a4214b8125f469b2a83944488",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/level5",
+                      "size":  309416,
+                      "sha256":  "04671e557ba330e9bea1861acf0c40ce3cd448bd84f33d42241a44f3f6bb0dc7",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/level6",
+                      "size":  5278816,
+                      "sha256":  "d0fc5644f8dae6599773c82694ef4a6e0091d9a6f0d5db13c295f3b5e79ba264",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/level7",
+                      "size":  1596328,
+                      "sha256":  "20300f6f0fece083d42feb5503f94a654aea4e420e7e66d34db71c6eae89da6b",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/resources.assets",
+                      "size":  6120308,
+                      "sha256":  "2db602d13a0091933073d8d03404b59135ada8e3eaf8b156edc07f43f6e3ab44",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/resources.assets.resS",
+                      "size":  71820640,
+                      "sha256":  "5c29964192e1393b2646455aa84038697799c6bc317542c5385c841fc4aca44d",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/RuntimeInitializeOnLoads.json",
+                      "size":  1557,
+                      "sha256":  "29a70c907d24bbe1dde545c22c72bf7c86a39c0917279b0fd89f8ef2681d616a",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/ScriptingAssemblies.json",
+                      "size":  6435,
+                      "sha256":  "2af7e23d6db60d5c83b5cd6f456473fc1203cc2093543fcf56d0c12dbe3ad9e9",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/sharedassets0.assets",
+                      "size":  7692,
+                      "sha256":  "b50cdd9f279d945c2a39d2c8c72cd7d0471b012c5f9c745215f7477d23204efa",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/sharedassets1.assets",
+                      "size":  26053884,
+                      "sha256":  "4a8d6080631422041bffbaceeddf72ce12e0caef8df2419d848650a789f832a6",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/sharedassets1.assets.resS",
+                      "size":  75898960,
+                      "sha256":  "bd991eb472961005ba1e645c17e0c541b91c282d01b91b4bea31cd809431bd31",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/sharedassets2.assets",
+                      "size":  729,
+                      "sha256":  "e64d4ff5dd91b5e7273d719524904d3ceee7b16f089093600a7e152ca9a7b427",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/sharedassets2.assets.resS",
+                      "size":  131232,
+                      "sha256":  "acf376426cf6e8f60f69c5ce77bb9080eb39b83f5c502e02781f0bc3b8c49d13",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/sharedassets3.assets",
+                      "size":  9270984,
+                      "sha256":  "0662cd68c6da4e350324986a7e44881eb0cf8caaaf6016c4a1032a4fd714a89f",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/sharedassets3.assets.resS",
+                      "size":  75811408,
+                      "sha256":  "a14978ded2c801c696205d9a101b30f8df884cec3e515d6d3f4aa0b7b811a086",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/sharedassets4.assets",
+                      "size":  6166292,
+                      "sha256":  "a8f5854ea3517c263c90e10be11e3cc0500823042c76e3a1aafeebf9d92d00c5",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/sharedassets4.assets.resS",
+                      "size":  29805920,
+                      "sha256":  "26c9a806dc7d6a6e1987ed225ecde6ad29d2d1ef018522dab0d8dc7c4188be5c",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/sharedassets5.assets",
+                      "size":  311232,
+                      "sha256":  "d43b045dc7ec2b50b9544990e577b002012f664d2a795b635677a02df0025121",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/sharedassets5.assets.resS",
+                      "size":  1249280,
+                      "sha256":  "3cad6300209fad1412bd3f8ec7da52d66d3e6d9d56d00eafa7ba3e4c79db4ad2",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/sharedassets6.assets",
+                      "size":  3615616,
+                      "sha256":  "96482b1edd8906e80f63cdff64301bc94da28dadfbd55ccfce049d7057a55212",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/sharedassets6.assets.resS",
+                      "size":  25208400,
+                      "sha256":  "47985b3c8260679d5a7e9c469e957c0112ef0940b69cd681dded35c4ac9488ac",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/sharedassets7.assets",
+                      "size":  177504,
+                      "sha256":  "d38f9e32554f3e77a718673dae5cc03d848f1e37cfb26d4ab918cd9c04fe8226",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/sharedassets7.assets.resS",
+                      "size":  2702016,
+                      "sha256":  "5c8fddfeb8a25af6260aef4c90639478f7517c0ede5e6a244e6308ea857a6c6a",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/AmplifyBloom.dll",
+                      "size":  3584,
+                      "sha256":  "91c814360c10faf278cec474179248fe1829f9f1825e658f3a539a0473d52718",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/AnalyticsAPI.dll",
+                      "size":  6144,
+                      "sha256":  "e8fec98936be70af5f4b7b03f0e3036edb536ff4be268ac1a5f8f1c2ef484a20",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Assembly-CSharp-firstpass.dll",
+                      "size":  148992,
+                      "sha256":  "d55ed5f4b5c4617dfce945de1334eab20db9064f24896d106d779152d44b6a91",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Assembly-CSharp.dll",
+                      "size":  117760,
+                      "sha256":  "15d17e429e4cccc67c732a099f4da19faa15d00c5868881e5aa4e3b9be6bbf45",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/AssetBundleUtils.dll",
+                      "size":  8192,
+                      "sha256":  "1b0e59581f410fc7cd60bfe4c90b09f8359fe67c72a59cfee2b75fdd484b0583",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/AWSSDK.Core.dll",
+                      "size":  811008,
+                      "sha256":  "c9d37b03fe7003655976a9aefa81f5ba3f6d8e38d315465250dfe9b9c09b1cd6",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/AWSSDK.S3.dll",
+                      "size":  532992,
+                      "sha256":  "0cd51c3f49e4d63172471b506fdd6b63a83c0c03d1ea9f240a8e222118c66907",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/BattleBoardFeature.dll",
+                      "size":  5632,
+                      "sha256":  "1722ee2b612d454d20fae3d1124a7953e772059c6ea5114a4626523ac5372493",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/BuildAndBattleFeature.dll",
+                      "size":  29696,
+                      "sha256":  "573875e4245106bfcb7f6e1a949a0575daa067d78d8677d141a5d8b1c54f6a44",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/CardDatabase.DataAccess.dll",
+                      "size":  151552,
+                      "sha256":  "13dd9d4b6a34a5edc656f242650846f511e52c2829d0f3bc80b9729623216976",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/CardDexSharedTypes.dll",
+                      "size":  20480,
+                      "sha256":  "b6f64ac70a46515bc8d0e9454894f368fd3a90ea094328eb03fd406bb875a581",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/ClientNetworking.dll",
+                      "size":  519680,
+                      "sha256":  "ac66759ec99b36e8aa33b576b68fbbff23bbc0da4c80e2f8b047bfef45370dda",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/CredentialManagement.dll",
+                      "size":  28672,
+                      "sha256":  "7489951572f968eb8e2ae863695f72cea7f5cb483486ce391cde8d88b1a2227e",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/DataDogAPI.dll",
+                      "size":  8192,
+                      "sha256":  "88d594031607234eaa58c7931c61c4d70eabbf517aa8beccc8cf349fc22d78c7",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/DemiLib.dll",
+                      "size":  11264,
+                      "sha256":  "c88a33268e64bf4d8a939bbf726e622fdf865db7abb3bc4d0bb0e1c1b42ce1bd",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/DOTween.dll",
+                      "size":  155648,
+                      "sha256":  "2180f13df3ffb3b0ac63595a17c99a59e8bf1e986302dabf69a3c68588088fa7",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/DOTween.Modules.dll",
+                      "size":  38400,
+                      "sha256":  "7175623ec0abdf036f41376e9511d6fc599abde8d5988e002d9e06e0f9905e6c",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/DOTweenPro.dll",
+                      "size":  16384,
+                      "sha256":  "714a787cdec5be9cd386596a633b4163e9363de46e493b6ced955f6da51468be",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/DOTweenPro.Scripts.dll",
+                      "size":  18944,
+                      "sha256":  "d8e8620ba0d3332a0e59769ac99f4bd40a01e4360b1c3d04ce4652efff6dc22a",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/EnhancedScrollerV2.dll",
+                      "size":  33280,
+                      "sha256":  "76832479ba01c87005a52046426ab35cf121a0f139aec8f585cd04eb1d6220a1",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Firebase.Analytics.dll",
+                      "size":  32768,
+                      "sha256":  "00520518c386574e72e50766991e25c38128746d1592be699e45132a24da2c49",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Firebase.App.dll",
+                      "size":  90624,
+                      "sha256":  "38e7bd936a198214df89de66d71ba1e92a40bd78a99fedb18d3f0f565dd3ea7c",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Firebase.Crashlytics.dll",
+                      "size":  35328,
+                      "sha256":  "4ba260d90521414bf5f01ce5425aec656ff2d3cc4ee97ca0eeac8ec478efd427",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Firebase.Platform.dll",
+                      "size":  30720,
+                      "sha256":  "9165eda5c6a5209b0bafe7cbb0a46a99e9d0efeb21e59ccfd2d479b7fb42dc62",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Firebase.TaskExtension.dll",
+                      "size":  8192,
+                      "sha256":  "3973b20c83c550ac2a6458b1d8ddeda6f037a6718dc14db52c2b1f9e391ae7b1",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/FMODUnity.dll",
+                      "size":  233472,
+                      "sha256":  "d67a1333de0302f928815360158dcae4dc4fe7bb56d8d64dfad8f0c7a31b0d5b",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/FMODUnityResonance.dll",
+                      "size":  11264,
+                      "sha256":  "27c41a656eb870e007195dc3783508e67aecf4daf349dd492df2303c3d2e254c",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Google.FlatBuffers.dll",
+                      "size":  29696,
+                      "sha256":  "4ffb94fe181d8f947200daf3552adf9aac00d84e1cab1b4af05bd00ee6937df8",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Google.MiniJson.dll",
+                      "size":  10240,
+                      "sha256":  "8653085d5f2e518b41b9d14c20812fbb324a0c93490042de553927a71d5d13c1",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/HdgRemoteDebugRuntime.dll",
+                      "size":  58880,
+                      "sha256":  "462993a8765cb209c85bdbecc03f39e607d2aeb67a4daf0e50810f3f964963e1",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/MatchLogic.dll",
+                      "size":  742912,
+                      "sha256":  "0a68f3297dc6264458d09695d5099b32772563cefc1a2a11ad84c301a2c4544b",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/MockPlatformSDK.dll",
+                      "size":  12800,
+                      "sha256":  "32ad1c0e8101e4040b466e5cc7441312def85e18eeb5903dee7aada2b58e4248",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Mono.Security.dll",
+                      "size":  241152,
+                      "sha256":  "095361bdec0d4cedeb86e32584f51e02ae9f74f0bcf105fe34347c12ee09544e",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/mscorlib.dll",
+                      "size":  4632064,
+                      "sha256":  "c18ce37d14ac391ad399bbe0a6c784937895b6b2a5f7187d5d275b6c04c4bf50",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/netstandard.dll",
+                      "size":  90112,
+                      "sha256":  "6ae62e082dc494a2433984177f60ca4db5fae69b1f360a8b33754172b310b8c5",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Newtonsoft.Json.dll",
+                      "size":  658432,
+                      "sha256":  "e8c8b123a1903ee78ff58e0ef179ea72f924b3247b06cb72c725a72306052304",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/PathMagic.dll",
+                      "size":  31744,
+                      "sha256":  "62ce4170f4dde5c596ccf91998343088ba1c2d1489b4f32df077fd6621bf8cf2",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/PathologicalGames.PoolManager.dll",
+                      "size":  38912,
+                      "sha256":  "a58fdbda458c57b8775de6265ef2e353d01f6727c0a9efe5bf310af7a282bfa3",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/QRCode.dll",
+                      "size":  462848,
+                      "sha256":  "68868870a416c8630fe423fdcb47f60adc4541a5698d07c4298c3ac32fa8c7bf",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/QRCodeReader.dll",
+                      "size":  29696,
+                      "sha256":  "cf7a7ad34268f17e497d9b177c4ec04a63202b44738a227ea89920e1041f3fbc",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/RainierClientSDK.dll",
+                      "size":  772096,
+                      "sha256":  "a24ae68f32cfd3fce60988e1f2cd5f5ffe838c80bfcfdc74b6a777da66f03bb0",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/RainierCompendium.dll",
+                      "size":  11776,
+                      "sha256":  "ba3d7a8c9685714b03ae4ad09fa2c9ae1e14d046eba394fb87831dfc91b0cadf",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/RainierItems.dll",
+                      "size":  7680,
+                      "sha256":  "74b2e09d18c7a3fb690e7e04d05d5573904e81b547a256d0e36c14bab43dbfee",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/SceneTools.dll",
+                      "size":  14848,
+                      "sha256":  "0ac17688a0dcad7fc5a9c095238ff2c16d30b97bc1c2b0ba482eb8263acab61f",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Screenshot_tool.dll",
+                      "size":  12288,
+                      "sha256":  "a5d6f6fa6569af2db7d628c5ce67a9e291ec4d0342c44d02baf284bf7d73907c",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/SharedLogicUtils.dll",
+                      "size":  241664,
+                      "sha256":  "79eb01f3f457585f9f10463085977313252c3daa1d73bbbd5bceb26157396aa0",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/System.ComponentModel.Composition.dll",
+                      "size":  257024,
+                      "sha256":  "84b56a5e6893447f11823e8d35951aa28c4b6fea9eff73460174b4b063562033",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/System.Configuration.dll",
+                      "size":  124928,
+                      "sha256":  "15ccff56f202331aeb5e28e24138ef5496b6072db48582ed5c08ce1d519f5d65",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/System.Core.dll",
+                      "size":  1113088,
+                      "sha256":  "d7acdd810b2be97861665b5ebd8d8fcc9c38b613ae0ebf9a2ca961305be97b49",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/System.Data.DataSetExtensions.dll",
+                      "size":  29696,
+                      "sha256":  "8c47bf3e74d016131d0ae8eefe2b7668e46bb4f672cb6239cc6f2f4368b74a36",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/System.Data.dll",
+                      "size":  2125312,
+                      "sha256":  "5b3eadb7e34f34648516b3df01aa05c0bc9a4b55f51367ce355e70e13cdf1ccd",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/System.dll",
+                      "size":  2641920,
+                      "sha256":  "335da294b98bc7a2b7b1bef3ad47c2023c366660e800f1fbd23e52f525a59464",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/System.Drawing.dll",
+                      "size":  489984,
+                      "sha256":  "9a20d5903cf2fbfb1673568d50fa0205150b9268addbe57e8284baa06f5137d6",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/System.EnterpriseServices.dll",
+                      "size":  44544,
+                      "sha256":  "b0e80a549ec87249dc2e637b862a81661d09e57680bbb73793da1ff74d3e4134",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/System.IO.Abstractions.dll",
+                      "size":  5632,
+                      "sha256":  "a73ec6e703f814ccd6632de0a1a29109012f99a2d37f6e5d9c5cbeebd5df6c27",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/System.IO.Compression.dll",
+                      "size":  114688,
+                      "sha256":  "86dff7ecfbec819d4ebc128b15525b8d0d818350b8a0a510abd3d7e7468475da",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/System.IO.Compression.FileSystem.dll",
+                      "size":  18432,
+                      "sha256":  "76eeb7a027a1060e57323e4efd28a9c8597837f6f2ff6b78c7c7d78ddf076a28",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/System.IO.FileSystem.AccessControl.dll",
+                      "size":  31624,
+                      "sha256":  "d2d6cd3fef822959b68a68a6af6096963bbe6493d90e16f0af65fede25d85f32",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/System.IO.Hashing.dll",
+                      "size":  50488,
+                      "sha256":  "ac7ac3e83805b0b621c48b90543dc733c9a89106835278618357d6187e3da74e",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/System.Memory.dll",
+                      "size":  4608,
+                      "sha256":  "c4f030a2cba7da7cdcf493257c24560e203d355904aee490d645a935842f834a",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/System.Net.Http.dll",
+                      "size":  122880,
+                      "sha256":  "fbc291e820be4628ca2ccf67d2d93809cac12135726639be39d11ff39796274d",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/System.Numerics.dll",
+                      "size":  119296,
+                      "sha256":  "b890a4ca4551337fd57c917dc7ab5e08556155ed0f1ae3f86d82ead4e9990a88",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/System.Runtime.CompilerServices.Unsafe.dll",
+                      "size":  18024,
+                      "sha256":  "01748200f2400c742aa689f1f5101bd6298efdfd92c00c18f4fa473847235ba9",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/System.Runtime.dll",
+                      "size":  12288,
+                      "sha256":  "e0a7334b7ba419aaab6bd3bb6992d693e689341a9178172c9bf99c2aa6a085bd",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/System.Runtime.Serialization.dll",
+                      "size":  934400,
+                      "sha256":  "5ae1e07f3da222777bd1442666bdbc8188550680a5cbe1e2e66b59e7749d91f0",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/System.Security.AccessControl.dll",
+                      "size":  55688,
+                      "sha256":  "93084849c17a21f641c13c9f17545cfe18c1ec097561f3f0ebbbe26f358ba120",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/System.Security.dll",
+                      "size":  320000,
+                      "sha256":  "d2aee18d6ceebe5d65f38d6cb0e05edde11cdef2dcfe2eeda3150311e9bc2dde",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/System.Security.Principal.Windows.dll",
+                      "size":  37768,
+                      "sha256":  "7828dfd952a9fd49404477baff714849177d9f18c0654adafadbdcafb4b21f47",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/System.ServiceModel.Internals.dll",
+                      "size":  215040,
+                      "sha256":  "22c0ccf71190679f48aaf0898d80b5081a3bebd446cd18a10c6a517031c24d48",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/System.Transactions.dll",
+                      "size":  35328,
+                      "sha256":  "76ab09be75f53ccf0a11511e7ad9a651ae1ce9d613b9b76d2430fd9a00e0dbc9",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/System.Xml.dll",
+                      "size":  3160064,
+                      "sha256":  "4337d9c85f5821c50354fb38aa8932aaa189a795235f3bf5903665fe734cd8a8",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/System.Xml.Linq.dll",
+                      "size":  136704,
+                      "sha256":  "366267298e4279c54a7ee29c39e4255989920ee3b09effddf972c836ef41372b",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TelemetryCore.dll",
+                      "size":  15360,
+                      "sha256":  "92f95cf154e1ac1d660d4d6b6807837fab1bae6323a36d16ff3376b4f6bef175",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TestableIO.System.IO.Abstractions.dll",
+                      "size":  6656,
+                      "sha256":  "57a3f8feae03c7c949d7e9d1996db1b12aa350917dde9a063281d08a36de5f75",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TestableIO.System.IO.Abstractions.Wrappers.dll",
+                      "size":  48640,
+                      "sha256":  "72d3b39b0674cbfdafc5ebe0fd1c26f87383dba6455e1031bad8a69d7d9ce5dd",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Testably.Abstractions.FileSystem.Interface.dll",
+                      "size":  26624,
+                      "sha256":  "d9f02c8eb6f78f21847a40c6f56e6169928a59f145176d24d9ee1acda47247d3",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TimeProvider.dll",
+                      "size":  7680,
+                      "sha256":  "10da3ba7edddc4680efbc39028352c5ed4089e58f6d5afdece787e5bc462f4ff",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCI.DateValue.dll",
+                      "size":  6144,
+                      "sha256":  "8a1d1bbaf5049a11283c858cf2adaab0cddfc319b9ca27771608bb403ea16c92",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCI.GameSettings.dll",
+                      "size":  6144,
+                      "sha256":  "0a5503be84e2e36c1d6050b3ca6aeadbfa5b23db2fb70db24ec86097799b15e8",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCI.GenericAssetsPackage.dll",
+                      "size":  4608,
+                      "sha256":  "2bb32d8db299c24029510830b1680374e7b23299e4c24b8ba211426a8d36ca88",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCI.Localization.Api.dll",
+                      "size":  9216,
+                      "sha256":  "8c8aa4d16817863aff9abd5763c92f2f1abd1224d67b059b2eead6594b546614",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCI.Localization.Impl.dll",
+                      "size":  32768,
+                      "sha256":  "aff1a9472c0dc6102d67b999ee98614a7fe407afd9bd84e98f3807bb939db9e2",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCI.PTCS.dll",
+                      "size":  39936,
+                      "sha256":  "ac9ba7542883bd0cfa0317d0ddbe2ba3b0acd57c6b709008125ca8de6f8ef7a7",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/tpci.rainier.config.dll",
+                      "size":  17408,
+                      "sha256":  "f211a70b51987d00666774e3fd3ece98ec66d14d66aafa48cac55b2aa2126dc8",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCI.RainierClient.ContentLoader.dll",
+                      "size":  9216,
+                      "sha256":  "f0f1d03a7fb13a810ee4c1d1b03d0ff5f4b84bd517af9bcc5c6457e7c9d84cde",
+                      "mtime":  "2026-12-03T11:56:08.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCI.RainierClient.Decorators.dll",
+                      "size":  4608,
+                      "sha256":  "a0001d751cf3f495a7b0fdf000d9af6610017b4fe3a67510006628bb92f40209",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCI.RainierClient.dll",
+                      "size":  6232064,
+                      "sha256":  "1e9f60af6aee114957846ee6c3869b45435bccd767833ea5f9f0014e89e20562",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCI.RainierClient.Managers.GameManager.UnityMainThreadDispatcher.dll",
+                      "size":  7680,
+                      "sha256":  "5c15370063a7e90f5fbe56607eb9d38a857202696af5ccdbed35ceb87e36ce95",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCI.RainierClient.Utils.LocalPrefs.dll",
+                      "size":  8192,
+                      "sha256":  "34615363e2bbb98b9891bc2e2fb126322580af8031b5ee9235783c410e88f090",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCI.RainierClient.WebRequestWrapper.dll",
+                      "size":  6656,
+                      "sha256":  "013e542f5a0ecc27a45d911d2e19b1db2ffeff6be780280a2811e6a528176e94",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCI.Shared.PrefabSet.dll",
+                      "size":  9216,
+                      "sha256":  "a24e9a5fe887a117f3a4be4e04e68b1137f516f63eab80ebdfb4216fe6267d51",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCI.Shared.PropertyAttributes.dll",
+                      "size":  8192,
+                      "sha256":  "2dc072bf2bb6c769c9997811d93a214b9365e97d7849dce311937d5f9a36adeb",
+                      "mtime":  "2026-12-03T11:56:08.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCI.Shared.Singletons.dll",
+                      "size":  11776,
+                      "sha256":  "aa4263b0053d7bda6c89bfe79f2c6dc9a6148ff1ac362b125a9be7e8bcb101e9",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCI.Shared.Utilities.CustomLogs.dll",
+                      "size":  7168,
+                      "sha256":  "e9bca12cd0acbda0a77b7b10f622eaed9ae65a62299ae08a97d95710da662e64",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCI.Shared.Utilities.dll",
+                      "size":  24576,
+                      "sha256":  "87eee4c2b9c632122ed2e2b9fb9a80243bdce4a2d3c0b0dad8f79874e138030f",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCI.Shared.Utilities.Profiling.dll",
+                      "size":  4096,
+                      "sha256":  "789f4bd37fe895525b89e3bf83c9b6be6c01d4d087c040c939efee5a12e89fe3",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCI.TMPro.Extensions.dll",
+                      "size":  5632,
+                      "sha256":  "7144964239a1e53c45f98ab74e810f596a720e445e804e478cd330785c9f34d0",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCIAnywhereCoroutine.dll",
+                      "size":  25600,
+                      "sha256":  "2dfbe8c7e13289a385e1f62bfe202c06da35c5c050e1832c75b0d8bacb6f3381",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCIAssetBundleSystem.dll",
+                      "size":  74752,
+                      "sha256":  "7bcd0a712669f893ccb17559cd708c0780af0465b04d197f47f6344e9e9f3559",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCIAudioWrapper.dll",
+                      "size":  7168,
+                      "sha256":  "104a80fd7b9069f68e1eae73640dd22e860072d4331776e8219311cd91a4b313",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCIBuildtoolsRuntime.dll",
+                      "size":  14848,
+                      "sha256":  "82d830dde1eb4621f7eb2975a9710b2d285e505f9d7032d536d08212f670b82c",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCICardShaders.dll",
+                      "size":  34816,
+                      "sha256":  "e7575d27b08a8c67c0af79901025db4e62be62d8d29ecb2c285935be5919ec71",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCICollections.dll",
+                      "size":  40960,
+                      "sha256":  "7204e4d7c430080af2af26fe533b416ca4b1f70b8b49c37d0fe3b4895c8c70ec",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCICommand.dll",
+                      "size":  17920,
+                      "sha256":  "a24969d0867defa327bf6956a94f69a716801cb72dde43a83b9146f9ad3f1c5d",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCICommandSequence.dll",
+                      "size":  8704,
+                      "sha256":  "b430baaae75fef4aed18009cae9175d26a5cede7579ec3ae57491c50f2e443e1",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCIConfigurationsAPI.dll",
+                      "size":  5120,
+                      "sha256":  "f5b200f95419bf4e7098c7686422f3cd9dbdc75b23f442db3a4b452c22dfb599",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCIConfigurationsImpl.dll",
+                      "size":  11264,
+                      "sha256":  "88ccabc81cc3d91c6964a5d8ca8a8dc1c5295bdeef9000f494cb21fc324f565f",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCIEndpointConfig.dll",
+                      "size":  6144,
+                      "sha256":  "51a8b88f58339f004d839746368429709673c077b1b38df5d892d8ba42da477a",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCIEventDispatch.dll",
+                      "size":  6656,
+                      "sha256":  "a682aa09b8df85b0ccc680bdca3408a9a6437b8b973647fc5e9fd1505f420b8c",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCIEventDispatchAPI.dll",
+                      "size":  6144,
+                      "sha256":  "0aa1d4b6a7c866dbed0ecbece47e46fa29025bf4b6167e1cfcbb692417004971",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCIExtensions.dll",
+                      "size":  24576,
+                      "sha256":  "ef74866a052725b73ea095bc5c59839379d1bb58dba64f0ff7d30126289275ef",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCILetterbox.dll",
+                      "size":  30208,
+                      "sha256":  "16fe7858a47b023228ed6b0798ba14bf3baae9d8f1fca3f1e89131a26a6e06f1",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCILocalization.dll",
+                      "size":  38912,
+                      "sha256":  "14ff172966a06c8fb5b7b87e9d078529890fbfa593c3f734330cccb073e9699e",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCILocalizationAPI.dll",
+                      "size":  7168,
+                      "sha256":  "3242c3fc30ad46d34cfb782919bbe3ced81faac3cf326d5509471af1314f428d",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCINetworkSystem.dll",
+                      "size":  23040,
+                      "sha256":  "dfba8a3794c3f82252c7172dfae25680fa850fa77973d78d22eb0591bdc0847a",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCINetworkSystemInterfaces.dll",
+                      "size":  9216,
+                      "sha256":  "1814836533c20424970bef142dfdb7b9b2cc5a8b4a53c3cce300cdbd50c65486",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCIParsing.dll",
+                      "size":  5120,
+                      "sha256":  "352fbf41d61e91913268f8a308ea2ae620764cfef109c582ff3443a6379a79fb",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCIPools.dll",
+                      "size":  5120,
+                      "sha256":  "205e682ce57ca5e0c35f0bfb22f9d8f3706050fbda2043970a6f8d8713fc0925",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/TPCISort.dll",
+                      "size":  11264,
+                      "sha256":  "253255595671b96a3a519c225319bfce72dc5d9d8292dab1c3b861ae937d82ae",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Unity.Burst.dll",
+                      "size":  304640,
+                      "sha256":  "1725af0acc032105eec48d32978ced29079e22c99ff13fcff01d0954b56ab5bf",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Unity.Burst.Unsafe.dll",
+                      "size":  5632,
+                      "sha256":  "9d9c1ff52411decbee5d9f0d1cd61ebeaa222077aa77a52101ea3debafae98e2",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Unity.Collections.dll",
+                      "size":  450560,
+                      "sha256":  "c7938af134bd72b11e1d2c4cc6fc98b650b88792be691e79416ebf877c7f2cd0",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Unity.Collections.LowLevel.ILSupport.dll",
+                      "size":  5120,
+                      "sha256":  "ff50383f807f9692e4913b97e47d86fefcb8faa33d6d48cd3e3fd6fc7ffb448d",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Unity.InputSystem.dll",
+                      "size":  1136640,
+                      "sha256":  "aa64d8d34fc7ceb34392cafd42b1e8c777cf3f3d5e0734b5c43299ff7dc80349",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Unity.InputSystem.ForUI.dll",
+                      "size":  16384,
+                      "sha256":  "b2e46ddd0c5b78f01e927c771cbda98959a2f900e8905639cae3c37194af3122",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Unity.InternalAPIEngineBridge.004.dll",
+                      "size":  4608,
+                      "sha256":  "42ff195d1dd2cb56ced29acfa7b7a268fa00b4ba89778d8cc8af310483dda820",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Unity.Mathematics.dll",
+                      "size":  752640,
+                      "sha256":  "7112a2a7419120426fcb9af53e7cc0095b81079e9de555552a5188ab47c5a049",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Unity.MemoryProfiler.dll",
+                      "size":  7168,
+                      "sha256":  "27df2390b2a7623cdbe4f7fd1c044dd04767856ae0bde9fd435d476af457bada",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Unity.Postprocessing.Runtime.dll",
+                      "size":  163328,
+                      "sha256":  "de1562040fc94b9fe29edabcd66fcbfb719c81c7596dcc3e525730ceeae1b493",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Unity.Profiling.Core.dll",
+                      "size":  10240,
+                      "sha256":  "682adc2f81a79343ae35bef485b40106544a1462514dac8eede0bb12bb65a033",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Unity.Recorder.Base.dll",
+                      "size":  5632,
+                      "sha256":  "6c3fedecd08f7c4cc6ffc707ac6bad1adee1cd0209e13a83d46970b00329cc26",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Unity.Recorder.dll",
+                      "size":  6656,
+                      "sha256":  "54301f5b02e75c525b72cd25d164dcfde735465d346a8d984b06fc7bc23b4ee1",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Unity.TextMeshPro.dll",
+                      "size":  446464,
+                      "sha256":  "26842e12b6fae453bddf3973909f1e6659a1780b28f8b0aa010a86bd3bedf58b",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/Unity.Timeline.dll",
+                      "size":  134144,
+                      "sha256":  "adc9c7b340e30c3d0d5210802f8d43355995320c2b77ec7e9b8584fe10a9fe88",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.AccessibilityModule.dll",
+                      "size":  50096,
+                      "sha256":  "6e4e5355653dbdd0e330d7d4bec72f53e4a08690fdd06c5ccbc33d6c735c4f1b",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.AdaptivePerformanceModule.dll",
+                      "size":  120232,
+                      "sha256":  "dacd35904bc13b30d953d421363eb6eefd1e67fede178fd7838abcef9d0ba2bb",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.AIModule.dll",
+                      "size":  77224,
+                      "sha256":  "d067fae61c222c4d49b49d67c0463c7929250ffb9c4ad9fbc0810b38bc1c7e9c",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.AMDModule.dll",
+                      "size":  21936,
+                      "sha256":  "d79b8c20acc71e0b3ba3076cd3af4fae406f10f77dbbe050e77c91d5ee876c2d",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.AndroidJNIModule.dll",
+                      "size":  121256,
+                      "sha256":  "cff50c584c3fc9dce1582feb4c81e6f2be33c3ac2f6c1cbfecb07d36c277c683",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.AnimationModule.dll",
+                      "size":  225200,
+                      "sha256":  "eec0f912d70f12d8b93980598bacf7f07950f89e2cd322fc74e61ea35f41dfe1",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.ARModule.dll",
+                      "size":  25520,
+                      "sha256":  "79a18d070a66b39355892db1fa35568e8294af435a967bd7dcb3071f3c0d2675",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.AssetBundleModule.dll",
+                      "size":  41904,
+                      "sha256":  "f20c6ff4bd4886c862f6cfe9e87e0e110037e7541522d5245918ea12ebb5c9a9",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.AudioModule.dll",
+                      "size":  142248,
+                      "sha256":  "67b7f44dee4731b40d7118693c96b686d87938ac357f83e1505411a375cb7f35",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.ClothModule.dll",
+                      "size":  36272,
+                      "sha256":  "97945edb37693198df88aeafaa8d9f88ae0ca28d8339f7ef3d97dd4f16263411",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.ClusterInputModule.dll",
+                      "size":  27568,
+                      "sha256":  "6c060807cfcf74a28c1d2769a549f1213e0543ccf4df3d1b8d90262b079ad896",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.ClusterRendererModule.dll",
+                      "size":  26536,
+                      "sha256":  "93ce86d6338dfdc7cd23966865afc14d964f89e9aac72c49001efa4c69f38797",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.ContentLoadModule.dll",
+                      "size":  32176,
+                      "sha256":  "dbed113449b4bf49437adad43fc61923c9f6ce98a1cabee9e4b891c65752eb7e",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.CoreModule.dll",
+                      "size":  1982384,
+                      "sha256":  "a9613c2b0f1258ac7f7d9323181f816f5849beb24114e4a7665037fd11ddd488",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.CrashReportingModule.dll",
+                      "size":  26544,
+                      "sha256":  "8e31849d265428c69c89e1ea90eeca89650ed72e7a421319eb6eafeab917579b",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.DirectorModule.dll",
+                      "size":  41392,
+                      "sha256":  "16ff86153bb401118f567b8ce87f46997ce231ad3885117cff05765640779ca6",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.dll",
+                      "size":  196528,
+                      "sha256":  "f1c3efb6f3aae7f4f8bcc114b5ac99eff6a7777f43d2782334c3b7ddf9dfa001",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.DSPGraphModule.dll",
+                      "size":  31656,
+                      "sha256":  "c73a47745ccc9fe00036fd608fd6bec901fa11aa6e59be21e9e9940311863f7c",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.GameCenterModule.dll",
+                      "size":  45488,
+                      "sha256":  "6ef403a070e0c7d9b69ec0aef8495888120ea95cea4c4319c46c8d0accf55c42",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.GIModule.dll",
+                      "size":  24496,
+                      "sha256":  "288b8d6a3b3959aeb9f467966412bec9b51dced39c7b9123f0a8663f70c30908",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.GraphicsStateCollectionSerializerModule.dll",
+                      "size":  14248,
+                      "sha256":  "347aaa0878de7a74bf50815bc4ca495fe2b5c89b604f3447174808a6018e2f5e",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.GridModule.dll",
+                      "size":  30128,
+                      "sha256":  "86cc3bdcf4ea61ce4463f20110876aee5cd84da517918ca8a447dfd3198818c5",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.HierarchyCoreModule.dll",
+                      "size":  109488,
+                      "sha256":  "e4b61e9fd6d2902d7a53ef4a502f301aed8b9eb4dde4b916414c958fdb5d617f",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.HierarchyModule.dll",
+                      "size":  102312,
+                      "sha256":  "1a996bb54351df743e4669b10a9651454c6c257ece9e848c96db213eb708e5c5",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.HotReloadModule.dll",
+                      "size":  24496,
+                      "sha256":  "299df5b1a740beaccf19545b53223ba65d5a624b78bb48fc02f6570c625b30fd",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.IdentifiersModule.dll",
+                      "size":  14760,
+                      "sha256":  "219b1204283bfc1360910bad5c5467ade4d57cba0f89e5bae66f14ce2e14e88b",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.ImageConversionModule.dll",
+                      "size":  31144,
+                      "sha256":  "507754c258542621668393735a282bc9e16f252869f2d02ec7123ecc782c13c6",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.IMGUIModule.dll",
+                      "size":  213928,
+                      "sha256":  "0f9fa32b5b2db699ebff42a149ee4b2b0617a7f4c572ff74ec7a20768eebf467",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.InputForUIModule.dll",
+                      "size":  57768,
+                      "sha256":  "ac3468eaad4d71ebf453855f6a11693e51b3c7d64cf5be86d2d3d15d5d3a16b6",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.InputLegacyModule.dll",
+                      "size":  45488,
+                      "sha256":  "287de9b87e3de1ff2e4f770685d699fe7b6937f856a1398d72f7ba71556e2fb5",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.InputModule.dll",
+                      "size":  28072,
+                      "sha256":  "81022143d7fab05053b077fec647e3131b45287407fcabc61033d337dacc37d6",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.InsightsModule.dll",
+                      "size":  14256,
+                      "sha256":  "de98f2189d2ec6ff59b9a81a7ea8db62a253a106f07981dfb49b73ce2912f37d",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.JSONSerializeModule.dll",
+                      "size":  27048,
+                      "sha256":  "edd1c787a83e8597b3061af5f20e3368cae9164f0b62a5cb37efd6ff1a8ee123",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.LocalizationModule.dll",
+                      "size":  26536,
+                      "sha256":  "028f6f8d2546a4af955ccfa8196ba7bd42060fad250c068144a90bd6c8c8e042",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.MarshallingModule.dll",
+                      "size":  83376,
+                      "sha256":  "3695ef03b78e9f6ecd7ff06ac136f19403a01c3ee1ded5646e8495b6c81c8a29",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.MultiplayerModule.dll",
+                      "size":  17832,
+                      "sha256":  "a825afb4592a915cae3f482d4561a101edd0e387f40dcb1822c3e1af2a381958",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.NVIDIAModule.dll",
+                      "size":  40368,
+                      "sha256":  "ca9b7363f524e06c6b5a3360335a5831e5487ab9d2a1d0886f1e0e59e5bf3215",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.ParticleSystemModule.dll",
+                      "size":  171440,
+                      "sha256":  "51a36f2c162f0843db08f3adc43d3f9533389444581034b96979f6c80ee0f722",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.PerformanceReportingModule.dll",
+                      "size":  25008,
+                      "sha256":  "7d90b3088c215f1e76b3bdbe9c8ec74437f7558a34caf2afc7e49fbbda454ad1",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.Physics2DModule.dll",
+                      "size":  573352,
+                      "sha256":  "b48da5ba57dc7fa59ff8d3d1aacb2db3b19feffbd976abd52839304024523291",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.PhysicsBackendPhysXModule.dll",
+                      "size":  14256,
+                      "sha256":  "809a50b4642f7febd7bbca66cae524dfeb2a8c91a502a74c2de460358a5bcc8d",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.PhysicsModule.dll",
+                      "size":  181680,
+                      "sha256":  "3355010c3ceba99210d3363f70a5ee9bbb1d91e1628f2f58d16f389330d8ef91",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.PropertiesModule.dll",
+                      "size":  149424,
+                      "sha256":  "261b648311b32881ee7090bfa9e5bf488958c9cab9998a0252411416c12e72a4",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.RenderAs2DModule.dll",
+                      "size":  25520,
+                      "sha256":  "1fc525195848fec769d4076463a03f435e4469b8131a1be61155630d951e618b",
+                      "mtime":  "2026-12-03T11:56:08.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule.dll",
+                      "size":  24496,
+                      "sha256":  "c96272c27eb2755315e4eb0a54c0a26275f9a3371b4158c28e51c7a82ba14140",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.ScreenCaptureModule.dll",
+                      "size":  26024,
+                      "sha256":  "85bd4d46912ae75f3e0e4976919e639b7baf8a31a0348ea488388b4db769a2ac",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.ShaderRuntimeModule.dll",
+                      "size":  25520,
+                      "sha256":  "0c6988f4de2b0f34e9ed59a8826a4b416173d69c3e0a0aaf7600a2816b28000e",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.ShaderVariantAnalyticsModule.dll",
+                      "size":  24496,
+                      "sha256":  "73579b9a5d2ddcbb4e90d454c12bf3a5e9a0363edfd77fe77219fb5eb8189cc9",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.SharedInternalsModule.dll",
+                      "size":  37800,
+                      "sha256":  "ec9b0aaacb883087084ee8c41a7355e256029de5200923fa44c4ac0b336d560f",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.SpriteMaskModule.dll",
+                      "size":  28584,
+                      "sha256":  "1c3c788dae21befddadd37bd343a9b2d44a924f6038c816cd326252081b1731d",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.SpriteShapeModule.dll",
+                      "size":  31664,
+                      "sha256":  "7b85287613de78b939be0c63eaac4c070164770a60cfb4024aeea3fd37da6a08",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.StreamingModule.dll",
+                      "size":  25520,
+                      "sha256":  "c3348d54a00c6589e6777585e416d36f48ff1d45b92aa4f1002f6b2b3c40fad2",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.SubstanceModule.dll",
+                      "size":  29096,
+                      "sha256":  "cb905cf459eb011964a209e885b218a158e1a24a15861edc36281ce8cece03d1",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.SubsystemsModule.dll",
+                      "size":  41896,
+                      "sha256":  "ba33b7ed4a408792ef71c2dafd557fe995c701b007d5f0e8d886013fdbb0bb7f",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.TerrainModule.dll",
+                      "size":  133040,
+                      "sha256":  "94d26deba2ac597bba9d784c4430e6d022c70a24f26098e91f913a6d6b553427",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.TerrainPhysicsModule.dll",
+                      "size":  25520,
+                      "sha256":  "f65da2fa1159d02b7752d7000198b4e2b35bc40be3e202fe90cf0adf2abc083e",
+                      "mtime":  "2026-12-03T11:56:08.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.TextCoreFontEngineModule.dll",
+                      "size":  81832,
+                      "sha256":  "4498ae512687f3e9b5ff97542555bc32bae1a0932a57c90b29c733cc2fa4f43d",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.TextCoreTextEngineModule.dll",
+                      "size":  325040,
+                      "sha256":  "2d2da6036355057f5356034c075113808580dc98b09c1762da086faefb0ed7c9",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.TextRenderingModule.dll",
+                      "size":  39336,
+                      "sha256":  "301dc220ec8af8fc824a76c465c679d9e23c9385c67e243ab855a56cc1670c47",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.TilemapModule.dll",
+                      "size":  57776,
+                      "sha256":  "d581f9107c34a683644f3ffee37386b719435afa9cf0adbb7a58efb191b8595a",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.TLSModule.dll",
+                      "size":  31144,
+                      "sha256":  "6aff0d575ab7b59b4d8bf2e752308fa38844dfd7fb752b5a685243feaa78a975",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.UI.dll",
+                      "size":  276480,
+                      "sha256":  "2a50b653443c2e5e021606111a6c7690a0837bc8eaffde0ff73fa86ee15b8366",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.UIElementsModule.dll",
+                      "size":  2418608,
+                      "sha256":  "48bd2649ea2a09b5d45f22bf7cc8180acebb653e1c7eac83e236c1f2d1161368",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.UIModule.dll",
+                      "size":  49584,
+                      "sha256":  "dc6f4c7a3bf552d4d4de4e1d0e0bf0f8f20a53973a8193eb571e48372bef4ab6",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.UmbraModule.dll",
+                      "size":  24496,
+                      "sha256":  "cc501aabdd20805850c6ef6f929595ea2a9260db99109961c327f212f68b224a",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.UnityAnalyticsCommonModule.dll",
+                      "size":  35752,
+                      "sha256":  "f3737761ad61453a3ece32fcc47a773f17453c6687c65ee98da6471d1b3151b7",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.UnityAnalyticsModule.dll",
+                      "size":  60840,
+                      "sha256":  "e9ad950950d1eeba625e10a76e86c0f63b5cf968f155703564330947329ef9bf",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.UnityConnectModule.dll",
+                      "size":  27568,
+                      "sha256":  "5587d8fc8615cc4a96e18e305049cdd23fa8bd413cc06c5b3c75bc945f6e420e",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.UnityConsentModule.dll",
+                      "size":  16304,
+                      "sha256":  "1fc1e7b3874af76d47d300996d503287e7e8f58106da08dcb45dac9771568f74",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.UnityCurlModule.dll",
+                      "size":  26024,
+                      "sha256":  "47ad0638357f98b7a5ed1fa997dd144cad2e43c0e1f0c4e98c0963aa109d7750",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.UnityWebRequestAssetBundleModule.dll",
+                      "size":  28584,
+                      "sha256":  "8368af83453df7d96f3143e3496f3fb509d103b90f3e500ef16f57d2a3ec7c18",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.UnityWebRequestAudioModule.dll",
+                      "size":  28080,
+                      "sha256":  "5cc0fe6c23803a38fc1fb578ca7d24bc82a9bedc6566bdd2335c1f2450d90e63",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.UnityWebRequestModule.dll",
+                      "size":  69040,
+                      "sha256":  "73ab14a6ef2f5fda352b077544de9810785a78789051d992eaaaada7e07797a5",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.UnityWebRequestTextureModule.dll",
+                      "size":  27560,
+                      "sha256":  "1cd85c9aec1dbcd57d4f23abd1aaed08c0bf0a2b70d2a8262e8b4521c6bae24e",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.UnityWebRequestWWWModule.dll",
+                      "size":  36272,
+                      "sha256":  "a45a469df48af02ec878309a447097fed0ca1c7d451323da2287c603e44bedfb",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.VectorGraphicsModule.dll",
+                      "size":  252328,
+                      "sha256":  "54681571ed7b1576fb4ae7705d3aed97c2a3810a2ef995223df1976b0dfb0b9f",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.VehiclesModule.dll",
+                      "size":  31144,
+                      "sha256":  "0106e1b3b9ab73cd6d2d73b98d470dcfe7354ac086f49951d15966df0a0b46be",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.VFXModule.dll",
+                      "size":  78256,
+                      "sha256":  "5ba56c9353eeb7862d8926e55e3f459c65f0f175fb97995790b89579af8c34e6",
+                      "mtime":  "2026-12-03T11:56:02.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.VideoModule.dll",
+                      "size":  49072,
+                      "sha256":  "e6c2f8ae8116803afe4ca7fddd36f6a77e2298650986fb8f1b2574f75fe66eaa",
+                      "mtime":  "2026-12-03T11:56:04.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.VirtualTexturingModule.dll",
+                      "size":  42928,
+                      "sha256":  "7bdc9d2ec111d2337965c435148f662b73aad1273678aa9eee97366e44241371",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.VRModule.dll",
+                      "size":  31656,
+                      "sha256":  "60223c3b09eb4b4ac8bf43e9a4dcd8da2fa1af3882f3cf21760515bb98d31997",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.WindModule.dll",
+                      "size":  26536,
+                      "sha256":  "b469f27ef22423a275abf9b6753edb7cecc4c7b705cc73dae4d6b54fa3f6466c",
+                      "mtime":  "2026-12-03T11:56:00.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Managed/UnityEngine.XRModule.dll",
+                      "size":  87976,
+                      "sha256":  "01adcf98b29910e56d83b64b354f6bb10c9fecb734c42db842dda2b4a00e0128",
+                      "mtime":  "2026-12-03T11:56:06.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Plugins/x86_64/fmodstudio.dll",
+                      "size":  3249152,
+                      "sha256":  "983887c96299e9e335b1318bd3d36438bdba02fec670894784ed0c60ed9c8576",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Plugins/x86_64/lib_burst_generated.dll",
+                      "size":  51200,
+                      "sha256":  "ab3b035aabf91ae12b1374a0d090a98ce049c3005fe14c38ac43756fcbe8212a",
+                      "mtime":  "2026-12-03T11:56:10.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Plugins/x86_64/resonanceaudio.dll",
+                      "size":  816640,
+                      "sha256":  "e1667e5336ae067ab1d9aa04e7bcca9789ff5573ed4c7f6fa9305404d0485f99",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Resources/unity default resources",
+                      "size":  5883780,
+                      "sha256":  "776d63d5d172cc1903a8086214e540819ca487b790d81f85607755211d604948",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/Resources/unity_builtin_extra",
+                      "size":  403308,
+                      "sha256":  "fd2f6ac01df40abb099ac27aaeba9c964096a85415e0c9c2f117aae530c9b38e",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/StreamingAssets/google-services-desktop.json",
+                      "size":  699,
+                      "sha256":  "50fee53a47c50ebecfc8d102178606a97c005400005056aad0117640afc7ac96",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/StreamingAssets/LoadingMusicMainThemeOnly.bank",
+                      "size":  506,
+                      "sha256":  "32251708a67b4aba6a54f48270416fdde77b01d6745f9d4ec961f1ea9ca061c8",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/StreamingAssets/LoadOnStart.bank",
+                      "size":  6240,
+                      "sha256":  "0e02d8dac84428598c1d10aa0645296b4815f06dd1edc14f7b72f9939275268e",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/StreamingAssets/Master.bank",
+                      "size":  16674,
+                      "sha256":  "07c1d9fa36fa59734797ce785a6c0db814e297a3f08550799ab56f14201757f6",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/StreamingAssets/Master.strings.bank",
+                      "size":  18192,
+                      "sha256":  "cb5641f1370dcc9d6c0a0c1d47a702798cc95a649971308e71cb038fe7b1e157",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/StreamingAssets/Music.bank",
+                      "size":  59121536,
+                      "sha256":  "c228fcb6be234ded6f0862f35c8db609dcfedcd1d43c29bab3f2bf62705bf91e",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/StreamingAssets/Music_Stingers.bank",
+                      "size":  667904,
+                      "sha256":  "392c31dfc097c79e6be903a3971b6d9e93f218af03f731f378934733dab11bbb",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/StreamingAssets/SFX_Battle.bank",
+                      "size":  10733440,
+                      "sha256":  "ba374d9ac144e8c37b56e0af1cb27d2d8f04ec73310ac64109769c04f0f39a9f",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/StreamingAssets/SFX_Global.bank",
+                      "size":  193216,
+                      "sha256":  "a19a63261ff620be0659bc50186c8b349f921cde8469d037b05dedd03c3f4d2f",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/StreamingAssets/SFX_MainMenu.bank",
+                      "size":  1218752,
+                      "sha256":  "cc472921ba4dd500b4f306ecc922e677cff2102fea6b7a1cabf52667772824d3",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Pokemon TCG Live_Data/StreamingAssets/SFX_VFX.bank",
+                      "size":  506,
+                      "sha256":  "22773816c9b21cb92244a56688dbc1e5c2b429781fe76a59842abe5057744b7a",
+                      "mtime":  "2026-12-03T11:55:56.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/UnityCrashHandler64.exe",
+                      "size":  1609136,
+                      "sha256":  "5f4c30aabbe16c0d2b36bab904b0482ee81dea4147d3218f70fe9d1926a6e5a2",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/UnityPlayer.dll",
+                      "size":  35773864,
+                      "sha256":  "e8519d73c626c96b191a0215a31e03ae00ca485a6ecf28d629b07e01c7101f39",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater.exe",
+                      "size":  678040,
+                      "sha256":  "3f241bfc202ca38edd8972f323109e8641da88b1a4eff6b9d222fc5c19b986d7",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/D3D12/D3D12Core.dll",
+                      "size":  4725304,
+                      "sha256":  "625bd40005b1c3708695d5256ecf230d278e6b8edba5a88af70f3d91324f3052",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/MonoBleedingEdge/EmbedRuntime/mono-2.0-bdwgc.dll",
+                      "size":  7828904,
+                      "sha256":  "ea73d85a6ee0d776ebed64d101e6e8b20f132b658d969c137454725d94561092",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/MonoBleedingEdge/EmbedRuntime/MonoPosixHelper.dll",
+                      "size":  611240,
+                      "sha256":  "430838d22b1e68f3875a5504b19d214c69cab7f7958bf9ed4a5441a4ff2fe7b1",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/MonoBleedingEdge/etc/mono/browscap.ini",
+                      "size":  311984,
+                      "sha256":  "4ddd50f31fb968f30bedefc253a46dc3f2890192d05cdaa9e0a64a056eee807e",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/MonoBleedingEdge/etc/mono/config",
+                      "size":  3815,
+                      "sha256":  "5776169973a26a387b8b3e5c0f2301a7ab9a6dd7c7d3efa22a96abc47fbf8662",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/MonoBleedingEdge/etc/mono/2.0/DefaultWsdlHelpGenerator.aspx",
+                      "size":  60575,
+                      "sha256":  "751861040b69ea63a3827507b7c8da9c7f549dc181c1c8af4b7ca78cc97d710a",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/MonoBleedingEdge/etc/mono/2.0/machine.config",
+                      "size":  29066,
+                      "sha256":  "e91782a27fa39fc6c1d6ee8b08529f5d35052310d0006034b878eb04b8f2af30",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/MonoBleedingEdge/etc/mono/2.0/settings.map",
+                      "size":  2622,
+                      "sha256":  "49c6160f9d54af4270a3b4e997fc4a8301f79b9e2070118fa46ddbcbbc44f9a2",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/MonoBleedingEdge/etc/mono/2.0/web.config",
+                      "size":  11635,
+                      "sha256":  "cf2b54339e069b9e42f7d6795eecbf562c50c1011f4ca8f65f578fe52d97ff92",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/MonoBleedingEdge/etc/mono/2.0/Browsers/Compat.browser",
+                      "size":  1605,
+                      "sha256":  "8a1082057ac5681dcd4e9c227ed7fb8eb42ac1618963b5de3b65739dd77e2741",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/MonoBleedingEdge/etc/mono/4.0/DefaultWsdlHelpGenerator.aspx",
+                      "size":  60575,
+                      "sha256":  "751861040b69ea63a3827507b7c8da9c7f549dc181c1c8af4b7ca78cc97d710a",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/MonoBleedingEdge/etc/mono/4.0/machine.config",
+                      "size":  33598,
+                      "sha256":  "e60aec2c5115d65b3acb3c55ea21576dbd770f579166c017125571e46ae560ed",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/MonoBleedingEdge/etc/mono/4.0/settings.map",
+                      "size":  2622,
+                      "sha256":  "ce1db1ad8a9512073164e3eccdc193f7eda036e1a9733caec4635de21b2865c8",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/MonoBleedingEdge/etc/mono/4.0/web.config",
+                      "size":  18802,
+                      "sha256":  "e38bb8cc68fe5b4edecdfd288d094b9e8ced7629039b2a347682aba0d8bd7492",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/MonoBleedingEdge/etc/mono/4.0/Browsers/Compat.browser",
+                      "size":  1605,
+                      "sha256":  "8a1082057ac5681dcd4e9c227ed7fb8eb42ac1618963b5de3b65739dd77e2741",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/MonoBleedingEdge/etc/mono/4.5/DefaultWsdlHelpGenerator.aspx",
+                      "size":  60575,
+                      "sha256":  "751861040b69ea63a3827507b7c8da9c7f549dc181c1c8af4b7ca78cc97d710a",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/MonoBleedingEdge/etc/mono/4.5/machine.config",
+                      "size":  34056,
+                      "sha256":  "ee950004b576fb28dc85f4b0435ed04bf96612de2e8b53be84d07afe85a0de6c",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/MonoBleedingEdge/etc/mono/4.5/settings.map",
+                      "size":  2622,
+                      "sha256":  "ce1db1ad8a9512073164e3eccdc193f7eda036e1a9733caec4635de21b2865c8",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/MonoBleedingEdge/etc/mono/4.5/web.config",
+                      "size":  18811,
+                      "sha256":  "c4cbddd4fd9347b58cc5a72b36dc4ba1ad2bb699e65869d05cd3fb9865f0d824",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/MonoBleedingEdge/etc/mono/4.5/Browsers/Compat.browser",
+                      "size":  1605,
+                      "sha256":  "8a1082057ac5681dcd4e9c227ed7fb8eb42ac1618963b5de3b65739dd77e2741",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/MonoBleedingEdge/etc/mono/mconfig/config.xml",
+                      "size":  25817,
+                      "sha256":  "0c56e34c69124510fa8c19e7b4c2ca6c1c4ff460ae19f798dd0ca035809e396d",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/app.info",
+                      "size":  15,
+                      "sha256":  "71e3c1d0ff077ce4f890c06c21bb64fad1d86ab03b791b3c79c69c3283d0a938",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/boot.config",
+                      "size":  151,
+                      "sha256":  "05017b68d424544188f1cb9878d37dc2aac02cd7db26191e96ce3010304c743b",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/globalgamemanagers",
+                      "size":  63348,
+                      "sha256":  "f53cb8e994e11febbf98fc5294fb113aee85c1dd0ff20e441c0c10ca25627bcc",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/globalgamemanagers.assets",
+                      "size":  90516,
+                      "sha256":  "53ad00e19236a0c42a899ceba07a4254b597b816f290ed0a0dacbccc5fb863a0",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/globalgamemanagers.assets.resS",
+                      "size":  2796240,
+                      "sha256":  "39dd38fcd8dd95d41d6d55fe16a448d29fe2c31d9a162c825c24c6d99a893d7a",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/level0",
+                      "size":  6944,
+                      "sha256":  "659af10b858e35462061ad6ce1198ced07b3695639eeb9fe8568d4b638444a5a",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/level1",
+                      "size":  54872,
+                      "sha256":  "70986136eb6bd605ae68dbaf90bf4f39b49c03e48a6cd577b9f78870685edd60",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/resources.assets",
+                      "size":  1427492,
+                      "sha256":  "cec90a45cd86cc1ba0eb851ceb556ebf0baec973b5d2614e817584dfbf7bfbbf",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/resources.assets.resS",
+                      "size":  6581040,
+                      "sha256":  "bdefb48dcfb288ce313f1a33aa83ef54382c60d2211d85a3f03f8af65957338c",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/RuntimeInitializeOnLoads.json",
+                      "size":  1358,
+                      "sha256":  "f7a137be5e14075cd7d84492f2fee12c0c6cbae1b887f4b8a087563cafea4d14",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/ScriptingAssemblies.json",
+                      "size":  4484,
+                      "sha256":  "09d586339cc2cd0af76aadb192e16bb775e449c9f25d93a8f076f0043010b23e",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/sharedassets0.assets",
+                      "size":  291912,
+                      "sha256":  "75d43f9b99a115bcbabe8b91d5a1b15a57ed39bc44034d5a1284b79e75c61266",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/sharedassets0.assets.resS",
+                      "size":  979216,
+                      "sha256":  "86a4709781b21b22e0b7b465a8567115beb3c0d6f47837f752c24b1ee1fa6f0f",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/sharedassets1.assets",
+                      "size":  181496,
+                      "sha256":  "9da05e182848e31c9a36492474bf952de4d566499f9ccb36525c5bc8a932647c",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/sharedassets1.assets.resS",
+                      "size":  1512672,
+                      "sha256":  "66f28c0bdafa09a6958704c9222c05a180cd87eeded4b73e9697d4c3a395230e",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/AnalyticsAPI.dll",
+                      "size":  6144,
+                      "sha256":  "353bc43aafcd9fea2f6e1e726b5d3aaee052a98943194d475d292dbc6cdecb34",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/Assembly-CSharp-firstpass.dll",
+                      "size":  5632,
+                      "sha256":  "ce81cb6e31ef36bf93f782918d7ad43708fca235fb3f300f9c83666d6ecc8c6f",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/Assembly-CSharp.dll",
+                      "size":  133632,
+                      "sha256":  "7d7b6267f47aeb13337b613565394687ea3bc0db418a99e76945c7397f1660d2",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/AssetBundleUtils.dll",
+                      "size":  8192,
+                      "sha256":  "1b0e59581f410fc7cd60bfe4c90b09f8359fe67c72a59cfee2b75fdd484b0583",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/DataDogAPI.dll",
+                      "size":  8192,
+                      "sha256":  "bdc2ac7d07c756a63d0e31a2065a5659ae7a234065122b98f195040a53678718",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/I18N.dll",
+                      "size":  38912,
+                      "sha256":  "4a9a8f42163207c093900f474b39aaf2f4748aa4e52069f4f01ea80c2530b991",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/I18N.West.dll",
+                      "size":  72192,
+                      "sha256":  "0bc3130a01b6ac3da1932d68ebcb7410535545c02f81147fadb3736c3e405344",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/Mono.Security.dll",
+                      "size":  241152,
+                      "sha256":  "095361bdec0d4cedeb86e32584f51e02ae9f74f0bcf105fe34347c12ee09544e",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/mscorlib.dll",
+                      "size":  4632064,
+                      "sha256":  "c18ce37d14ac391ad399bbe0a6c784937895b6b2a5f7187d5d275b6c04c4bf50",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/netstandard.dll",
+                      "size":  90112,
+                      "sha256":  "6ae62e082dc494a2433984177f60ca4db5fae69b1f360a8b33754172b310b8c5",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/Newtonsoft.Json.dll",
+                      "size":  658432,
+                      "sha256":  "e8c8b123a1903ee78ff58e0ef179ea72f924b3247b06cb72c725a72306052304",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/System.ComponentModel.Composition.dll",
+                      "size":  257024,
+                      "sha256":  "84b56a5e6893447f11823e8d35951aa28c4b6fea9eff73460174b4b063562033",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/System.Configuration.dll",
+                      "size":  124928,
+                      "sha256":  "15ccff56f202331aeb5e28e24138ef5496b6072db48582ed5c08ce1d519f5d65",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/System.Core.dll",
+                      "size":  1113088,
+                      "sha256":  "d7acdd810b2be97861665b5ebd8d8fcc9c38b613ae0ebf9a2ca961305be97b49",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/System.Data.DataSetExtensions.dll",
+                      "size":  29696,
+                      "sha256":  "8c47bf3e74d016131d0ae8eefe2b7668e46bb4f672cb6239cc6f2f4368b74a36",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/System.Data.dll",
+                      "size":  2125312,
+                      "sha256":  "5b3eadb7e34f34648516b3df01aa05c0bc9a4b55f51367ce355e70e13cdf1ccd",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/System.dll",
+                      "size":  2641920,
+                      "sha256":  "335da294b98bc7a2b7b1bef3ad47c2023c366660e800f1fbd23e52f525a59464",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/System.Drawing.dll",
+                      "size":  489984,
+                      "sha256":  "9a20d5903cf2fbfb1673568d50fa0205150b9268addbe57e8284baa06f5137d6",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/System.EnterpriseServices.dll",
+                      "size":  44544,
+                      "sha256":  "b0e80a549ec87249dc2e637b862a81661d09e57680bbb73793da1ff74d3e4134",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/System.IO.Compression.dll",
+                      "size":  114688,
+                      "sha256":  "86dff7ecfbec819d4ebc128b15525b8d0d818350b8a0a510abd3d7e7468475da",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/System.IO.Compression.FileSystem.dll",
+                      "size":  18432,
+                      "sha256":  "76eeb7a027a1060e57323e4efd28a9c8597837f6f2ff6b78c7c7d78ddf076a28",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/System.IO.Hashing.dll",
+                      "size":  50488,
+                      "sha256":  "ac7ac3e83805b0b621c48b90543dc733c9a89106835278618357d6187e3da74e",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/System.Memory.dll",
+                      "size":  4608,
+                      "sha256":  "c4f030a2cba7da7cdcf493257c24560e203d355904aee490d645a935842f834a",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/System.Net.Http.dll",
+                      "size":  122880,
+                      "sha256":  "fbc291e820be4628ca2ccf67d2d93809cac12135726639be39d11ff39796274d",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/System.Numerics.dll",
+                      "size":  119296,
+                      "sha256":  "b890a4ca4551337fd57c917dc7ab5e08556155ed0f1ae3f86d82ead4e9990a88",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/System.Runtime.CompilerServices.Unsafe.dll",
+                      "size":  18024,
+                      "sha256":  "01748200f2400c742aa689f1f5101bd6298efdfd92c00c18f4fa473847235ba9",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/System.Runtime.dll",
+                      "size":  12288,
+                      "sha256":  "e0a7334b7ba419aaab6bd3bb6992d693e689341a9178172c9bf99c2aa6a085bd",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/System.Runtime.Serialization.dll",
+                      "size":  934400,
+                      "sha256":  "5ae1e07f3da222777bd1442666bdbc8188550680a5cbe1e2e66b59e7749d91f0",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/System.Security.dll",
+                      "size":  320000,
+                      "sha256":  "d2aee18d6ceebe5d65f38d6cb0e05edde11cdef2dcfe2eeda3150311e9bc2dde",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/System.ServiceModel.Internals.dll",
+                      "size":  215040,
+                      "sha256":  "22c0ccf71190679f48aaf0898d80b5081a3bebd446cd18a10c6a517031c24d48",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/System.Transactions.dll",
+                      "size":  35328,
+                      "sha256":  "76ab09be75f53ccf0a11511e7ad9a651ae1ce9d613b9b76d2430fd9a00e0dbc9",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/System.Xml.dll",
+                      "size":  3160064,
+                      "sha256":  "4337d9c85f5821c50354fb38aa8932aaa189a795235f3bf5903665fe734cd8a8",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/System.Xml.Linq.dll",
+                      "size":  136704,
+                      "sha256":  "366267298e4279c54a7ee29c39e4255989920ee3b09effddf972c836ef41372b",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/TPCI.DateValue.dll",
+                      "size":  6144,
+                      "sha256":  "f69f8ee25fa72133e715bab6cd7e60890857e32880e34f78a5f3997a127e4547",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/TPCI.GameSettings.dll",
+                      "size":  6144,
+                      "sha256":  "044a1c862864a77a6a50de2752133317334c44bc4bb7b0a3f0b11b955f3e1edd",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/TPCI.GenericAssetsPackage.dll",
+                      "size":  4608,
+                      "sha256":  "f80cc72fe240fce8e243e304b4e093aebcf75e80866373163aefd680463a9a14",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/tpci.rainier.config.dll",
+                      "size":  17408,
+                      "sha256":  "82471d985e7efa2ee1cb203040c7574b85482266b1440b07de6bec12f6878416",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/TPCI.TMPro.Extensions.dll",
+                      "size":  5632,
+                      "sha256":  "e0e164913b8572751ea454c7572e5cea07afe7109a2aba0f9767106e3b281c18",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/TPCIAnywhereCoroutine.dll",
+                      "size":  25600,
+                      "sha256":  "87d675b05316b523f3e721dc382cc3d3d4e04499d8c14e69975c9f66648a9dac",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/TPCIAssetBundleSystem.dll",
+                      "size":  74240,
+                      "sha256":  "bffd476aeb6bc66a641f89e3bf4e911ef9ad271e865b24d400e60f8bd7fe04ed",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/TPCIAttributes.dll",
+                      "size":  5120,
+                      "sha256":  "ab780ce4d14ef7c159e7aaeee76761608a20376f576add352997eca6ab711fd9",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/TPCIBuildtoolsRuntime.dll",
+                      "size":  17408,
+                      "sha256":  "227b59ecf7699e53ee1179d04f23927e095c6882874a2d94e1be077756b89cb4",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/TPCICollections.dll",
+                      "size":  40960,
+                      "sha256":  "d6c08cdf32204d328ee30669685a83f9c0ff1504b900db297bcd0d8ea2c3d9ba",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/TPCICommand.dll",
+                      "size":  17920,
+                      "sha256":  "3a0df5470398733ac5da246ebf150794ca92cc229cdeab4ca19f18eea3018ef4",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/TPCIEventDispatch.dll",
+                      "size":  6656,
+                      "sha256":  "e9645d20798f52ad15ebbe91f59c09632fe4eeb90aff234fc7944b789c99cc3f",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/TPCIEventDispatchAPI.dll",
+                      "size":  6144,
+                      "sha256":  "2fe154fc748b75ed661f82d79bc6ac149c3dcd110386c9e9ca406bc61b1a8bf3",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/TPCIExtensions.dll",
+                      "size":  24576,
+                      "sha256":  "13fe8eff45c08da8f9a67a5eee6add65a4405b4e4701321dad62ce4cdea97bd1",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/TPCILocalization.dll",
+                      "size":  38912,
+                      "sha256":  "2b1bfd6699b270cc2bddedf80f60afac64c98dea4a1a7e5db25b25eda2e1ceb4",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/TPCILocalizationAPI.dll",
+                      "size":  7168,
+                      "sha256":  "5172849ae5215910004503e58a9d0eedff4d7bdef954dabb85cc80fa41f2d00b",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/TPCINetworkSystem.dll",
+                      "size":  23040,
+                      "sha256":  "31713c41dfecf4211f205736444c4724777353f802805b086cd21cd0c87f8f70",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/TPCINetworkSystemInterfaces.dll",
+                      "size":  9216,
+                      "sha256":  "92c964754531bf7dd40465c5e7a8f55d3012c555d1c070cf31175261d5a3c2af",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/TPCIParsing.dll",
+                      "size":  5120,
+                      "sha256":  "783abe24ab5a1502bcdf4390afa3236ee6030d7df954bb66ea2524b81e4f2852",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/TPCIPools.dll",
+                      "size":  5632,
+                      "sha256":  "11ebcafe745c8d42ab53ce299dbc2b56295bc51c65aedb05c091ce509edc8446",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/TPCISort.dll",
+                      "size":  11264,
+                      "sha256":  "b9ee72515c1ef4b2181a07fbee59eafc9897e07a26e31fd729c88c7272bee0fe",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/Unity.2D.Animation.Runtime.dll",
+                      "size":  90112,
+                      "sha256":  "0de7735ddda04d7c35a52ec1dfdfe529adb3704796ffc10bbbe283c1dd9e2543",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/Unity.2D.Common.Runtime.dll",
+                      "size":  58368,
+                      "sha256":  "644883a715a732f08cded592f0e7cd0796eb25112c8b3a268a3685c38707dda6",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/Unity.2D.IK.Runtime.dll",
+                      "size":  40960,
+                      "sha256":  "8fd341ada5e9bb36512a827c648aed98ff1370f171e697537bb1dde24a8b5891",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/Unity.2D.PixelPerfect.dll",
+                      "size":  12288,
+                      "sha256":  "33806b297d23e5ca9de8fd56fd4854f286448099ef89c4779c8741db20e5c182",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/Unity.2D.SpriteShape.Runtime.dll",
+                      "size":  113152,
+                      "sha256":  "d257481ca338859b8aa4c30fd765f98a2ee5bef047cb6a3592711bda6d6b1c32",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/Unity.Burst.dll",
+                      "size":  304640,
+                      "sha256":  "4c4a0729a748d049d6a034b5f1d8c8e048935f7a2e6813ac1d6a03d8eb6f7206",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/Unity.Burst.Unsafe.dll",
+                      "size":  5632,
+                      "sha256":  "9d9c1ff52411decbee5d9f0d1cd61ebeaa222077aa77a52101ea3debafae98e2",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/Unity.Collections.dll",
+                      "size":  450560,
+                      "sha256":  "361458ca51f797fc1ef6500fcf0a91064b5e95cc152dbc0f981d40a6bbaf513a",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/Unity.Collections.LowLevel.ILSupport.dll",
+                      "size":  5120,
+                      "sha256":  "ff50383f807f9692e4913b97e47d86fefcb8faa33d6d48cd3e3fd6fc7ffb448d",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/Unity.InternalAPIEngineBridge.001.dll",
+                      "size":  6656,
+                      "sha256":  "cfbe955e7dc9c79cba223487885f2f3744ad47bfa04084bba74d394f193c7fb1",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/Unity.InternalAPIEngineBridge.004.dll",
+                      "size":  4608,
+                      "sha256":  "471ce37ce84930361533c0ba20081e017aa275f5e13aea8d02f73eac966dfcc4",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/Unity.Mathematics.dll",
+                      "size":  752640,
+                      "sha256":  "388401d9d5330eeaa1e780e1116baa8105e728c609b53ae296158368a342d101",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/Unity.Multiplayer.Center.Common.dll",
+                      "size":  10752,
+                      "sha256":  "23b024e8a7dd94d0aa47b9d2794664564a43d5ef5cd81b285d7f64afe6154d4b",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/Unity.TextMeshPro.dll",
+                      "size":  446464,
+                      "sha256":  "104a6a3698a11c41d74f0038a1497196664382ef556f29a613fc51ff45e1d994",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/Unity.Timeline.dll",
+                      "size":  134656,
+                      "sha256":  "8408388c453c652f1f5a046e42016b03cb8b0b46e5adc25c5676f9a306047ef1",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.AccessibilityModule.dll",
+                      "size":  50096,
+                      "sha256":  "6e4e5355653dbdd0e330d7d4bec72f53e4a08690fdd06c5ccbc33d6c735c4f1b",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.AdaptivePerformanceModule.dll",
+                      "size":  120232,
+                      "sha256":  "dacd35904bc13b30d953d421363eb6eefd1e67fede178fd7838abcef9d0ba2bb",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.AIModule.dll",
+                      "size":  77224,
+                      "sha256":  "d067fae61c222c4d49b49d67c0463c7929250ffb9c4ad9fbc0810b38bc1c7e9c",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.AMDModule.dll",
+                      "size":  21936,
+                      "sha256":  "d79b8c20acc71e0b3ba3076cd3af4fae406f10f77dbbe050e77c91d5ee876c2d",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.AndroidJNIModule.dll",
+                      "size":  121256,
+                      "sha256":  "cff50c584c3fc9dce1582feb4c81e6f2be33c3ac2f6c1cbfecb07d36c277c683",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.AnimationModule.dll",
+                      "size":  225200,
+                      "sha256":  "eec0f912d70f12d8b93980598bacf7f07950f89e2cd322fc74e61ea35f41dfe1",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.ARModule.dll",
+                      "size":  25520,
+                      "sha256":  "79a18d070a66b39355892db1fa35568e8294af435a967bd7dcb3071f3c0d2675",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.AssetBundleModule.dll",
+                      "size":  41904,
+                      "sha256":  "f20c6ff4bd4886c862f6cfe9e87e0e110037e7541522d5245918ea12ebb5c9a9",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.AudioModule.dll",
+                      "size":  142248,
+                      "sha256":  "67b7f44dee4731b40d7118693c96b686d87938ac357f83e1505411a375cb7f35",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.ClothModule.dll",
+                      "size":  36272,
+                      "sha256":  "97945edb37693198df88aeafaa8d9f88ae0ca28d8339f7ef3d97dd4f16263411",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.ClusterInputModule.dll",
+                      "size":  27568,
+                      "sha256":  "6c060807cfcf74a28c1d2769a549f1213e0543ccf4df3d1b8d90262b079ad896",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.ClusterRendererModule.dll",
+                      "size":  26536,
+                      "sha256":  "93ce86d6338dfdc7cd23966865afc14d964f89e9aac72c49001efa4c69f38797",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.ContentLoadModule.dll",
+                      "size":  32176,
+                      "sha256":  "dbed113449b4bf49437adad43fc61923c9f6ce98a1cabee9e4b891c65752eb7e",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.CoreModule.dll",
+                      "size":  1982384,
+                      "sha256":  "a9613c2b0f1258ac7f7d9323181f816f5849beb24114e4a7665037fd11ddd488",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.CrashReportingModule.dll",
+                      "size":  26544,
+                      "sha256":  "8e31849d265428c69c89e1ea90eeca89650ed72e7a421319eb6eafeab917579b",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.DirectorModule.dll",
+                      "size":  41392,
+                      "sha256":  "16ff86153bb401118f567b8ce87f46997ce231ad3885117cff05765640779ca6",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.dll",
+                      "size":  196528,
+                      "sha256":  "f1c3efb6f3aae7f4f8bcc114b5ac99eff6a7777f43d2782334c3b7ddf9dfa001",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.DSPGraphModule.dll",
+                      "size":  31656,
+                      "sha256":  "c73a47745ccc9fe00036fd608fd6bec901fa11aa6e59be21e9e9940311863f7c",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.GameCenterModule.dll",
+                      "size":  45488,
+                      "sha256":  "6ef403a070e0c7d9b69ec0aef8495888120ea95cea4c4319c46c8d0accf55c42",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.GIModule.dll",
+                      "size":  24496,
+                      "sha256":  "288b8d6a3b3959aeb9f467966412bec9b51dced39c7b9123f0a8663f70c30908",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.GraphicsStateCollectionSerializerModule.dll",
+                      "size":  14248,
+                      "sha256":  "347aaa0878de7a74bf50815bc4ca495fe2b5c89b604f3447174808a6018e2f5e",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.GridModule.dll",
+                      "size":  30128,
+                      "sha256":  "86cc3bdcf4ea61ce4463f20110876aee5cd84da517918ca8a447dfd3198818c5",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.HierarchyCoreModule.dll",
+                      "size":  109488,
+                      "sha256":  "e4b61e9fd6d2902d7a53ef4a502f301aed8b9eb4dde4b916414c958fdb5d617f",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.HierarchyModule.dll",
+                      "size":  102312,
+                      "sha256":  "1a996bb54351df743e4669b10a9651454c6c257ece9e848c96db213eb708e5c5",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.HotReloadModule.dll",
+                      "size":  24496,
+                      "sha256":  "299df5b1a740beaccf19545b53223ba65d5a624b78bb48fc02f6570c625b30fd",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.IdentifiersModule.dll",
+                      "size":  14760,
+                      "sha256":  "219b1204283bfc1360910bad5c5467ade4d57cba0f89e5bae66f14ce2e14e88b",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.ImageConversionModule.dll",
+                      "size":  31144,
+                      "sha256":  "507754c258542621668393735a282bc9e16f252869f2d02ec7123ecc782c13c6",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.IMGUIModule.dll",
+                      "size":  213928,
+                      "sha256":  "0f9fa32b5b2db699ebff42a149ee4b2b0617a7f4c572ff74ec7a20768eebf467",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.InputForUIModule.dll",
+                      "size":  57768,
+                      "sha256":  "ac3468eaad4d71ebf453855f6a11693e51b3c7d64cf5be86d2d3d15d5d3a16b6",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.InputLegacyModule.dll",
+                      "size":  45488,
+                      "sha256":  "287de9b87e3de1ff2e4f770685d699fe7b6937f856a1398d72f7ba71556e2fb5",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.InputModule.dll",
+                      "size":  28072,
+                      "sha256":  "81022143d7fab05053b077fec647e3131b45287407fcabc61033d337dacc37d6",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.InsightsModule.dll",
+                      "size":  14256,
+                      "sha256":  "de98f2189d2ec6ff59b9a81a7ea8db62a253a106f07981dfb49b73ce2912f37d",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.JSONSerializeModule.dll",
+                      "size":  27048,
+                      "sha256":  "edd1c787a83e8597b3061af5f20e3368cae9164f0b62a5cb37efd6ff1a8ee123",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.LocalizationModule.dll",
+                      "size":  26536,
+                      "sha256":  "028f6f8d2546a4af955ccfa8196ba7bd42060fad250c068144a90bd6c8c8e042",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.MarshallingModule.dll",
+                      "size":  83376,
+                      "sha256":  "3695ef03b78e9f6ecd7ff06ac136f19403a01c3ee1ded5646e8495b6c81c8a29",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.MultiplayerModule.dll",
+                      "size":  17832,
+                      "sha256":  "a825afb4592a915cae3f482d4561a101edd0e387f40dcb1822c3e1af2a381958",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.NVIDIAModule.dll",
+                      "size":  40368,
+                      "sha256":  "ca9b7363f524e06c6b5a3360335a5831e5487ab9d2a1d0886f1e0e59e5bf3215",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.ParticleSystemModule.dll",
+                      "size":  171440,
+                      "sha256":  "51a36f2c162f0843db08f3adc43d3f9533389444581034b96979f6c80ee0f722",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.PerformanceReportingModule.dll",
+                      "size":  25008,
+                      "sha256":  "7d90b3088c215f1e76b3bdbe9c8ec74437f7558a34caf2afc7e49fbbda454ad1",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.Physics2DModule.dll",
+                      "size":  573352,
+                      "sha256":  "b48da5ba57dc7fa59ff8d3d1aacb2db3b19feffbd976abd52839304024523291",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.PhysicsBackendPhysXModule.dll",
+                      "size":  14256,
+                      "sha256":  "809a50b4642f7febd7bbca66cae524dfeb2a8c91a502a74c2de460358a5bcc8d",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.PhysicsModule.dll",
+                      "size":  181680,
+                      "sha256":  "3355010c3ceba99210d3363f70a5ee9bbb1d91e1628f2f58d16f389330d8ef91",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.PropertiesModule.dll",
+                      "size":  149424,
+                      "sha256":  "261b648311b32881ee7090bfa9e5bf488958c9cab9998a0252411416c12e72a4",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.RenderAs2DModule.dll",
+                      "size":  25520,
+                      "sha256":  "1fc525195848fec769d4076463a03f435e4469b8131a1be61155630d951e618b",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule.dll",
+                      "size":  24496,
+                      "sha256":  "c96272c27eb2755315e4eb0a54c0a26275f9a3371b4158c28e51c7a82ba14140",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.ScreenCaptureModule.dll",
+                      "size":  26024,
+                      "sha256":  "85bd4d46912ae75f3e0e4976919e639b7baf8a31a0348ea488388b4db769a2ac",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.ShaderRuntimeModule.dll",
+                      "size":  25520,
+                      "sha256":  "0c6988f4de2b0f34e9ed59a8826a4b416173d69c3e0a0aaf7600a2816b28000e",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.ShaderVariantAnalyticsModule.dll",
+                      "size":  24496,
+                      "sha256":  "73579b9a5d2ddcbb4e90d454c12bf3a5e9a0363edfd77fe77219fb5eb8189cc9",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.SharedInternalsModule.dll",
+                      "size":  37800,
+                      "sha256":  "ec9b0aaacb883087084ee8c41a7355e256029de5200923fa44c4ac0b336d560f",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.SpriteMaskModule.dll",
+                      "size":  28584,
+                      "sha256":  "1c3c788dae21befddadd37bd343a9b2d44a924f6038c816cd326252081b1731d",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.SpriteShapeModule.dll",
+                      "size":  31664,
+                      "sha256":  "7b85287613de78b939be0c63eaac4c070164770a60cfb4024aeea3fd37da6a08",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.StreamingModule.dll",
+                      "size":  25520,
+                      "sha256":  "c3348d54a00c6589e6777585e416d36f48ff1d45b92aa4f1002f6b2b3c40fad2",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.SubstanceModule.dll",
+                      "size":  29096,
+                      "sha256":  "cb905cf459eb011964a209e885b218a158e1a24a15861edc36281ce8cece03d1",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.SubsystemsModule.dll",
+                      "size":  41896,
+                      "sha256":  "ba33b7ed4a408792ef71c2dafd557fe995c701b007d5f0e8d886013fdbb0bb7f",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.TerrainModule.dll",
+                      "size":  133040,
+                      "sha256":  "94d26deba2ac597bba9d784c4430e6d022c70a24f26098e91f913a6d6b553427",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.TerrainPhysicsModule.dll",
+                      "size":  25520,
+                      "sha256":  "f65da2fa1159d02b7752d7000198b4e2b35bc40be3e202fe90cf0adf2abc083e",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.TextCoreFontEngineModule.dll",
+                      "size":  81832,
+                      "sha256":  "4498ae512687f3e9b5ff97542555bc32bae1a0932a57c90b29c733cc2fa4f43d",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.TextCoreTextEngineModule.dll",
+                      "size":  325040,
+                      "sha256":  "2d2da6036355057f5356034c075113808580dc98b09c1762da086faefb0ed7c9",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.TextRenderingModule.dll",
+                      "size":  39336,
+                      "sha256":  "301dc220ec8af8fc824a76c465c679d9e23c9385c67e243ab855a56cc1670c47",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.TilemapModule.dll",
+                      "size":  57776,
+                      "sha256":  "d581f9107c34a683644f3ffee37386b719435afa9cf0adbb7a58efb191b8595a",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.TLSModule.dll",
+                      "size":  31144,
+                      "sha256":  "6aff0d575ab7b59b4d8bf2e752308fa38844dfd7fb752b5a685243feaa78a975",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.UI.dll",
+                      "size":  276480,
+                      "sha256":  "1ab1dd21b0703afb95efa76cfab5e3cc099d3577b86879bb16d7899e70940138",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.UIElementsModule.dll",
+                      "size":  2418608,
+                      "sha256":  "48bd2649ea2a09b5d45f22bf7cc8180acebb653e1c7eac83e236c1f2d1161368",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.UIModule.dll",
+                      "size":  49584,
+                      "sha256":  "dc6f4c7a3bf552d4d4de4e1d0e0bf0f8f20a53973a8193eb571e48372bef4ab6",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.UmbraModule.dll",
+                      "size":  24496,
+                      "sha256":  "cc501aabdd20805850c6ef6f929595ea2a9260db99109961c327f212f68b224a",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.UnityAnalyticsCommonModule.dll",
+                      "size":  35752,
+                      "sha256":  "f3737761ad61453a3ece32fcc47a773f17453c6687c65ee98da6471d1b3151b7",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.UnityAnalyticsModule.dll",
+                      "size":  60840,
+                      "sha256":  "e9ad950950d1eeba625e10a76e86c0f63b5cf968f155703564330947329ef9bf",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.UnityConnectModule.dll",
+                      "size":  27568,
+                      "sha256":  "5587d8fc8615cc4a96e18e305049cdd23fa8bd413cc06c5b3c75bc945f6e420e",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.UnityConsentModule.dll",
+                      "size":  16304,
+                      "sha256":  "1fc1e7b3874af76d47d300996d503287e7e8f58106da08dcb45dac9771568f74",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.UnityCurlModule.dll",
+                      "size":  26024,
+                      "sha256":  "47ad0638357f98b7a5ed1fa997dd144cad2e43c0e1f0c4e98c0963aa109d7750",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.UnityWebRequestAssetBundleModule.dll",
+                      "size":  28584,
+                      "sha256":  "8368af83453df7d96f3143e3496f3fb509d103b90f3e500ef16f57d2a3ec7c18",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.UnityWebRequestAudioModule.dll",
+                      "size":  28080,
+                      "sha256":  "5cc0fe6c23803a38fc1fb578ca7d24bc82a9bedc6566bdd2335c1f2450d90e63",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.UnityWebRequestModule.dll",
+                      "size":  69040,
+                      "sha256":  "73ab14a6ef2f5fda352b077544de9810785a78789051d992eaaaada7e07797a5",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.UnityWebRequestTextureModule.dll",
+                      "size":  27560,
+                      "sha256":  "1cd85c9aec1dbcd57d4f23abd1aaed08c0bf0a2b70d2a8262e8b4521c6bae24e",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.UnityWebRequestWWWModule.dll",
+                      "size":  36272,
+                      "sha256":  "a45a469df48af02ec878309a447097fed0ca1c7d451323da2287c603e44bedfb",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.VectorGraphicsModule.dll",
+                      "size":  252328,
+                      "sha256":  "54681571ed7b1576fb4ae7705d3aed97c2a3810a2ef995223df1976b0dfb0b9f",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.VehiclesModule.dll",
+                      "size":  31144,
+                      "sha256":  "0106e1b3b9ab73cd6d2d73b98d470dcfe7354ac086f49951d15966df0a0b46be",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.VFXModule.dll",
+                      "size":  78256,
+                      "sha256":  "5ba56c9353eeb7862d8926e55e3f459c65f0f175fb97995790b89579af8c34e6",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.VideoModule.dll",
+                      "size":  49072,
+                      "sha256":  "e6c2f8ae8116803afe4ca7fddd36f6a77e2298650986fb8f1b2574f75fe66eaa",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.VirtualTexturingModule.dll",
+                      "size":  42928,
+                      "sha256":  "7bdc9d2ec111d2337965c435148f662b73aad1273678aa9eee97366e44241371",
+                      "mtime":  "2026-03-31T12:08:24.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.VRModule.dll",
+                      "size":  31656,
+                      "sha256":  "60223c3b09eb4b4ac8bf43e9a4dcd8da2fa1af3882f3cf21760515bb98d31997",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.WindModule.dll",
+                      "size":  26536,
+                      "sha256":  "b469f27ef22423a275abf9b6753edb7cecc4c7b705cc73dae4d6b54fa3f6466c",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Managed/UnityEngine.XRModule.dll",
+                      "size":  87976,
+                      "sha256":  "01adcf98b29910e56d83b64b354f6bb10c9fecb734c42db842dda2b4a00e0128",
+                      "mtime":  "2026-03-31T12:08:22.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Plugins/no_plugins_were_generated.txt",
+                      "size":  61,
+                      "sha256":  "1e74a17681a2a73f1af10c8bd74426d22d842966d147f81da30bc9200cfd4e6b",
+                      "mtime":  "2026-03-31T12:08:26.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Resources/unity default resources",
+                      "size":  5883780,
+                      "sha256":  "776d63d5d172cc1903a8086214e540819ca487b790d81f85607755211d604948",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  },
+                  {
+                      "path":  "Updater/1.5.0/Updater_Data/Resources/unity_builtin_extra",
+                      "size":  347580,
+                      "sha256":  "13e175026a1cb627606aea1a3f528e3e708ec995b881dc2406aae222e12717a7",
+                      "mtime":  "2026-03-31T12:08:18.0000000Z"
+                  }
+              ]
+}
