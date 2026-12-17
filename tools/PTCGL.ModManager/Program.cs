@@ -102,6 +102,12 @@ namespace Ptcgl.ModManager
         public MainForm(ModManagerCore core)
         {
             _core = core;
+            try
+            {
+                var exeIcon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+                if (exeIcon != null) Icon = exeIcon;
+            }
+            catch { }
             BuildUi();
             RefreshStatus();
         }

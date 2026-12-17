@@ -1,5 +1,13 @@
 # 更新日志
 
+## v0.3.8 — 2026-12-17
+
+### 变更
+
+- **管理器图标**：为 `PTCGL.ModManager.exe` 添加宝可梦图标（从已安装游戏图标提取的 16–256px 多尺寸 ICO，
+  资源文件 `tools/PTCGL.ModManager/app.ico`，由 `build-manager.ps1` 通过 `/win32icon` 嵌入），
+  同时设置窗口标题栏/任务栏图标为同一图标。
+
 ## v0.3.7 — 2026-12-17
 
 ### 变更

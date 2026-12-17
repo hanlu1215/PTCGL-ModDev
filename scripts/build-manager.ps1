@@ -49,6 +49,12 @@ $lines.Add('-codepage:65001')
 $lines.Add('-utf8output')
 $lines.Add('-nowarn:1701,1702')
 $lines.Add(('-out:"' + $outExe + '"'))
+$iconPath = Join-Path $srcDir 'app.ico'
+if (Test-Path -LiteralPath $iconPath) {
+    $lines.Add(('-win32icon:"' + $iconPath + '"'))
+} else {
+    Write-Warning ("Icon not found, building without icon: " + $iconPath)
+}
 foreach ($a in @('mscorlib.dll', 'System.dll', 'System.Core.dll', 'System.Drawing.dll', 'System.Windows.Forms.dll')) {
     $lines.Add(('-r:"' + (Join-Path $fxDir $a) + '"'))
 }
