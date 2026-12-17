@@ -10,10 +10,9 @@ namespace Ptcgl.ModManager
     internal static class Program
     {
         [DllImport("kernel32.dll")]
-        private static extern IntPtr GetConsoleWindow();
+        private static extern bool AttachConsole(int dwProcessId);
 
-        [DllImport("user32.dll")]
-        private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+        private const int AttachParentProcess = -1;
 
         [STAThread]
         private static int Main(string[] args)
@@ -23,11 +22,12 @@ namespace Ptcgl.ModManager
 
             if (args != null && args.Length > 0)
             {
+                // Built as a Windows GUI subsystem executable (no console window on normal
+                // launch). For command-line use, attach to the calling terminal so output is
+                // visible; redirected/piped output keeps working through inherited handles.
+                try { AttachConsole(AttachParentProcess); } catch { }
                 return RunCli(core, args);
             }
-
-            var hwnd = GetConsoleWindow();
-            if (hwnd != IntPtr.Zero) ShowWindow(hwnd, 0);
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);

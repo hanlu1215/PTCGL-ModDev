@@ -40,7 +40,7 @@ $sources = Get-ChildItem -LiteralPath $srcDir -Filter '*.cs' | ForEach-Object { 
 $rsp = Join-Path $objDir 'PTCGL.ModManager.rsp'
 $lines = New-Object System.Collections.Generic.List[string]
 $lines.Add('-nologo')
-$lines.Add('-target:exe')
+$lines.Add('-target:winexe')
 $lines.Add('-langversion:latest')
 $lines.Add('-nostdlib+')
 $lines.Add('-optimize+')

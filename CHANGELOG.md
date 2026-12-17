@@ -1,5 +1,11 @@
 # 更新日志
 
+## v0.3.4 — 2026-12-17
+
+### 修复
+
+- **管理器启动不再弹出命令行窗口**：`PTCGL.ModManager.exe` 改为 Windows GUI 子系统（`/target:winexe`），双击/启动器启动时不再创建控制台窗口；命令行模式（`--status`/`--install`/`--uninstall`/`--set-proxy`）通过 `AttachConsole` 附加到调用终端并正常输出。
+
 ## v0.3.3 — 2026-12-17
 
 ### 修复
