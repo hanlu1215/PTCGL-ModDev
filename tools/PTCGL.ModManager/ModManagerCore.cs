@@ -36,9 +36,54 @@ namespace Ptcgl.ModManager
         public const string GameProcessName = "Pokemon TCG Live";
 
         public string RepoRoot { get; private set; }
-        public string SettingsFile { get { return Path.Combine(RepoRoot, "build", "manager", "settings.ini"); } }
-        public string PluginSource { get { return Path.Combine(RepoRoot, "build", "out", "plugins", PluginFolderName); } }
-        public string BepInExSource { get { return Path.Combine(RepoRoot, ".tools", "bepinex", "unpacked"); } }
+
+        /// <summary>
+        /// Portable release layout: &lt;exe dir&gt;\payload\plugin and \payload\bepinex ship next to
+        /// the exe, so users only unzip and run without the source tree or toolchain.
+        /// Development checkout layout: build\out\plugins\... and .tools\bepinex\unpacked.
+        /// </summary>
+        public bool IsPortable
+        {
+            get
+            {
+                return Directory.Exists(Path.Combine(RepoRoot, "payload", "plugin"))
+                    || Directory.Exists(Path.Combine(RepoRoot, "payload", "bepinex"));
+            }
+        }
+
+        private string DataRoot
+        {
+            get
+            {
+                if (IsPortable)
+                {
+                    return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PTCGL.ModManager");
+                }
+                return Path.Combine(RepoRoot, "build", "manager");
+            }
+        }
+
+        public string SettingsFile { get { return Path.Combine(DataRoot, "settings.ini"); } }
+
+        public string PluginSource
+        {
+            get
+            {
+                var portable = Path.Combine(RepoRoot, "payload", "plugin");
+                if (Directory.Exists(portable)) return portable;
+                return Path.Combine(RepoRoot, "build", "out", "plugins", PluginFolderName);
+            }
+        }
+
+        public string BepInExSource
+        {
+            get
+            {
+                var portable = Path.Combine(RepoRoot, "payload", "bepinex");
+                if (Directory.Exists(portable)) return portable;
+                return Path.Combine(RepoRoot, ".tools", "bepinex", "unpacked");
+            }
+        }
 
         public string ProxyUrl = "";
         public string NoProxy = "";
@@ -71,6 +116,7 @@ namespace Ptcgl.ModManager
             for (var i = 0; i < 4 && !string.IsNullOrEmpty(dir); i++)
             {
                 if (Directory.Exists(Path.Combine(dir, "build", "out", "plugins", PluginFolderName)) ||
+                    Directory.Exists(Path.Combine(dir, "payload", "plugin")) ||
                     Directory.Exists(Path.Combine(dir, "translations", "zh-CN")))
                 {
                     return dir;
@@ -326,7 +372,7 @@ namespace Ptcgl.ModManager
             if (File.Exists(core) && File.Exists(Path.Combine(gameDir, "winhttp.dll"))) return;
             if (!File.Exists(Path.Combine(BepInExSource, "winhttp.dll")))
             {
-                throw new InvalidOperationException("未找到 BepInEx 5.4.23.6 安装包（.tools\\bepinex\\unpacked）。请确认管理器位于 D:\\PTCGL-ModDev 项目根目录，且 .tools 目录完整。");
+                throw new InvalidOperationException("未找到 BepInEx 5.4.23.6 安装包（payload\\bepinex 或 .tools\\bepinex\\unpacked）。请确认发布包完整解压，或开发环境下 .tools 目录完整。");
             }
 
             foreach (var file in Directory.GetFiles(BepInExSource, "*", SearchOption.AllDirectories))
@@ -349,14 +395,17 @@ namespace Ptcgl.ModManager
         {
             if (!File.Exists(Path.Combine(PluginSource, "PTCGL.Plugin.dll")))
             {
-                throw new InvalidOperationException("未找到已构建的插件（build\\out\\plugins\\PTCGL.ChineseMod）。请先运行 scripts\\build.ps1。");
+                throw new InvalidOperationException("未找到已构建的插件（payload\\plugin 或 build\\out\\plugins\\PTCGL.ChineseMod）。请确认发布包完整解压，或先运行 scripts\\build.ps1。");
             }
             var pluginDir = PluginDir(gameDir);
             if (Directory.Exists(pluginDir))
             {
                 try
                 {
-                    var backupRoot = Path.Combine(RepoRoot, "build", "backups", "manager-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+                    var backupBase = IsPortable
+                        ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PTCGL.ModManager", "backups")
+                        : Path.Combine(RepoRoot, "build", "backups");
+                    var backupRoot = Path.Combine(backupBase, "manager-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
                     Directory.CreateDirectory(backupRoot);
                     CopyDirectory(pluginDir, Path.Combine(backupRoot, PluginFolderName));
                 }

@@ -59,5 +59,9 @@ Write-Host ("Compiling PTCGL.ModManager.exe ({0} source files)..." -f $sources.C
 & $Csc ('@' + $rsp)
 if ($LASTEXITCODE -ne 0) { throw "csc failed for PTCGL.ModManager (exit $LASTEXITCODE)" }
 
-Copy-Item -LiteralPath $outExe -Destination (Join-Path $root 'PTCGL.ModManager.exe') -Force
-Write-Host ("Manager built -> " + (Join-Path $root 'PTCGL.ModManager.exe'))
+try {
+    Copy-Item -LiteralPath $outExe -Destination (Join-Path $root 'PTCGL.ModManager.exe') -Force
+    Write-Host ("Manager built -> " + (Join-Path $root 'PTCGL.ModManager.exe'))
+} catch {
+    Write-Warning ("Manager built -> " + $outExe + " (root copy skipped: " + $_.Exception.Message + ")")
+}

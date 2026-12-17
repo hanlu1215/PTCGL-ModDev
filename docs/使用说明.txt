@@ -1,0 +1,53 @@
+﻿PTCGL 简体中文汉化管理器 · 使用说明
+====================================
+
+适用游戏：Pokémon TCG Live Windows 版（本项目针对 1.45.1 / Unity 6000.3.5f2 开发与测试）。
+本工具不会修改 Pokemon TCG Live.exe 或任何原始游戏文件，所有改动都在游戏目录下独立的
+BepInEx 与插件目录中，可随时卸载恢复原版。
+
+一、快速开始
+------------
+1. 将压缩包完整解压到任意文件夹（不要只把 exe 单独拷出来，payload 目录必须与 exe 放在一起）。
+2. 若游戏正在运行，请先完全关闭。
+3. 双击 "启动汉化管理器.cmd"（或直接运行 PTCGL.ModManager.exe）。
+4. 点击“开启汉化 / 启用”：首次会自动安装随包附带的 BepInEx 5.4.23.6 与汉化插件到游戏目录。
+5. 直接启动游戏 Pokemon TCG Live.exe（不要经由 Quaxly 启动器）。首次进入主菜单/卡组时会下载
+   中文卡图资源包并缓存到 BepInEx\plugins\PTCGL.ChineseMod\cards-cache\，之后直接读缓存。
+
+二、按钮说明
+------------
+- 开启汉化 / 启用：安装（如缺失）并启用汉化插件。
+- 关闭汉化（原版）：写入 disabled 标记并关闭配置开关，游戏按原版运行；文件保留，可随时再开启。
+- 重新安装汉化：用发布包内的最新插件覆盖安装并启用（旧插件会备份到
+  %LOCALAPPDATA%\PTCGL.ModManager\backups）。
+- 仅卸载汉化插件：只删除 BepInEx\plugins\PTCGL.ChineseMod，保留 BepInEx 框架及其它插件。
+- 完整卸载（含 BepInEx）：删除汉化插件，并移除由本工具安装的 BepInEx（winhttp.dll、doorstop 配置、
+  BepInEx 目录）。若 BepInEx 是你自行安装的（没有本工具的安装标记），则只删插件、保留 BepInEx。
+  一般“不再使用本汉化”或“改用 Quaxly”时选完整卸载；只想暂时恢复原版可选“关闭汉化（原版）”。
+
+三、网络代理（可选）
+--------------------
+如游戏需要代理才能连接（例如 Clash 仅开启 7890 端口、未开启 TUN）：
+- 代理地址填 http://127.0.0.1:7890（实际端口以你的代理软件为准）；
+- “绕过直连”可填 cdn.studio-prod.pokemon.com（实测该 CDN 直连更稳定）；
+- 点击“保存代理设置”，重启游戏生效；留空则关闭代理（不设置任何代理环境变量/补丁）。
+
+四、卡图与文本
+--------------
+- 界面/启动页/卡牌数据库文本来自随包翻译数据；缺译内容保留英文。
+- 卡面图片默认从 Quaxly 兼容清单服务器下载中文卡图包替换英文卡图；清单地址可在
+  BepInEx\config\ptcgl.zh-cn.mod.cfg 的 [CardImages] 中修改（支持自建镜像）。
+  服务器不可达、缺包（如尚未收录的新系列）或校验失败时自动回退英文卡图。
+- 若日志（BepInEx\LogOutput.log）出现 Font gate: no usable Chinese font，会整体停用文本汉化。
+
+五、配置文件位置
+----------------
+- 游戏插件配置：<游戏目录>\BepInEx\config\ptcgl.zh-cn.mod.cfg
+- 管理器设置（代理等）：%APPDATA%\PTCGL.ModManager\settings.ini
+- 日志：<游戏目录>\BepInEx\LogOutput.log
+
+六、免责声明与许可
+------------------
+- 本工具为第三方非官方 Mod，可能违反游戏用户协议，账号风险请自行评估；请支持正版游戏。
+- 本项目源码与翻译数据采用 GPL-3.0 许可；包含的第三方组件（BepInEx、Quaxly 字体/参考实现、
+  OFL 字体等）许可见 licenses\ 目录与 THIRD-PARTY-NOTICES.md。

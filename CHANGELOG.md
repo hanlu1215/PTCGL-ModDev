@@ -44,6 +44,12 @@
   - 一键「开启汉化 / 启用」「关闭汉化（原版）」「重新安装汉化」「仅卸载汉化插件」「完整卸载（含 BepInEx）」；
   - 代理设置编辑与保存（首次运行自动继承现有 `ptcgl.zh-cn.mod.cfg` 中的 `ProxyUrl`/`NoProxy`）；
   - 命令行模式：`--status / --enable / --disable / --reinstall / --uninstall-plugin / --uninstall-all / --set-proxy`。
+- **便携发布包（方案 A，v0.3.1）**：新增 `scripts/package-release.ps1` 与 `docs/使用说明.txt`。管理器支持便携布局：
+  自动识别 exe 同目录 `payload\plugin` 与 `payload\bepinex`（开发目录回退 `build\out\plugins`、`.tools\bepinex\unpacked`）；
+  便携模式设置存于 `%APPDATA%\PTCGL.ModManager\settings.ini`，重装备份存于 `%LOCALAPPDATA%\PTCGL.ModManager\backups\`。
+  产物：`dist\PTCGL.ModManager-0.3.1\` 目录与 `dist\PTCGL.ModManager-0.3.1.zip`（31.5 MB，附 SHA-256）。已用解压后的发布包实测
+  `--uninstall-all` → `--enable`（从 payload 重装 BepInEx 与插件）→ 启动进入主菜单并加载中文卡图。
+  `build-manager.ps1` 在根目录 exe 被占用时改为警告并保留 `build\out` 产物。
 - **代理覆盖补齐（v0.3.1，修复“仅挂 7890 不进、开 TUN 能进”）**：参考小天冠山加速器 `Quaxly.NetProxy` 的实现补齐此前遗漏的代理环节：
   - `ProxyConfig` 增加 `UNITY_PROXYSERVER`/`UNITY_NOPROXY`（Unity 原生 UnityWebRequest 代理变量）并保存活动代理状态与 `NoProxy` 主机判断；
   - 新增 `src/PTCGL.Core/ProxyStacksPatch.cs`：Patch `HttpWebRequest.GetServicePoint` 强制实例代理并清空 ServicePoint 缓存；Patch Mono `WebSocketHandle.ConnectSocketAsync`/`Dispose`，让 `ClientWebSocket` 经 HTTP CONNECT 隧道走代理（原环境变量/DefaultWebProxy 对 WebSocket 无效）；

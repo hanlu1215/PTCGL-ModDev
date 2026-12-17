@@ -46,10 +46,11 @@ PTCGL-ModDev/
 │   └── fonts/               # TMP 中文字体包 + OFL 许可
 ├── tools-extract/           # 开发期 Node 原型脚本（卡表解码、词典生成、缺口提取、补充词典合并、代理诊断）
 ├── tools/PTCGL.ModManager/  # WinForms 图形化管理器源码（编译为根目录 PTCGL.ModManager.exe）
-├── PTCGL.ModManager.exe     # 汉化管理器（双击 / 启动汉化管理器.cmd）
+├── docs/使用说明.txt        # 发布包用户快速上手说明（随压缩包分发）
 ├── scripts/
 │   ├── build.ps1            # Roslyn csc 构建插件与管理器（无需 .NET SDK）
 │   ├── build-manager.ps1    # 单独编译 WinForms 管理器
+│   ├── package-release.ps1  # 打包便携发布包 dist/PTCGL.ModManager-<版本>.zip（payload + 管理器）
 │   ├── install.ps1 / uninstall.ps1
 │   ├── Check-GameVersion.ps1 / Snapshot-GameFiles.ps1
 │   └── Test-Launch.ps1 / Test-Retry.ps1 / Test-MainMenu.ps1
@@ -106,6 +107,28 @@ CardImageManifestUrl = https://p-locale.mivm.cn/windows/manifest.json
 ```
 
 卸载：`powershell -ExecutionPolicy Bypass -File scripts\uninstall.ps1`（自动移除插件与由本 Mod 安装的 BepInEx）。
+
+### 发布给其他用户（便携发布包）
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\package-release.ps1
+```
+
+生成 `dist\PTCGL.ModManager-<版本>\` 与 `dist\PTCGL.ModManager-<版本>.zip`（含 `.sha256`）。压缩包为方案 A 便携布局：
+
+```text
+PTCGL.ModManager-0.3.1/
+├── PTCGL.ModManager.exe        # 无需 .NET SDK；Win10/11 自带 .NET Framework 4.x
+├── 启动汉化管理器.cmd
+├── payload/plugin/             # 游戏插件（DLL、译文、中文字体包）
+├── payload/bepinex/            # BepInEx 5.4.23.6（winhttp.dll、doorstop、BepInEx）
+├── docs/使用说明.txt           # 解压即用的中文说明
+└── README/INSTALL/CHANGELOG/LICENSE/licenses/THIRD-PARTY-NOTICES
+```
+
+便携模式下管理器从 exe 同目录的 `payload\` 读取插件与 BepInEx，设置保存在
+`%APPDATA%\PTCGL.ModManager\settings.ini`，重装备份保存在 `%LOCALAPPDATA%\PTCGL.ModManager\backups\`；
+开发目录模式仍沿用 `build\out`、`.tools\bepinex` 与 `build\manager\settings.ini`。用户侧无需运行任何构建脚本。
 
 更多细节：
 
