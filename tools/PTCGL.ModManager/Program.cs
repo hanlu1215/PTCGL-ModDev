@@ -162,12 +162,12 @@ namespace Ptcgl.ModManager
             proxyBox.Controls.Add(new Label { Text = "代理地址：", Location = new Point(18, 32), AutoSize = true });
             _txtProxy = new TextBox { Location = new Point(92, 28), Size = new Size(240, 26), Text = _core.ProxyUrl ?? "" };
             proxyBox.Controls.Add(_txtProxy);
-            proxyBox.Controls.Add(new Label { Text = "例：http://127.0.0.1:7890", Location = new Point(342, 32), AutoSize = true, ForeColor = Color.DimGray });
+            proxyBox.Controls.Add(MakeCopyableExample("例：http://127.0.0.1:7890", new Point(342, 30), new Size(230, 22)));
 
             proxyBox.Controls.Add(new Label { Text = "绕过直连：", Location = new Point(18, 68), AutoSize = true });
             _txtNoProxy = new TextBox { Location = new Point(92, 64), Size = new Size(240, 26), Text = _core.NoProxy ?? "" };
             proxyBox.Controls.Add(_txtNoProxy);
-            proxyBox.Controls.Add(new Label { Text = "例：cdn.studio-prod.pokemon.com", Location = new Point(342, 68), AutoSize = true, ForeColor = Color.DimGray });
+            proxyBox.Controls.Add(MakeCopyableExample("例：cdn.studio-prod.pokemon.com", new Point(342, 66), new Size(230, 22)));
 
             proxyBox.Controls.Add(new Label
             {
@@ -189,6 +189,23 @@ namespace Ptcgl.ModManager
 
             _lblMessage = new Label { Location = new Point(370, 498), Size = new Size(370, 24), ForeColor = Color.DimGray, Text = "就绪" };
             Controls.Add(_lblMessage);
+        }
+
+        private static TextBox MakeCopyableExample(string text, Point location, Size size)
+        {
+            // Read-only borderless TextBox instead of a Label so the example can be selected
+            // and copied (Ctrl+C / right-click menu).
+            return new TextBox
+            {
+                Text = text,
+                Location = location,
+                Size = size,
+                ReadOnly = true,
+                BorderStyle = BorderStyle.None,
+                BackColor = SystemColors.Control,
+                ForeColor = Color.DimGray,
+                TabStop = false
+            };
         }
 
         private static Label AddRow(GroupBox box, string caption, int y)
