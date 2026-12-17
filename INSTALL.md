@@ -15,7 +15,7 @@
 | --- | --- |
 | 安装汉化（含 BepInEx） | 确保 BepInEx 与插件已安装（缺失时自动从项目/发布包内资源安装），插件版本变化时覆盖更新，移除 `disabled` 标记并启用配置 |
 | 卸载汉化（含 BepInEx） | 删除插件及由本工具安装的 BepInEx（`winhttp.dll`、`doorstop_config.ini`、`.doorstop_version`、`BepInEx\`），游戏目录恢复安装前状态。若 BepInEx 是自行安装的（无安装标记），则只删插件、保留 BepInEx |
-| 保存代理设置 | 保存 `ProxyUrl` / `NoProxy` 到管理器设置与游戏插件配置（重启游戏生效）；首次运行自动继承已有配置中的代理值 |
+| 保存代理设置 | 保存 `ProxyUrl` / `NoProxy` 到管理器设置与游戏插件配置（重启游戏生效）；全新电脑首次运行默认预填 `http://127.0.0.1:7890` / `cdn.studio-prod.pokemon.com`，已有插件配置则自动继承 |
 
 命令行也可调用（便于自动化/脚本）：
 
@@ -73,8 +73,8 @@
 | `General.EnableUiLocalization` | `true` | 是否启用界面/启动页文本汉化 |
 | `General.EnableCardLocalization` | `true` | 是否启用卡牌数据库文本汉化 |
 | `Diagnostics.LogUntranslatedText` | `true` | 是否导出 `untranslated/ui_untranslated.json` 与 `ui_token_mismatch.json` |
-| `Network.ProxyUrl` | 空 | 可选。仅对游戏进程生效的 HTTP 代理，例如 `http://127.0.0.1:7890`（不带协议时按 `http://` 处理；支持 http/https/socks5 前缀）。修改后需重启游戏 |
-| `Network.NoProxy` | 空 | 可选。逗号分隔的域名列表，这些域名绕过代理直连，例如 `cdn.studio-prod.pokemon.com` |
+| `Network.ProxyUrl` | 空（管理器首次安装默认写入 `http://127.0.0.1:7890`） | 仅对游戏进程生效的 HTTP 代理（不带协议时按 `http://` 处理；支持 http/https/socks5 前缀）。留空关闭代理；修改后需重启游戏 |
+| `Network.NoProxy` | 空（管理器首次安装默认写入 `cdn.studio-prod.pokemon.com`） | 逗号分隔的绕过代理直连域名列表（默认已含 CDN，无需额外配置） |
 | `CardImages.EnableCardImageLocalization` | `true` | 是否用中文卡图资源包替换英文卡面（失败/缺包时自动回退英文卡图）。设为 `false` 保留英文卡面 |
 | `CardImages.CardImageManifestUrl` | `https://p-locale.mivm.cn/windows/manifest.json` | Quaxly.Localization 兼容清单服务器（或 NAS/自建镜像）的 Windows 平台 `manifest.json` 地址；清单 `bundles.hash`/`bundles.content` 格式，卡图包地址为 `<清单目录>/<content>/<包名>` |
 | `Diagnostics.CardImageSelfTestBundle` | 空 | 仅诊断用：填入包名（如 `me1_en_076`）时启动后自动走一遍清单下载/哈希校验/加载，并在日志输出结果 |

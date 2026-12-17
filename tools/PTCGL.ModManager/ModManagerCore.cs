@@ -85,6 +85,9 @@ namespace Ptcgl.ModManager
             }
         }
 
+        public const string DefaultProxyUrl = "http://127.0.0.1:7890";
+        public const string DefaultNoProxy = "cdn.studio-prod.pokemon.com";
+
         public string ProxyUrl = "";
         public string NoProxy = "";
         public string GameDirOverride = "";
@@ -93,18 +96,24 @@ namespace Ptcgl.ModManager
         {
             RepoRoot = repoRoot;
             var hadSettings = File.Exists(SettingsFile);
-            LoadSettings();
-            if (!hadSettings)
+            if (hadSettings)
             {
-                // First run: inherit ProxyUrl / NoProxy from the existing BepInEx plugin config
-                // so enabling/reinstalling from the manager never silently clears the user's proxy.
+                LoadSettings();
+            }
+            else
+            {
+                // First run on a new machine: use the built-in proxy preset. If the game
+                // already has a plugin config with Network values, inherit those instead so
+                // existing users keep their own settings.
+                ProxyUrl = DefaultProxyUrl;
+                NoProxy = DefaultNoProxy;
                 var gameDir = FindGameDir();
                 if (gameDir != null)
                 {
                     var cfg = ReadConfig(gameDir);
                     string v;
-                    if (string.IsNullOrEmpty(ProxyUrl) && TryGetIni(cfg, "Network", "ProxyUrl", out v)) ProxyUrl = v ?? "";
-                    if (string.IsNullOrEmpty(NoProxy) && TryGetIni(cfg, "Network", "NoProxy", out v)) NoProxy = v ?? "";
+                    if (TryGetIni(cfg, "Network", "ProxyUrl", out v)) ProxyUrl = v ?? "";
+                    if (TryGetIni(cfg, "Network", "NoProxy", out v)) NoProxy = v ?? "";
                 }
                 SaveSettings();
             }

@@ -5,9 +5,9 @@
     <LangVersion>latest</LangVersion>
     <AssemblyName>PTCGL.Localization</AssemblyName>
     <RootNamespace>PTCGL.Localization</RootNamespace>
-    <Version>0.3.4</Version>
-    <AssemblyVersion>0.3.4.0</AssemblyVersion>
-    <FileVersion>0.3.4</FileVersion>
+    <Version>0.3.5</Version>
+    <AssemblyVersion>0.3.5.0</AssemblyVersion>
+    <FileVersion>0.3.5</FileVersion>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <Nullable>disable</Nullable>
   </PropertyGroup>

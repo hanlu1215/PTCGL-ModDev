@@ -29,7 +29,7 @@ namespace PTCGL.Plugin
     {
         public const string PluginGuid = "ptcgl.zh-cn.mod";
         public const string PluginName = "PTCGL Simplified Chinese Mod";
-        public const string PluginVersion = "0.3.4";
+        public const string PluginVersion = "0.3.5";
 
         public static Plugin Instance { get; private set; }
         public static ManualLogSource Log { get; private set; }
