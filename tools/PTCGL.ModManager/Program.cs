@@ -110,14 +110,14 @@ namespace Ptcgl.ModManager
         {
             Text = "PTCGL 简体中文汉化管理器";
             Font = new Font("Microsoft YaHei UI", 9.5f);
-            ClientSize = new Size(760, 540);
+            ClientSize = new Size(760, 556);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
 
             var header = new Label
             {
-                Text = "Pokémon TCG Live 简体中文汉化 · 安装/切换/卸载管理",
+                Text = "Pokémon TCG Live 简体中文汉化 · 安装/卸载管理",
                 Font = new Font("Microsoft YaHei UI", 12f, FontStyle.Bold),
                 Location = new Point(20, 14),
                 AutoSize = true
@@ -156,30 +156,38 @@ namespace Ptcgl.ModManager
             };
             opsBox.Controls.Add(hint);
 
-            var proxyBox = new GroupBox { Text = "网络代理（可选，仅对游戏进程生效，修改后需重启游戏）", Location = new Point(20, 344), Size = new Size(720, 108) };
+            var proxyBox = new GroupBox { Text = "网络代理（可选，仅对游戏进程生效，修改后需重启游戏）", Location = new Point(20, 344), Size = new Size(720, 132) };
             Controls.Add(proxyBox);
 
             proxyBox.Controls.Add(new Label { Text = "代理地址：", Location = new Point(18, 32), AutoSize = true });
-            _txtProxy = new TextBox { Location = new Point(92, 28), Size = new Size(250, 26), Text = _core.ProxyUrl ?? "" };
+            _txtProxy = new TextBox { Location = new Point(92, 28), Size = new Size(240, 26), Text = _core.ProxyUrl ?? "" };
             proxyBox.Controls.Add(_txtProxy);
-            proxyBox.Controls.Add(new Label { Text = "例：http://127.0.0.1:7890（留空=关闭代理）", Location = new Point(352, 32), AutoSize = true, ForeColor = Color.DimGray });
+            proxyBox.Controls.Add(new Label { Text = "例：http://127.0.0.1:7890", Location = new Point(342, 32), AutoSize = true, ForeColor = Color.DimGray });
 
             proxyBox.Controls.Add(new Label { Text = "绕过直连：", Location = new Point(18, 68), AutoSize = true });
-            _txtNoProxy = new TextBox { Location = new Point(92, 64), Size = new Size(250, 26), Text = _core.NoProxy ?? "" };
+            _txtNoProxy = new TextBox { Location = new Point(92, 64), Size = new Size(240, 26), Text = _core.NoProxy ?? "" };
             proxyBox.Controls.Add(_txtNoProxy);
-            proxyBox.Controls.Add(new Label { Text = "例：cdn.studio-prod.pokemon.com（逗号分隔）", Location = new Point(352, 68), AutoSize = true, ForeColor = Color.DimGray });
+            proxyBox.Controls.Add(new Label { Text = "例：cdn.studio-prod.pokemon.com", Location = new Point(342, 68), AutoSize = true, ForeColor = Color.DimGray });
 
-            _btnSaveProxy = MakeButton(proxyBox, "保存代理设置", new Point(584, 42), new Size(120, 32), (s, e) => SafeRun(() => _core.SaveProxySettings(_txtProxy.Text, _txtNoProxy.Text)));
+            proxyBox.Controls.Add(new Label
+            {
+                Text = "留空=关闭代理；多个绕过域名用逗号分隔。保存后重启游戏生效。",
+                Location = new Point(18, 100),
+                AutoSize = true,
+                ForeColor = Color.DimGray
+            });
 
-            _btnOpenDir = MakeButton(this, "打开游戏目录", new Point(20, 466), new Size(120, 32), (s, e) => OpenPath(_core.FindGameDir()));
-            _btnOpenLog = MakeButton(this, "打开日志", new Point(148, 466), new Size(100, 32), (s, e) =>
+            _btnSaveProxy = MakeButton(proxyBox, "保存代理设置", new Point(580, 34), new Size(124, 44), (s, e) => SafeRun(() => _core.SaveProxySettings(_txtProxy.Text, _txtNoProxy.Text)));
+
+            _btnOpenDir = MakeButton(this, "打开游戏目录", new Point(20, 492), new Size(120, 32), (s, e) => OpenPath(_core.FindGameDir()));
+            _btnOpenLog = MakeButton(this, "打开日志", new Point(148, 492), new Size(100, 32), (s, e) =>
             {
                 var dir = _core.FindGameDir();
                 if (dir != null) OpenPath(Path.Combine(dir, "BepInEx", "LogOutput.log"));
             });
-            _btnRefresh = MakeButton(this, "刷新状态", new Point(256, 466), new Size(100, 32), (s, e) => RefreshStatus());
+            _btnRefresh = MakeButton(this, "刷新状态", new Point(256, 492), new Size(100, 32), (s, e) => RefreshStatus());
 
-            _lblMessage = new Label { Location = new Point(370, 472), Size = new Size(370, 24), ForeColor = Color.DimGray, Text = "就绪" };
+            _lblMessage = new Label { Location = new Point(370, 498), Size = new Size(370, 24), ForeColor = Color.DimGray, Text = "就绪" };
             Controls.Add(_lblMessage);
         }
 
