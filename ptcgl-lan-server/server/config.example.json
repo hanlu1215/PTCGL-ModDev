@@ -1,0 +1,15 @@
+{
+  "serverName": "PTCGL LAN Server",
+  "partyId": "lan",
+  "region": "lan",
+  "serviceGroup": "lan",
+  "bind": "0.0.0.0",
+  "port": 8080,
+  "publicUrl": "",
+  "tls": {
+    "certFile": "",
+    "keyFile": ""
+  },
+  "discoveryEnabled": true,
+  "discoveryPort": 47820
+}

@@ -1,0 +1,17 @@
+services:
+  ptcgl-lan:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: ptcgl-lan-server
+    restart: unless-stopped
+    ports:
+      - "8443:8443/tcp"
+      - "47820:47820/udp"
+    environment:
+      - PTCGL_LAN_CONFIG=/app/config.json
+      - PTCGL_LAN_DEBUG=1
+    volumes:
+      - ./config.json:/app/config.json:ro
+      - ./certs:/app/certs:ro
+      - ./data:/app/data

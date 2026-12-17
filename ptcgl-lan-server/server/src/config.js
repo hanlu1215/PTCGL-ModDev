@@ -1,0 +1,52 @@
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const { guessedPublicUrl } = require('./lan');
+
+const DEFAULTS = {
+  serverName: 'PTCGL LAN Server',
+  partyId: 'lan',
+  region: 'lan',
+  serviceGroup: 'lan',
+  bind: '0.0.0.0',
+  port: 8080,
+  publicUrl: '',            // e.g. https://192.168.1.10:8443 ; empty = auto-detect LAN IPv4
+  tls: { certFile: '', keyFile: '' },
+  discoveryEnabled: true,
+  discoveryPort: 47820,
+  version: '0.1.0'
+};
+
+function loadConfig({ configPath, env = process.env } = {}) {
+  let fileConfig = {};
+  const resolved = configPath || env.PTCGL_LAN_CONFIG || path.join(__dirname, '..', 'config.json');
+  if (fs.existsSync(resolved)) {
+    fileConfig = JSON.parse(fs.readFileSync(resolved, 'utf8'));
+  }
+  const cfg = Object.assign({}, DEFAULTS, fileConfig, {
+    tls: Object.assign({}, DEFAULTS.tls, fileConfig.tls || {}),
+    port: env.PTCGL_LAN_PORT ? parseInt(env.PTCGL_LAN_PORT, 10) : (fileConfig.port !== undefined ? fileConfig.port : DEFAULTS.port),
+    bind: env.PTCGL_LAN_BIND || fileConfig.bind || DEFAULTS.bind,
+    publicUrl: env.PTCGL_LAN_PUBLIC_URL || fileConfig.publicUrl || '',
+    discoveryEnabled: env.PTCGL_LAN_DISCOVERY === '0' ? false : (fileConfig.discoveryEnabled !== undefined ? fileConfig.discoveryEnabled : DEFAULTS.discoveryEnabled)
+  });
+  if (env.PTCGL_LAN_TLS_CERT) cfg.tls.certFile = env.PTCGL_LAN_TLS_CERT;
+  if (env.PTCGL_LAN_TLS_KEY) cfg.tls.keyFile = env.PTCGL_LAN_TLS_KEY;
+  cfg.configPath = resolved;
+  return cfg;
+}
+
+function finalizeConfig(cfg, actualPort) {
+  const useTls = !!(cfg.tls && cfg.tls.certFile && cfg.tls.keyFile);
+  const port = actualPort || cfg.port;
+  let pub = String(cfg.publicUrl || '').replace(/\/+$/, '');
+  if (!pub) pub = guessedPublicUrl(port, useTls);
+  cfg.publicUrl = pub;
+  cfg.wsPublicUrl = pub.replace(/^http/, 'ws');
+  cfg.useTls = useTls;
+  cfg.wsPaths = ['/ws', '/socket', '/websocket'];
+  return cfg;
+}
+
+module.exports = { loadConfig, finalizeConfig, DEFAULTS };

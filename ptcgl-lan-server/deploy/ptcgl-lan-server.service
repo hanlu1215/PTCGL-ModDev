@@ -1,0 +1,23 @@
+[Unit]
+Description=PTCGL LAN Server (Pokemon TCG Live LAN community server foundation)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ptcgl-lan
+Group=ptcgl-lan
+WorkingDirectory=/opt/ptcgl-lan-server/server
+Environment=PTCGL_LAN_CONFIG=/etc/ptcgl-lan/config.json
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node /opt/ptcgl-lan-server/server/src/index.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/ptcgl-lan
+
+[Install]
+WantedBy=multi-user.target

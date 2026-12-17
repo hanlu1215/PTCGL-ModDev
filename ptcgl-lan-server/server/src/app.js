@@ -1,0 +1,89 @@
+'use strict';
+
+const http = require('http');
+const https = require('https');
+const fs = require('fs');
+const { Store } = require('./store');
+const { createLogger } = require('./logger');
+const { finalizeConfig } = require('./config');
+const { createAccountHandler } = require('./account');
+const { createServicesHandler } = require('./services');
+const { createStompHub } = require('./stomp');
+const { createLanDiscovery, listLocalIPv4 } = require('./lan');
+const { sendJson } = require('./http-util');
+
+async function createApp(options = {}) {
+  const log = options.log || createLogger();
+  const rawConfig = Object.assign({}, options.config || {});
+  const explicitPublicUrl = String(rawConfig.publicUrl || '').replace(/\/+$/, '');
+  const config = finalizeConfig(rawConfig, rawConfig.port);
+  const store = options.store || new Store();
+  const hub = createStompHub(config, log);
+
+  let server;
+  if (config.useTls) {
+    server = https.createServer({
+      cert: fs.readFileSync(config.tls.certFile),
+      key: fs.readFileSync(config.tls.keyFile)
+    });
+  } else {
+    server = http.createServer();
+  }
+  hub.attach(server);
+
+  const handleAccount = createAccountHandler(store, config, log);
+  const handleServices = createServicesHandler(store, config, log);
+
+  server.on('request', async (req, res) => {
+    try {
+      const url = new URL(req.url, 'http://localhost');
+      if (await handleAccount(req, res, url)) return;
+      if (url.pathname === '/api/lan/debug/stomp' && req.method === 'GET') {
+        sendJson(res, 200, { hub: hub.stats(), recent: hub.recent() });
+        return;
+      }
+      if (await handleServices(req, res, url)) return;
+      sendJson(res, 404, { code: 'NOT_FOUND', message: req.method + ' ' + url.pathname });
+    } catch (err) {
+      log.error(`request error: ${err && err.stack ? err.stack : err}`);
+      if (!res.headersSent) sendJson(res, 500, { code: 'INTERNAL_ERROR', message: String(err && err.message || err) });
+      else res.end();
+    }
+  });
+
+  const requestedPort = config.port;
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(requestedPort, config.bind, () => {
+      server.removeListener('error', reject);
+      resolve();
+    });
+  });
+  const port = server.address().port;
+  if (!explicitPublicUrl) {
+    const host = (config.bind === '0.0.0.0' || config.bind === '::') ? (listLocalIPv4()[0] || '127.0.0.1') : config.bind;
+    config.publicUrl = (config.useTls ? 'https' : 'http') + '://' + host + ':' + port;
+    config.wsPublicUrl = config.publicUrl.replace(/^http/, 'ws');
+  }
+
+  const discovery = createLanDiscovery(config, log);
+  if (config.discoveryEnabled && port > 0) discovery.start();
+
+  return {
+    config,
+    store,
+    hub,
+    server,
+    port,
+    url: config.publicUrl,
+    wsUrl: config.wsPublicUrl,
+    async close() {
+      discovery.stop();
+      await new Promise((resolve) => server.close(() => resolve()));
+      // Close leftover keep-alive/WebSocket sockets so tests exit promptly.
+      if (typeof server.closeAllConnections === 'function') server.closeAllConnections();
+    }
+  };
+}
+
+module.exports = { createApp };

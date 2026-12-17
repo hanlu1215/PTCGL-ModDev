@@ -1,0 +1,9 @@
+# 运行期配置与证书（不提交）
+server/config.json
+server/data/
+certs/
+deploy/config.json
+deploy/certs/
+*.pem
+*.key
+*.crt

@@ -1,0 +1,14 @@
+{
+  "name": "ptcgl-lan-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Phase-1 LAN community server foundation for Pokemon TCG Live (account/login, service directory, routing, STOMP/WebSocket relay, LAN discovery)",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
