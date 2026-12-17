@@ -218,6 +218,35 @@ test('STOMP CONNECT/SUBSCRIBE/SEND broadcast over WebSocket', async () => {
   }
 });
 
+test('unknown API requests are captured to JSONL for Phase 2 protocol study', async () => {
+  const app = await startTestServer();
+  const fs = require('fs');
+  const path = require('path');
+  try {
+    const res = await fetch(app.url + '/api/user/v1/capture-probe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream', Authorization: 'Bearer secret-token' },
+      body: Buffer.from([0xde, 0xad, 0xbe, 0xef])
+    });
+    assert.equal(res.status, 404);
+    assert.equal((await res.json()).code, 'NOT_IMPLEMENTED');
+
+    const debug = await (await fetch(app.url + '/api/lan/debug/capture')).json();
+    assert.equal(debug.enabled, true);
+    assert.ok(debug.recent.some((e) => e.kind === 'http' && e.method === 'POST' && e.path.startsWith('/api/user/v1/capture-probe')));
+
+    const file = path.join(debug.dir, 'http.jsonl');
+    assert.ok(fs.existsSync(file));
+    const entry = JSON.parse(fs.readFileSync(file, 'utf8').trim().split('\n').pop());
+    assert.equal(entry.method, 'POST');
+    assert.equal(entry.headers.authorization, '<redacted>');
+    assert.equal(entry.bodyBytes, 4);
+    assert.equal(entry.bodyPreviewBase64, Buffer.from([0xde, 0xad, 0xbe, 0xef]).toString('base64'));
+  } finally {
+    await app.close();
+  }
+});
+
 test('STOMP parser handles binary bodies containing NUL bytes', () => {
   const payload = Buffer.from([0, 1, 2, 0, 255]);
   const frame = buildFrame('SEND', { destination: '/x', 'content-length': payload.length }, payload);

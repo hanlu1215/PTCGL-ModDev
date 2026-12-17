@@ -39,7 +39,7 @@ fi
 
 if [[ ! -f "$ETC_DIR/config.json" ]]; then
   echo "[3/5] Writing default config $ETC_DIR/config.json (port $PORT)..."
-  sed -e "s/\"port\": 8080/\"port\": $PORT/" "$ROOT_DIR/server/config.example.json" > "$ETC_DIR/config.json"
+  sed -e "s/\"port\": 8080/\"port\": $PORT/" -e "s#\"dataDir\": \"./data\"#\"dataDir\": \"$STATE_DIR\"#" "$ROOT_DIR/server/config.example.json" > "$ETC_DIR/config.json"
 else
   echo "[3/5] Keeping existing $ETC_DIR/config.json"
 fi

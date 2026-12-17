@@ -9,6 +9,7 @@ const { finalizeConfig } = require('./config');
 const { createAccountHandler } = require('./account');
 const { createServicesHandler } = require('./services');
 const { createStompHub } = require('./stomp');
+const { createCapture } = require('./capture');
 const { createLanDiscovery, listLocalIPv4 } = require('./lan');
 const { sendJson } = require('./http-util');
 
@@ -18,7 +19,8 @@ async function createApp(options = {}) {
   const explicitPublicUrl = String(rawConfig.publicUrl || '').replace(/\/+$/, '');
   const config = finalizeConfig(rawConfig, rawConfig.port);
   const store = options.store || new Store();
-  const hub = createStompHub(config, log);
+  const capture = createCapture(config, log);
+  const hub = createStompHub(config, log, capture);
 
   let server;
   if (config.useTls) {
@@ -32,14 +34,18 @@ async function createApp(options = {}) {
   hub.attach(server);
 
   const handleAccount = createAccountHandler(store, config, log);
-  const handleServices = createServicesHandler(store, config, log);
+  const handleServices = createServicesHandler(store, config, log, capture);
 
   server.on('request', async (req, res) => {
     try {
       const url = new URL(req.url, 'http://localhost');
       if (await handleAccount(req, res, url)) return;
       if (url.pathname === '/api/lan/debug/stomp' && req.method === 'GET') {
-        sendJson(res, 200, { hub: hub.stats(), recent: hub.recent() });
+        sendJson(res, 200, { hub: hub.stats(), recent: hub.recent(), captureDir: capture.dir, captureEnabled: capture.enabled });
+        return;
+      }
+      if (url.pathname === '/api/lan/debug/capture' && req.method === 'GET') {
+        sendJson(res, 200, { dir: capture.dir, enabled: capture.enabled, recent: capture.recent() });
         return;
       }
       if (await handleServices(req, res, url)) return;
@@ -77,6 +83,7 @@ async function createApp(options = {}) {
     port,
     url: config.publicUrl,
     wsUrl: config.wsPublicUrl,
+    capture,
     async close() {
       discovery.stop();
       await new Promise((resolve) => server.close(() => resolve()));

@@ -15,6 +15,9 @@ const DEFAULTS = {
   tls: { certFile: '', keyFile: '' },
   discoveryEnabled: true,
   discoveryPort: 47820,
+  dataDir: path.join(__dirname, '..', 'data'),
+  captureEnabled: true,
+  captureDir: '',
   version: '0.1.0'
 };
 
@@ -29,10 +32,13 @@ function loadConfig({ configPath, env = process.env } = {}) {
     port: env.PTCGL_LAN_PORT ? parseInt(env.PTCGL_LAN_PORT, 10) : (fileConfig.port !== undefined ? fileConfig.port : DEFAULTS.port),
     bind: env.PTCGL_LAN_BIND || fileConfig.bind || DEFAULTS.bind,
     publicUrl: env.PTCGL_LAN_PUBLIC_URL || fileConfig.publicUrl || '',
-    discoveryEnabled: env.PTCGL_LAN_DISCOVERY === '0' ? false : (fileConfig.discoveryEnabled !== undefined ? fileConfig.discoveryEnabled : DEFAULTS.discoveryEnabled)
+    discoveryEnabled: env.PTCGL_LAN_DISCOVERY === '0' ? false : (fileConfig.discoveryEnabled !== undefined ? fileConfig.discoveryEnabled : DEFAULTS.discoveryEnabled),
+    dataDir: env.PTCGL_LAN_DATA_DIR || fileConfig.dataDir || DEFAULTS.dataDir,
+    captureDir: env.PTCGL_LAN_CAPTURE_DIR || fileConfig.captureDir || ''
   });
   if (env.PTCGL_LAN_TLS_CERT) cfg.tls.certFile = env.PTCGL_LAN_TLS_CERT;
   if (env.PTCGL_LAN_TLS_KEY) cfg.tls.keyFile = env.PTCGL_LAN_TLS_KEY;
+  if (env.PTCGL_LAN_CAPTURE === '0') cfg.captureEnabled = false;
   cfg.configPath = resolved;
   return cfg;
 }

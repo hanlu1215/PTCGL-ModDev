@@ -72,7 +72,7 @@ function buildFrame(command, headers, body) {
  *  - SEND frames are fanned out to subscribers of the same destination.
  * This is transport-level plumbing for Phase 2 match protocol work and protocol capture.
  */
-function createStompHub(config, log) {
+function createStompHub(config, log, capture) {
   const clients = new Map();     // conn -> { id, subs: Map(subId -> destination) }
   const destinations = new Map(); // destination -> Set(conn)
   const recent = [];
@@ -168,7 +168,8 @@ function createStompHub(config, log) {
         server: 'ptcgl-lan/' + (config.version || '0.1.0')
       }, '');
       if (log) log.info(`STOMP CONNECT from ${conn.remoteAddress} (accept-version=${headers['accept-version'] || ''})`);
-      remember({ dir: 'connect', client: state.id, headers: redactHeaders(headers) });
+      remember({ dir: 'connect', command: 'CONNECT', client: state.id, headers: redactHeaders(headers) });
+      if (capture) capture.recordStomp({ dir: 'connect', command: 'CONNECT', client: state.id, headers: redactHeaders(headers) });
       return;
     }
     if (command === 'SUBSCRIBE') { subscribe(conn, headers); return; }
@@ -181,7 +182,9 @@ function createStompHub(config, log) {
     if (command === 'SEND') {
       const destination = headers.destination || '';
       const contentType = headers['content-type'] || 'application/octet-stream';
-      remember({ dir: 'send', destination, client: state.id, size: body.length, contentType });
+      const preview = body.length ? body.subarray(0, 1024).toString('base64') : '';
+      remember({ dir: 'send', command: 'SEND', destination, client: state.id, size: body.length, contentType, bodyPreviewBase64: preview });
+      if (capture) capture.recordStomp({ dir: 'send', command: 'SEND', destination, client: state.id, size: body.length, contentType, bodyPreviewBase64: preview });
       if (log) log.info(`STOMP SEND ${destination} (${body.length} bytes, ${contentType})`);
       if (headers.receipt) sendFrame(conn, 'RECEIPT', { 'receipt-id': headers.receipt }, '');
       broadcast(destination, { 'content-type': contentType }, body);

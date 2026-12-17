@@ -2,12 +2,14 @@
 
 面向 **Pokémon TCG Live** 的局域网社区服务器项目，独立于主汉化 Mod，放在本目录中。
 
-> **当前状态（Phase 1，2026-12-17）**：已完成可部署、带自动测试的服务端基础——
+> **当前状态（Phase 1 + Phase 2 探索，2026-12-17）**：已完成可部署、带自动测试的服务端基础——
 > 服务目录 `services.json`、PartyBar 兼容的账号登录流程（浏览器批准 + 轮询 + refresh/access token + profile + 撤销）、
-> 路由发现、WebSocket + STOMP 中继/抓包日志、UDP 局域网发现、Docker/Compose 与 Debian systemd 部署脚本。
-> **尚未实现、因此目前在游戏里还不能完成登录并开始局域网对战**：完整的游戏 REST API、GameSettings 真实配置、
-> FlatBuffers 游戏消息编解码、匹配/对战服（服务器权威规则引擎）、CDN 资源镜像以及客户端重定向补丁。
-> 完整原因与协议映射见 [docs/protocol-analysis.md](docs/protocol-analysis.md)。下文“路线图”列出了 Phase 2 的具体工作。
+> 路由发现、WebSocket + STOMP 中继/抓包日志、UDP 局域网发现、未知 API/STOMP 帧 JSONL 抓包（`data/capture/`）、
+> Docker/Compose 与 Debian systemd 部署脚本。
+> 客户端实验桥接 `client/PTCGL.LanBridge`（BepInEx 插件，加载 Quaxly.PartyConnector）已能让客户端访问本服并完成
+> 一次浏览器登录批准，但受 BepInEx 自带 HarmonyX 2.9 与 Quaxly 插件（需 HarmonyX 2.16 的 `MethodType.Async`）差异影响，
+> SDK 初始化阶段仍有一项补丁无法应用；同时服务端还需实现 `POST /api/account/v1/external/token/register` 等接口。
+> **因此目前在游戏里还不能完成登录并开始局域网对战**。完整协议映射与发现见 [docs/protocol-analysis.md](docs/protocol-analysis.md)。
 
 ## 目录结构
 
@@ -42,13 +44,19 @@ ptcgl-lan-server/
 ```bash
 cd ptcgl-lan-server/deploy
 cp ../server/config.example.json ./config.json
-# 编辑 config.json：设置 publicUrl（NAS 局域网地址）、port、tls 等
+# 编辑 config.json：设置 publicUrl（NAS 局域网地址）、port（如 8443）、tls 等
 mkdir -p certs data
 docker compose up -d --build
 docker compose logs -f
+docker compose ps        # 应显示 healthy（容器内置 /health 健康检查）
 ```
 
-默认映射 `8443/tcp` 与 `47820/udp`；真实客户端要求 HTTPS/WSS，见下方“TLS 证书”。
+- 默认容器端口 8080，可通过环境变量 `PTCGL_LAN_PORT` 修改（compose 同时用该变量映射宿主端口）；
+- 数据卷 `./data:/app/data` 保存运行期抓包（`/app/data/capture/http.jsonl`、`stomp.jsonl`）；
+- 配置卷 `./config.json:/app/config.json:ro`、证书卷 `./certs:/app/certs:ro`；
+- 真实客户端要求 HTTPS/WSS，见下方“TLS 证书”；
+- 也可不用 compose：`docker build -f deploy/Dockerfile -t ptcgl-lan-server:0.1.0 .` 后 `docker run -d --name ptcgl-lan-server -p 8080:8080 -e PTCGL_LAN_PORT=8080 -e PTCGL_LAN_DISCOVERY=0 -v $PWD/deploy/data:/app/data ptcgl-lan-server:0.1.0`。
+- 本开发机编写时 Docker daemon 未运行，容器镜像未在本机实际构建验证；服务端代码本身已用 Node 测试套件验证（见下）。
 
 ### 方式 B：systemd（Debian 11/12 直接跑 Node）
 
@@ -109,7 +117,9 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 3650 \
 - `DELETE /api/user/session`（Bearer refresh）→ `204`
 - `POST /api/user/v1/external/routing/route` → `{ host, serviceGroup, apiEndpoint, socketEndpoint, region }`
 - `GET /cdn/rainier/GameSettings/<version>/GameSettings.json` → 占位 `{ data: {...} }`
-- `GET /health`、`GET /api/lan/info`、`GET /api/lan/debug/stomp`
+- `GET /health`、`GET /api/lan/info`、`GET /api/lan/debug/stomp`、`GET /api/lan/debug/capture`
+- 未实现的 `/api/*` 请求会返回 404 并把方法/路径/脱敏请求头/请求体前 1KB（Base64）写入 `data/capture/http.jsonl`；
+  STOMP `CONNECT`/`SEND` 帧概要写入 `data/capture/stomp.jsonl`，供 Phase 2 对齐真实客户端协议
 - WebSocket `/ws`（STOMP：`CONNECT`/`CONNECTED`、`SUBSCRIBE`、`UNSUBSCRIBE`、`SEND` 同 destination 广播、`DISCONNECT`、`RECEIPT`）
 - UDP `47820`：收到 `PTCGL_LAN_DISCOVER` 返回服务信息；每 5 秒广播一次服务信息
 
@@ -124,7 +134,18 @@ node --test                # 运行自动测试（需 Node 22+，用到内置 We
 ```
 
 已通过测试（Node v24.21.0）：服务目录、完整账号登录流程、路由返回同源 api/ws、STOMP 双客户端订阅广播、
-STOMP 含 NUL 字节的二进制 body 解析，共 5 项全部通过。
+STOMP 含 NUL 字节的二进制 body 解析、未知 API 请求抓包，共 6 项全部通过。
+
+### 实验性客户端桥接（Phase 2）
+
+`client/PTCGL.LanBridge/` 是一个 BepInEx 插件，把 `Quaxly.PatchRuntime.dll` 与 `Quaxly.PartyConnector.Core.dll`
+（来自本机安装的 QuaxlyTCG）加载到 BepInEx 中，并把 `services` 指向本服（默认 `http://127.0.0.1:18080/services.json`，
+配置在 `BepInEx/config/ptcgl.lan.bridge.cfg`）。构建脚本：`client/build-lanbridge.ps1`。
+
+当前实测进度：PartyConnector 67 个补丁类中 66 个成功应用，客户端已向本服发起登录并在浏览器批准后命中
+`POST /api/account/v1/external/token/register`（FlatBuffers，已抓包）；剩余 1 个类
+`PlatformSetupPatch.AuthCallPatch` 需要 HarmonyX 2.16 的 `MethodType.Async`，BepInEx 自带 HarmonyX 2.9 无法应用，
+正在作为下一步解决项。测试用 BepInEx 文件已从游戏目录清理。
 
 ## Phase 2 路线图（实现真正可对战的局域网私服）
 

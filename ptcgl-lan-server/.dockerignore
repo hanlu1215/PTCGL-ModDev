@@ -1,0 +1,11 @@
+.git
+**/node_modules
+server/test
+server/data
+server/config.json
+deploy/data
+deploy/certs
+deploy/config.json
+client
+docs
+*.md

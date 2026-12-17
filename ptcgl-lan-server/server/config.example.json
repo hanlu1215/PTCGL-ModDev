@@ -11,5 +11,8 @@
     "keyFile": ""
   },
   "discoveryEnabled": true,
-  "discoveryPort": 47820
+  "discoveryPort": 47820,
+  "dataDir": "./data",
+  "captureEnabled": true,
+  "captureDir": ""
 }

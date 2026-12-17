@@ -12,7 +12,7 @@ const { readBody, sendJson, sendText } = require('./http-util');
  *    apiEndpoint same-origin with the services.json api base.
  *  - GameSettings: {cdn}/rainier/GameSettings/<version>/GameSettings.json -> {"data":{...}}.
  */
-function createServicesHandler(store, config, log) {
+function createServicesHandler(store, config, log, capture) {
   return async function handleServices(req, res, url) {
     const path = url.pathname;
 
@@ -85,6 +85,8 @@ function createServicesHandler(store, config, log) {
     }
 
     if (path.startsWith('/api/')) {
+      const raw = await readBody(req, 512 * 1024).catch(() => Buffer.alloc(0));
+      if (capture) capture.recordHttp(req.method, path + url.search, req.headers, raw);
       if (log) log.warn(`unimplemented API: ${req.method} ${path}`);
       sendJson(res, 404, { code: 'NOT_IMPLEMENTED', message: 'LAN server Phase 1 does not implement ' + req.method + ' ' + path });
       return true;

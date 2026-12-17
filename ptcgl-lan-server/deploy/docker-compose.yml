@@ -3,13 +3,16 @@ services:
     build:
       context: ..
       dockerfile: deploy/Dockerfile
+    image: ptcgl-lan-server:0.1.0
     container_name: ptcgl-lan-server
     restart: unless-stopped
     ports:
-      - "8443:8443/tcp"
-      - "47820:47820/udp"
+      - "${PTCGL_LAN_PORT:-8080}:${PTCGL_LAN_PORT:-8080}/tcp"
+      - "${PTCGL_LAN_DISCOVERY_PORT:-47820}:47820/udp"
     environment:
       - PTCGL_LAN_CONFIG=/app/config.json
+      - PTCGL_LAN_DATA_DIR=/app/data
+      - PTCGL_LAN_PORT=${PTCGL_LAN_PORT:-8080}
       - PTCGL_LAN_DEBUG=1
     volumes:
       - ./config.json:/app/config.json:ro
