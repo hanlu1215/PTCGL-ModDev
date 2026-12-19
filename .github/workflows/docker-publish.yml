@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - feat/unified-client-docker-publish
     paths:
       - 'ptcgl-lan-server/server/**'
       - 'ptcgl-lan-server/deploy/Dockerfile'
