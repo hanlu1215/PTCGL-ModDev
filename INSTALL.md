@@ -19,7 +19,7 @@
 
 - 代理设置：模式一中填写代理地址 / 绕过直连（首次默认 `http://127.0.0.1:7890` / `cdn.studio-prod.pokemon.com`）；可点“仅保存代理设置”。
 - 私服地址：模式二中填写并点“保存地址”，保存在 exe 同目录 `settings.ini`，并同步写入 `BepInEx/config/ptcgl.lan.bridge.cfg`（重启游戏生效）。
-  本机测试服 `http://127.0.0.1:18080/services.json`；NAS 私服 `https://<NAS-IP>:8443/services.json`。
+  默认服务器 `http://192.168.100.107:19240/services.json`；NAS 私服 `https://<NAS-IP>:8443/services.json`。
 - 底部“彻底恢复官方原版”删除游戏根目录全部 BepInEx 注入文件与插件，不删除游戏本体文件。
 - 设置与备份全部保存在 exe 同目录，绿色便携，不写注册表。
 

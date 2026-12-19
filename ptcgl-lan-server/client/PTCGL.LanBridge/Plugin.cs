@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.Sockets;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Text;
@@ -34,9 +36,11 @@ namespace Ptcgl.LanBridge
         internal ConfigEntry<string> ServicesUrl;
         internal ConfigEntry<string> PartyId;
         internal ConfigEntry<string> GameVersion;
+        internal ConfigEntry<bool> SyntheticCardData;
 
         private static Harmony _assemblyFixHarmony;
         private static ManualLogSource _bridgeLogger;
+        private static bool _syntheticCardData = true;
 
         private static void ApplyAssemblyNameFix(ManualLogSource logger)
         {
@@ -92,6 +96,88 @@ namespace Ptcgl.LanBridge
                 try { var t = a.GetType(fullName, false); if (t != null) return t; } catch { }
             }
             return null;
+        }
+
+        /// <summary>
+        /// PartyConnector only allows HTTP services for loopback URIs. This self-hosted
+        /// LAN bridge explicitly allows plain HTTP for loopback/private-network hosts
+        /// (user opted in for trusted LAN play) while keeping other hosts HTTPS-only.
+        /// </summary>
+        private static void InstallAllowHttpLanPatch(Harmony harmony, Assembly connector, ManualLogSource logger)
+        {
+            try
+            {
+                var clientType = connector.GetType("Quaxly.PartyConnector.Account.AccountClient", false);
+                MethodInfo method = clientType == null ? null : clientType.GetMethod(
+                    "CanSendCredentials",
+                    BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic,
+                    null,
+                    new[] { typeof(Uri) },
+                    null);
+                if (method == null)
+                {
+                    logger.LogWarning("[lan-bridge] AccountClient.CanSendCredentials not found; LAN HTTP policy patch skipped.");
+                    return;
+                }
+                harmony.Patch(method, prefix: new HarmonyMethod(typeof(Plugin), nameof(AllowHttpLanCanSendCredentialsPrefix)));
+                logger.LogInfo("[lan-bridge] LAN HTTP services policy patch installed (private networks only).");
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning("[lan-bridge] LAN HTTP policy patch failed: " + ex.GetType().Name + ": " + ex.Message);
+            }
+        }
+
+        private static bool AllowHttpLanCanSendCredentialsPrefix(Uri uri, ref bool __result)
+        {
+            try
+            {
+                if (uri != null &&
+                    string.Equals(uri.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase) &&
+                    IsPrivateLanHost(uri.Host))
+                {
+                    __result = true;
+                    return false;
+                }
+            }
+            catch { }
+            return true;
+        }
+
+        private static bool IsPrivateLanHost(string host)
+        {
+            if (string.IsNullOrWhiteSpace(host)) return false;
+            host = host.Trim().Trim('[', ']');
+            if (string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase) ||
+                host.EndsWith(".local", StringComparison.OrdinalIgnoreCase) ||
+                host.EndsWith(".lan", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+            IPAddress ip;
+            if (!IPAddress.TryParse(host, out ip)) return false;
+            try
+            {
+                if (ip.IsIPv4MappedToIPv6) ip = ip.MapToIPv4();
+            }
+            catch { }
+            if (IPAddress.IsLoopback(ip)) return true;
+            if (ip.AddressFamily == AddressFamily.InterNetwork)
+            {
+                var b = ip.GetAddressBytes();
+                return b[0] == 10 ||
+                       (b[0] == 172 && b[1] >= 16 && b[1] <= 31) ||
+                       (b[0] == 192 && b[1] == 168) ||
+                       (b[0] == 169 && b[1] == 254) ||
+                       (b[0] == 100 && b[1] >= 64 && b[1] <= 127);
+            }
+            if (ip.AddressFamily == AddressFamily.InterNetworkV6)
+            {
+                if (ip.IsIPv6LinkLocal || ip.IsIPv6SiteLocal) return true;
+                var b = ip.GetAddressBytes();
+                return (b[0] & 0xFE) == 0xFC;
+            }
+            return false;
         }
 
         /// <summary>
@@ -269,10 +355,13 @@ namespace Ptcgl.LanBridge
             _bridgeLogger = Logger;
             var dir = Path.GetDirectoryName(Info.Location);
             ApplyAssemblyNameFix(Logger);
-            ServicesUrl = Config.Bind("Lan", "ServicesUrl", "http://127.0.0.1:18080/services.json",
+            ServicesUrl = Config.Bind("Lan", "ServicesUrl", "https://172.25.5.156:19240/services.json",
                 "LAN server services.json URL (http:// only allowed for loopback; use https:// + cert for LAN IP)");
             PartyId = Config.Bind("Lan", "PartyId", "lan", "Community server party id (X-Party-Server-Id)");
             GameVersion = Config.Bind("Lan", "GameVersion", "", "Optional version override for GameSettings path");
+            SyntheticCardData = Config.Bind("Lan", "SyntheticCardData", true,
+                "Generate simplified offline CardSource in the client (true for the built-in LAN server). Set false when the server serves real rainier-data card definitions via card-get-carddata.");
+            _syntheticCardData = SyntheticCardData.Value;
 
             if (string.IsNullOrWhiteSpace(ServicesUrl.Value) || !ServicesUrl.Value.Trim().EndsWith("/services.json", StringComparison.Ordinal))
             {
@@ -319,6 +408,7 @@ namespace Ptcgl.LanBridge
                 var harmony = new Harmony("Quaxly.PartyConnector");
                 ApplyPartyConnectorPatches(harmony, connector, Logger);
                 InstallAsyncAuthPatch(harmony, connector, Logger);
+                InstallAllowHttpLanPatch(harmony, connector, Logger);
                 InstallErrorDiagnostics(harmony, Logger);
                 InstallStandardFormatDomesticMarksPatch(harmony, Logger);
                 InstallTestDeckValidationPatch(harmony, Logger);
@@ -581,6 +671,7 @@ namespace Ptcgl.LanBridge
 
         private static bool CardInfoQueriesGetCardDataPrefix(List<string> cardIDs, ref Task<ReadOnlyCollection<CardSource>> __result)
         {
+            if (!_syntheticCardData) return true;
             try
             {
                 var list = BuildSyntheticCardSources(cardIDs);

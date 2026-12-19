@@ -73,11 +73,12 @@ ptcgl-lan-server/
 mkdir -p /srv/ptcgl-lan-server && cd /srv/ptcgl-lan-server
 # 把 docker-compose.yml 放到当前目录
 
-# 2. 创建 .env（至少把地址改成服务端的局域网 IP/端口；非 loopback 用 HTTPS）
-cat > .env <<'ENV_EOF'
-PTCGL_LAN_PORT=8080
-PTCGL_LAN_PUBLIC_URL=http://192.168.1.10:8080
-ENV_EOF
+# 2. 直接编辑 docker-compose.yml 中的地址与端口（无需额外 .env 文件）：
+#    environment:
+#      PTCGL_LAN_PORT: "19240"
+#      PTCGL_LAN_PUBLIC_URL: "http://192.168.100.107:19240"   # 改成 NAS/服务端实际局域网 IP
+#    ports:
+#      - "19240:19240/tcp"
 
 # 3. 拉取并启动
 docker compose pull
@@ -97,8 +98,9 @@ docker compose logs -f
   - 停止：`docker compose stop`；重新启动：`docker compose start`
   - 查看日志：`docker compose logs -f`
   - 卸载容器（保留数据）：`docker compose down`；彻底清空数据再删除 `./data`
-- 真实局域网客户端要求 HTTPS/WSS，见下方“TLS 证书”。在 `.env` 中设置 `PTCGL_LAN_PUBLIC_URL=https://<NAS-IP>:8443`、`PTCGL_LAN_PORT=8443`、
-  `PTCGL_LAN_TLS_CERT=/app/certs/lan-cert.pem`、`PTCGL_LAN_TLS_KEY=/app/certs/lan-key.pem`，并把证书放到 `./certs/`。
+- 局域网自玩默认使用 HTTP：客户端 LanBridge 已对 loopback 与私有网段（10/8、172.16/12、192.168/16 等）放行 HTTP。
+  如需对公网或域名提供访问，建议启用 HTTPS/WSS（把证书放到 `./certs/`，并设置
+  `PTCGL_LAN_PUBLIC_URL`、`PTCGL_LAN_TLS_CERT`、`PTCGL_LAN_TLS_KEY`，见下方“TLS 证书”）。
 
 ### 方式 B：从源码构建 Docker 镜像（开发用）
 
@@ -137,13 +139,17 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 3650 \
   -addext "subjectAltName=IP:192.168.1.10,DNS:ptcgl-lan.local"
 ```
 
-`.env`（使用根目录 `docker-compose.yml`）：
+在根目录 `docker-compose.yml` 中直接修改 `environment` 与 `ports`（无需 `.env`）：
 
-```bash
-PTCGL_LAN_PORT=8443
-PTCGL_LAN_PUBLIC_URL=https://192.168.1.10:8443
-PTCGL_LAN_TLS_CERT=/app/certs/lan-cert.pem
-PTCGL_LAN_TLS_KEY=/app/certs/lan-key.pem
+```yaml
+environment:
+  PTCGL_LAN_PORT: "8443"
+  PTCGL_LAN_PUBLIC_URL: "https://192.168.1.10:8443"
+  PTCGL_LAN_TLS_CERT: "/app/certs/lan-cert.pem"
+  PTCGL_LAN_TLS_KEY: "/app/certs/lan-key.pem"
+ports:
+  - "8443:8443/tcp"
+  - "47820:47820/udp"
 ```
 
 `publicUrl` 为空时会自动取容器所在网络的第一个非回环 IPv4；在 Docker 桥接网络中通常是容器内网地址，
@@ -172,7 +178,7 @@ PTCGL.Client-0.4.0/
 3. 按需选择下面两种模式之一，点对应的 **一键安装**：
    - **模式一：仅汉化 + 代理**：填写代理地址 / 绕过域名，点“一键安装：汉化 + 代理”。游戏连接**官方服务器**并可走代理，
      界面与卡牌显示简体中文；如果之前装过私服桥接会自动移除。
-   - **模式二：汉化 + 自建私服**：填写服务端地址（如 `http://127.0.0.1:18080/services.json` 或
+   - **模式二：汉化 + 自建私服**：填写服务端地址（如 `http://192.168.100.107:19240/services.json` 或
      `https://<NAS-IP>:8443/services.json`），点“保存地址”，再点“一键安装：汉化 + 私服”。
      安装会写入 `BepInEx/config/ptcgl.lan.bridge.cfg` 并关闭代理，浏览器打开 `/login` 注册 / 登录私服账号。
 4. 安装后点“启动游戏”（或直接运行 `Pokemon TCG Live.exe`）；
@@ -197,8 +203,8 @@ PTCGL.Client-0.4.0/
 
 ### 本地测试服地址
 
-- 本机 Docker / Node 测试服：`http://127.0.0.1:18080/services.json`
-- NAS：`https://<NAS-IP>:8443/services.json`（非 loopback 必须 HTTPS/WSS）
+- 默认客户端服务器：`http://192.168.100.107:19240/services.json`（本机测试服：`http://127.0.0.1:18080/services.json`）
+- NAS / 局域网：`http://192.168.100.107:19240/services.json`（LanBridge 已放行私有网段 HTTP；公网请用 HTTPS/WSS）
 - 切换服务器：关闭游戏，在管理器模式二修改地址并“保存地址”，再启动游戏即可。
 
 ### 恢复官方原版（手动方式）

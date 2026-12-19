@@ -39,9 +39,9 @@ dist/PTCGL.Client-<版本>.zip
   `BepInEx/config/ptcgl.lan.bridge.cfg`；游戏连接自己搭建的 Docker 服务端。
 - 服务器地址：在“模式二”输入框填写并点击 **保存地址**。地址保存在 exe 同目录的 `settings.ini`（绿色），
   支持输入 `http://host:port`、`http://host:port/services.json` 或登录页地址，管理器会自动规范为 `.../services.json`。
-  - 本机测试服：`http://127.0.0.1:18080/services.json`
-  - NAS 私服：`https://<NAS-IP>:8443/services.json`（非 loopback 必须 HTTPS/WSS）
-  - 界面提供“本机测试服”“检测连接”“打开注册 / 登录页”。
+  - 默认服务器：`http://192.168.100.107:19240/services.json`
+  - 局域网私服：`http://192.168.100.107:19240/services.json`（LanBridge 已对私有网段放行 HTTP；如使用公网或域名请配置 HTTPS/WSS）
+  - 界面提供“默认服务器”“检测连接”“打开注册 / 登录页”。
 - 一键安装：点 **一键安装：汉化 + 私服**。安装时会关闭代理（避免局域网流量经过代理），并写入当前保存的服务器地址。
 - 一键卸载：点 **一键卸载**，移除私服桥接、汉化插件与配置；如果没有其他 BepInEx 插件，同时移除管理器安装的 BepInEx，恢复官方原版。
 - 启动 Docker 服务端后，点“启动游戏”或直接启动 `Pokemon TCG Live.exe`。浏览器会打开账号页面（`/login`），
@@ -104,11 +104,11 @@ powershell -File scripts\package-release.ps1
 
 ```ini
 [Lan]
-ServicesUrl = http://127.0.0.1:18080/services.json
+ServicesUrl = http://192.168.100.107:19240/services.json
 PartyId = lan
 GameVersion =
 ```
 
-> 非 loopback 地址（NAS 局域网 IP）需配置 HTTPS/WSS，并在 Windows 客户端信任服务器的自签名证书。
+> 客户端 LanBridge 已对 loopback 与私有网段（10/8、172.16/12、192.168/16 等）放行 HTTP，局域网自玩可直接使用 HTTP；公网地址仍要求 HTTPS/WSS。
 > 汉化卡图默认从 `https://p-locale.mivm.cn/windows/manifest.json` 拉取，可在 `ptcgl.zh-cn.mod.cfg` 中
 > 修改 `CardImageManifestUrl` 或关闭 `EnableCardImageLocalization`；界面与卡牌文字不依赖外网。

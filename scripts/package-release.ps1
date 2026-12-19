@@ -80,8 +80,7 @@ New-Item -ItemType Directory -Path $stageDir -Force | Out-Null
 
 # Manager executable + launcher cmd
 Copy-Item -LiteralPath $managerOut -Destination (Join-Path $stageDir 'PTCGL.ClientManager.exe') -Force
-$cmdFile = Get-ChildItem -LiteralPath $root -Filter '*.cmd' -File | Select-Object -First 1
-if ($cmdFile) {
+foreach ($cmdFile in @(Get-ChildItem -LiteralPath $root -Filter '*.cmd' -File)) {
     Copy-Item -LiteralPath $cmdFile.FullName -Destination (Join-Path $stageDir $cmdFile.Name) -Force
 }
 
@@ -98,6 +97,16 @@ Copy-Item -Path (Join-Path $pluginOut '*') -Destination $zhDst -Recurse -Force
 Copy-Item -LiteralPath $bridgeDll -Destination $lanDst -Force
 Copy-Item -LiteralPath $connectorDll -Destination $lanDst -Force
 Copy-Item -LiteralPath $runtimeDll -Destination $lanDst -Force
+
+$certSrc = Join-Path $root 'dist\ptcgl-lan-https'
+if (Test-Path -LiteralPath (Join-Path $certSrc 'lan-cert.cer')) {
+    $certDst = Join-Path $payloadDir 'certs'
+    New-Item -ItemType Directory -Path $certDst -Force | Out-Null
+    foreach ($name in @('lan-cert.cer', 'lan-cert.pem', 'lan-key.pem')) {
+        $src = Join-Path $certSrc $name
+        if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination (Join-Path $certDst $name) -Force }
+    }
+}
 
 # Documents
 $docsDir = Join-Path $stageDir 'docs'

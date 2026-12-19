@@ -4,7 +4,9 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Ptcgl.ModManager
 {
@@ -29,6 +31,11 @@ namespace Ptcgl.ModManager
         public string ActiveServerUrl;
         public string TranslationVersion;
         public string StateText;
+        public string CertPath;
+        public bool CertFileExists;
+        public bool CertInstalled;
+        public string CertSubject;
+        public string CertThumbprint;
     }
 
     /// <summary>
@@ -54,7 +61,8 @@ namespace Ptcgl.ModManager
 
         public const string DefaultProxyUrl = "http://127.0.0.1:7890";
         public const string DefaultNoProxy = "cdn.studio-prod.pokemon.com";
-        public const string DefaultServerUrl = "http://127.0.0.1:18080/services.json";
+        public const string DefaultServerUrl = "https://172.25.5.156:19240/services.json";
+        public const string LegacyDefaultServerUrl = "http://127.0.0.1:18080/services.json";
 
         private const string DefaultZhConfig =
             "[General]\r\n" +
@@ -129,8 +137,35 @@ namespace Ptcgl.ModManager
                     var a = Path.Combine(payload, "plugins", BridgeFolderName);
                     if (Directory.Exists(a)) return a;
                 }
-                return Path.Combine(RepoRoot, "build", "client-payload", "plugins", BridgeFolderName);
+                return Path.Combine(RepoRoot, "build", "lanbridge");
             }
+        }
+
+        /// <summary>
+        /// Resolves a LanBridge component file. Portable builds use payload\plugins\LanBridge;
+        /// development checkouts (running the exe from the repository root) fall back to the
+        /// build outputs produced by build-lanbridge.ps1 and the extracted Quaxly runtime.
+        /// </summary>
+        private string ResolveBridgeFile(string fileName)
+        {
+            var payload = PayloadDir;
+            if (payload != null)
+            {
+                return Path.Combine(payload, "plugins", BridgeFolderName, fileName);
+            }
+            if (string.Equals(fileName, "PTCGL.LanBridge.dll", StringComparison.OrdinalIgnoreCase))
+            {
+                return Path.Combine(RepoRoot, "build", "lanbridge", fileName);
+            }
+            if (string.Equals(fileName, "Quaxly.PartyConnector.Core.dll", StringComparison.OrdinalIgnoreCase))
+            {
+                return Path.Combine(RepoRoot, "build", "quaxly_asar", "resource", "Quaxly.DesktopHost", "plugins", fileName);
+            }
+            if (string.Equals(fileName, "Quaxly.PatchRuntime.dll", StringComparison.OrdinalIgnoreCase))
+            {
+                return Path.Combine(RepoRoot, "build", "quaxly_asar", "resource", "Quaxly.DesktopHost", fileName);
+            }
+            return Path.Combine(BridgeSource, fileName);
         }
 
         public string BepInExSource
@@ -147,10 +182,30 @@ namespace Ptcgl.ModManager
             }
         }
 
+        public string DefaultCertPath
+        {
+            get
+            {
+                var payload = PayloadDir;
+                if (payload != null)
+                {
+                    var p = Path.Combine(payload, "certs", "lan-cert.cer");
+                    if (File.Exists(p)) return p;
+                }
+                var dev = Path.Combine(RepoRoot, "dist", "ptcgl-lan-https", "lan-cert.cer");
+                if (File.Exists(dev)) return dev;
+                var dev2 = Path.Combine(RepoRoot, "build", "client-certs", "lan-cert.cer");
+                if (File.Exists(dev2)) return dev2;
+                return "";
+            }
+        }
+
         public string ProxyUrl = "";
         public string NoProxy = "";
         public string ServerUrl = "";
         public string GameDirOverride = "";
+        public string CertPath = "";
+        public string CertThumbprint = "";
 
         public ModManagerCore(string repoRoot)
         {
@@ -183,7 +238,15 @@ namespace Ptcgl.ModManager
             if (NoProxy == null) NoProxy = "";
             if (ServerUrl == null) ServerUrl = "";
             if (GameDirOverride == null) GameDirOverride = "";
+            if (CertPath == null) CertPath = "";
+            if (CertThumbprint == null) CertThumbprint = "";
             if (string.IsNullOrWhiteSpace(ServerUrl)) ServerUrl = DefaultServerUrl;
+            // Migrate the old built-in default saved by earlier client builds.
+            if (string.Equals(ServerUrl, LegacyDefaultServerUrl, StringComparison.OrdinalIgnoreCase))
+            {
+                ServerUrl = DefaultServerUrl;
+                SaveSettings();
+            }
         }
 
         public static string FindRepoRootFrom(string exeDir)
@@ -212,6 +275,8 @@ namespace Ptcgl.ModManager
             NoProxy = "";
             ServerUrl = "";
             GameDirOverride = "";
+            CertPath = "";
+            CertThumbprint = "";
             try
             {
                 if (!File.Exists(SettingsFile)) return;
@@ -225,6 +290,8 @@ namespace Ptcgl.ModManager
                     else if (string.Equals(k, "NoProxy", StringComparison.OrdinalIgnoreCase)) NoProxy = v;
                     else if (string.Equals(k, "ServerUrl", StringComparison.OrdinalIgnoreCase)) ServerUrl = v;
                     else if (string.Equals(k, "GameDir", StringComparison.OrdinalIgnoreCase)) GameDirOverride = v;
+                    else if (string.Equals(k, "CertPath", StringComparison.OrdinalIgnoreCase)) CertPath = v;
+                    else if (string.Equals(k, "CertThumbprint", StringComparison.OrdinalIgnoreCase)) CertThumbprint = v;
                 }
             }
             catch { }
@@ -240,6 +307,8 @@ namespace Ptcgl.ModManager
                 sb.AppendLine("NoProxy=" + (NoProxy ?? ""));
                 sb.AppendLine("ServerUrl=" + (ServerUrl ?? ""));
                 sb.AppendLine("GameDir=" + (GameDirOverride ?? ""));
+                sb.AppendLine("CertPath=" + (CertPath ?? ""));
+                sb.AppendLine("CertThumbprint=" + (CertThumbprint ?? ""));
                 File.WriteAllText(SettingsFile, sb.ToString(), new UTF8Encoding(false));
             }
             catch { }
@@ -473,12 +542,13 @@ namespace Ptcgl.ModManager
             st.ProxyUrl = ProxyUrl ?? "";
             st.NoProxy = NoProxy ?? "";
             st.ServerUrl = string.IsNullOrWhiteSpace(ServerUrl) ? DefaultServerUrl : ServerUrl;
+            FillCertStatus(st, ResolveCertPath(), CertThumbprint);
             st.PayloadAvailable = File.Exists(Path.Combine(PluginSource, "PTCGL.Plugin.dll")) &&
                                   File.Exists(Path.Combine(BepInExSource, "winhttp.dll"));
             st.PrivatePayloadAvailable = st.PayloadAvailable &&
-                                         File.Exists(Path.Combine(BridgeSource, "PTCGL.LanBridge.dll")) &&
-                                         File.Exists(Path.Combine(BridgeSource, "Quaxly.PartyConnector.Core.dll")) &&
-                                         File.Exists(Path.Combine(BridgeSource, "Quaxly.PatchRuntime.dll"));
+                                         File.Exists(ResolveBridgeFile("PTCGL.LanBridge.dll")) &&
+                                         File.Exists(ResolveBridgeFile("Quaxly.PartyConnector.Core.dll")) &&
+                                         File.Exists(ResolveBridgeFile("Quaxly.PatchRuntime.dll"));
             if (!st.GameFound)
             {
                 st.StateText = "未找到游戏目录";
@@ -549,7 +619,300 @@ namespace Ptcgl.ModManager
             return st;
         }
 
-        // ---------------- URL helpers ----------------
+        // ---------------- URL helpers / LAN HTTP loopback forwarding ----------------
+
+        private static bool IsLoopbackHost(string host)
+        {
+            if (string.IsNullOrWhiteSpace(host)) return false;
+            host = host.Trim().Trim('[', ']');
+            if (string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase)) return true;
+            IPAddress ip;
+            return IPAddress.TryParse(host, out ip) && IPAddress.IsLoopback(ip);
+        }
+
+        /// <summary>
+        /// UnityWebRequest refuses plain HTTP for non-loopback hosts. For HTTP LAN
+        /// servers the manager transparently writes a 127.0.0.1 services URL into the
+        /// bridge config and ensures a Windows portproxy rule forwards it to the server.
+        /// </summary>
+        private static string GameServicesUrlFor(string serverUrl, out string loopbackUrl)
+        {
+            loopbackUrl = null;
+            var uri = new Uri(serverUrl);
+            if (!string.Equals(uri.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase) ||
+                IsLoopbackHost(uri.Host))
+            {
+                return serverUrl;
+            }
+            var builder = new UriBuilder(uri) { Host = "127.0.0.1" };
+            loopbackUrl = builder.Uri.AbsoluteUri;
+            return loopbackUrl;
+        }
+
+        private static bool HasPortProxyRule(string remoteHost, int port)
+        {
+            try
+            {
+                var psi = new ProcessStartInfo
+                {
+                    FileName = "netsh",
+                    Arguments = "interface portproxy show v4tov4",
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true,
+                    CreateNoWindow = true,
+                    WindowStyle = ProcessWindowStyle.Hidden
+                };
+                using (var p = Process.Start(psi))
+                {
+                    if (p == null) return false;
+                    var text = p.StandardOutput.ReadToEnd();
+                    p.WaitForExit(5000);
+                    foreach (var raw in text.Split('\n'))
+                    {
+                        var m = Regex.Match(raw.Trim(), @"^(\S+)\s+(\d+)\s+(\S+)\s+(\d+)$");
+                        if (!m.Success) continue;
+                        if (m.Groups[1].Value == "127.0.0.1" &&
+                            m.Groups[2].Value == port.ToString() &&
+                            string.Equals(m.Groups[3].Value, remoteHost, StringComparison.OrdinalIgnoreCase) &&
+                            m.Groups[4].Value == port.ToString())
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        private static void EnsureHttpLoopbackForward(string remoteHost, int port)
+        {
+            if (string.IsNullOrWhiteSpace(remoteHost)) throw new InvalidOperationException("远程服务器地址为空。");
+            remoteHost = remoteHost.Trim().Trim('[', ']');
+            if (port <= 0 || port > 65535) throw new InvalidOperationException("服务器端口无效：" + port);
+            if (!Regex.IsMatch(remoteHost, @"^[A-Za-z0-9.\-]+$"))
+            {
+                throw new InvalidOperationException("HTTP 本机转发仅支持 IPv4 或普通主机名：" + remoteHost);
+            }
+            if (HasPortProxyRule(remoteHost, port)) return;
+
+            var args = "/c netsh interface portproxy delete v4tov4 listenaddress=127.0.0.1 listenport=" + port +
+                       " >nul 2>&1 & netsh interface portproxy add v4tov4 listenaddress=127.0.0.1 listenport=" + port +
+                       " connectaddress=" + remoteHost + " connectport=" + port +
+                       " >nul 2>&1 & sc start iphlpsvc >nul 2>&1 & exit /b 0";
+            try
+            {
+                var psi = new ProcessStartInfo
+                {
+                    FileName = "cmd.exe",
+                    Arguments = args,
+                    UseShellExecute = true,
+                    Verb = "runas",
+                    WindowStyle = ProcessWindowStyle.Hidden,
+                    CreateNoWindow = true
+                };
+                using (var p = Process.Start(psi))
+                {
+                    if (p != null) p.WaitForExit(30000);
+                }
+            }
+            catch (System.ComponentModel.Win32Exception ex)
+            {
+                throw new InvalidOperationException("配置局域网 HTTP 本机转发需要管理员权限（UAC 授权被取消或失败）：" + ex.Message, ex);
+            }
+            if (!HasPortProxyRule(remoteHost, port))
+            {
+                throw new InvalidOperationException("本机 HTTP 转发配置未生效：127.0.0.1:" + port + " -> " + remoteHost + ":" + port +
+                    "\r\n请确认已同意管理员授权，并检查 Windows 服务 iphlpsvc 是否正常。");
+            }
+        }
+
+        private static string PrepareGameServicesUrl(string serverUrl, List<string> messages)
+        {
+            string loopbackUrl;
+            var gameUrl = GameServicesUrlFor(serverUrl, out loopbackUrl);
+            if (loopbackUrl != null)
+            {
+                var uri = new Uri(serverUrl);
+                EnsureHttpLoopbackForward(uri.Host, uri.Port);
+                messages.Add("已配置本机 HTTP 转发：127.0.0.1:" + uri.Port + " -> " + uri.Host + ":" + uri.Port);
+                messages.Add("游戏实际使用：" + loopbackUrl);
+            }
+            return gameUrl;
+        }
+
+        // ---------------- HTTPS certificate (LocalMachine Root trust) ----------------
+
+        public string ResolveCertPath()
+        {
+            if (!string.IsNullOrWhiteSpace(CertPath) && File.Exists(CertPath.Trim())) return CertPath.Trim();
+            var def = DefaultCertPath;
+            return string.IsNullOrWhiteSpace(def) ? (CertPath ?? "").Trim() : def;
+        }
+
+        public void SetCertPath(string path)
+        {
+            path = (path ?? "").Trim();
+            if (path.Length > 0)
+            {
+                path = Path.GetFullPath(path);
+                if (!File.Exists(path)) throw new InvalidOperationException("证书文件不存在：" + path);
+            }
+            CertPath = path;
+            SaveSettings();
+        }
+
+        private static X509Certificate2 TryLoadCertificate(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return null;
+            try { return new X509Certificate2(path); } catch { }
+            try
+            {
+                var text = File.ReadAllText(path);
+                const string begin = "-----BEGIN CERTIFICATE-----";
+                const string end = "-----END CERTIFICATE-----";
+                int a = text.IndexOf(begin, StringComparison.Ordinal);
+                int b = a >= 0 ? text.IndexOf(end, a + begin.Length, StringComparison.Ordinal) : -1;
+                if (a >= 0 && b > a)
+                {
+                    var b64 = text.Substring(a + begin.Length, b - a - begin.Length)
+                        .Replace("\r", "").Replace("\n", "").Replace(" ", "");
+                    return new X509Certificate2(Convert.FromBase64String(b64));
+                }
+            }
+            catch { }
+            return null;
+        }
+
+        private static bool IsThumbprintInstalledInRoot(string thumbprint)
+        {
+            if (string.IsNullOrWhiteSpace(thumbprint)) return false;
+            try
+            {
+                using (var store = new X509Store(StoreName.Root, StoreLocation.LocalMachine))
+                {
+                    store.Open(OpenFlags.ReadOnly);
+                    foreach (var c in store.Certificates)
+                    {
+                        if (string.Equals(c.Thumbprint, thumbprint, StringComparison.OrdinalIgnoreCase)) return true;
+                    }
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        private static void FillCertStatus(ManagerStatus st, string certPath, string savedThumbprint)
+        {
+            st.CertPath = certPath ?? "";
+            var cert = TryLoadCertificate(st.CertPath);
+            if (cert != null)
+            {
+                st.CertFileExists = true;
+                st.CertThumbprint = cert.Thumbprint;
+                st.CertSubject = cert.Subject;
+                st.CertInstalled = IsThumbprintInstalledInRoot(cert.Thumbprint);
+            }
+            else
+            {
+                st.CertThumbprint = savedThumbprint ?? "";
+                st.CertInstalled = IsThumbprintInstalledInRoot(st.CertThumbprint);
+            }
+        }
+
+        private static void RunElevatedCertUtil(string arguments, string action)
+        {
+            try
+            {
+                var psi = new ProcessStartInfo
+                {
+                    FileName = "certutil.exe",
+                    Arguments = arguments,
+                    UseShellExecute = true,
+                    Verb = "runas",
+                    WindowStyle = ProcessWindowStyle.Hidden,
+                    CreateNoWindow = true
+                };
+                using (var p = Process.Start(psi))
+                {
+                    if (p != null && !p.WaitForExit(30000))
+                    {
+                        throw new InvalidOperationException(action + "超时（30 秒）。");
+                    }
+                }
+            }
+            catch (System.ComponentModel.Win32Exception ex)
+            {
+                throw new InvalidOperationException(action + "需要管理员权限（UAC 授权被取消或失败）：" + ex.Message, ex);
+            }
+        }
+
+        public string InstallCertificate()
+        {
+            return InstallCertificate(ResolveCertPath());
+        }
+
+        public string InstallCertificate(string certPath)
+        {
+            certPath = (certPath ?? "").Trim();
+            if (string.IsNullOrWhiteSpace(certPath) && !string.IsNullOrWhiteSpace(CertPath)) certPath = CertPath.Trim();
+            if (string.IsNullOrWhiteSpace(certPath)) certPath = ResolveCertPath();
+            if (string.IsNullOrWhiteSpace(certPath) || !File.Exists(certPath))
+            {
+                throw new InvalidOperationException("未找到证书文件。请先点击“选择证书”选择 .cer / .crt / .pem 证书文件（客户端 payload\\certs\\lan-cert.cer）。");
+            }
+            certPath = Path.GetFullPath(certPath);
+            var cert = TryLoadCertificate(certPath);
+            if (cert == null) throw new InvalidOperationException("无法解析证书文件：" + certPath);
+
+            CertPath = certPath;
+            CertThumbprint = cert.Thumbprint;
+            SaveSettings();
+
+            if (IsThumbprintInstalledInRoot(cert.Thumbprint))
+            {
+                return "证书已在本机受信任的根证书颁发机构中，无需重复安装。\r\n指纹：" + cert.Thumbprint + "\r\n主题：" + cert.Subject;
+            }
+
+            var temp = Path.Combine(Path.GetTempPath(), "ptcgl-lan-cert-" + Guid.NewGuid().ToString("N") + ".cer");
+            try
+            {
+                File.WriteAllBytes(temp, cert.Export(X509ContentType.Cert));
+                RunElevatedCertUtil("-addstore -f Root \"" + temp + "\"", "安装证书");
+            }
+            finally
+            {
+                try { if (File.Exists(temp)) File.Delete(temp); } catch { }
+            }
+
+            if (!IsThumbprintInstalledInRoot(cert.Thumbprint))
+            {
+                throw new InvalidOperationException("证书安装后未在“受信任的根证书颁发机构”中找到，请检查 certutil 输出或重试。");
+            }
+            return "证书已安装到本机受信任的根证书颁发机构（LocalMachine\\Root）。\r\n指纹：" + cert.Thumbprint + "\r\n主题：" + cert.Subject + "\r\n重启游戏后生效。";
+        }
+
+        public string UninstallCertificate(string certPath = null)
+        {
+            var path = ResolveCertPath();
+            if (!string.IsNullOrWhiteSpace(certPath) && File.Exists(certPath.Trim())) path = certPath.Trim();
+            var cert = TryLoadCertificate(path);
+            var thumbprint = cert != null ? cert.Thumbprint : (CertThumbprint ?? "").Trim();
+            if (string.IsNullOrWhiteSpace(thumbprint))
+            {
+                throw new InvalidOperationException("未找到已选择的证书文件或已保存的证书指纹，无法卸载。");
+            }
+            if (!IsThumbprintInstalledInRoot(thumbprint))
+            {
+                return "该证书当前未安装在本机受信任的根证书颁发机构中。\r\n指纹：" + thumbprint;
+            }
+            RunElevatedCertUtil("-delstore Root " + thumbprint, "卸载证书");
+            if (IsThumbprintInstalledInRoot(thumbprint))
+            {
+                throw new InvalidOperationException("证书卸载未生效，请重试或打开 certlm.msc 手动检查“受信任的根证书颁发机构”。");
+            }
+            return "证书已从本机受信任的根证书颁发机构卸载。\r\n指纹：" + thumbprint;
+        }
 
         public static string NormalizeServerUrl(string input)
         {
@@ -561,7 +924,7 @@ namespace Ptcgl.ModManager
             if (!url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
                 !url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
             {
-                throw new InvalidOperationException("服务器地址必须以 http:// 或 https:// 开头。\r\n例如：http://127.0.0.1:18080/services.json");
+                throw new InvalidOperationException("服务器地址必须以 http:// 或 https:// 开头。\r\n例如：http://192.168.100.107:19240/services.json");
             }
             url = url.TrimEnd('/');
             if (url.EndsWith("/login", StringComparison.OrdinalIgnoreCase))
@@ -801,16 +1164,21 @@ namespace Ptcgl.ModManager
 
         private void CopyBridgeFresh(string gameDir, List<string> messages)
         {
-            var source = BridgeSource;
-            if (!File.Exists(Path.Combine(source, "PTCGL.LanBridge.dll")) ||
-                !File.Exists(Path.Combine(source, "Quaxly.PartyConnector.Core.dll")) ||
-                !File.Exists(Path.Combine(source, "Quaxly.PatchRuntime.dll")))
+            var files = new[] { "PTCGL.LanBridge.dll", "Quaxly.PartyConnector.Core.dll", "Quaxly.PatchRuntime.dll" };
+            foreach (var name in files)
             {
-                throw new InvalidOperationException("未找到完整的私服桥接组件（payload\\plugins\\LanBridge，需要 PTCGL.LanBridge.dll、Quaxly.PartyConnector.Core.dll、Quaxly.PatchRuntime.dll）。请重新解压完整客户端压缩包。");
+                if (!File.Exists(ResolveBridgeFile(name)))
+                {
+                    throw new InvalidOperationException("未找到完整的私服桥接组件（需要 PTCGL.LanBridge.dll、Quaxly.PartyConnector.Core.dll、Quaxly.PatchRuntime.dll）。请使用完整客户端压缩包，或先运行 ptcgl-lan-server\\client\\build-lanbridge.ps1。");
+                }
             }
             var dst = BridgeDir(gameDir);
             if (Directory.Exists(dst)) DeleteDirectoryForce(dst);
-            CopyDirectory(source, dst);
+            Directory.CreateDirectory(dst);
+            foreach (var name in files)
+            {
+                File.Copy(ResolveBridgeFile(name), Path.Combine(dst, name), true);
+            }
             messages.Add("已安装私服桥接组件。");
         }
 
@@ -983,6 +1351,7 @@ namespace Ptcgl.ModManager
             SaveSettings();
 
             var messages = new List<string>();
+            var gameUrl = PrepareGameServicesUrl(url, messages);
             EnsureBepInEx(gameDir, messages);
             EnsurePlugin(gameDir, messages);
             CopyBridgeFresh(gameDir, messages);
@@ -991,9 +1360,10 @@ namespace Ptcgl.ModManager
             if (File.Exists(disabledMarker)) File.Delete(disabledMarker);
 
             WriteZhConfigForPrivate(gameDir);
-            WriteLanConfig(gameDir, url, "lan");
+            WriteLanConfig(gameDir, gameUrl, "lan");
 
             messages.Add("服务器地址：" + url);
+            if (gameUrl != url) messages.Add("游戏内地址：" + gameUrl + "（已自动转发到 " + new Uri(url).Host + "）");
             messages.Add("游戏目录：" + gameDir);
             return string.Join("\r\n", messages.ToArray()) +
                    "\r\n\r\n安装完成。请先启动服务端（Docker），再启动 Pokemon TCG Live.exe（或点击“启动游戏”）。";
@@ -1051,9 +1421,12 @@ namespace Ptcgl.ModManager
             var gameDir = FindGameDir();
             if (gameDir != null && Directory.Exists(Path.Combine(gameDir, "BepInEx")))
             {
+                var messages = new List<string>();
+                var gameUrl = PrepareGameServicesUrl(url, messages);
                 var existingParty = ReadIniValue(LanConfigPath(gameDir), "Lan", "PartyId");
-                WriteLanConfig(gameDir, url, string.IsNullOrWhiteSpace(existingParty) ? "lan" : existingParty.Trim());
-                return "服务器地址已保存：\r\n" + url + "\r\n已写入 BepInEx 配置，重启游戏后生效。";
+                WriteLanConfig(gameDir, gameUrl, string.IsNullOrWhiteSpace(existingParty) ? "lan" : existingParty.Trim());
+                var detail = messages.Count > 0 ? "\r\n" + string.Join("\r\n", messages.ToArray()) : "";
+                return "服务器地址已保存：\r\n" + url + detail + "\r\n已写入 BepInEx 配置，重启游戏后生效。";
             }
             return "服务器地址已保存：\r\n" + url + "\r\n安装“汉化 + 私服”时会写入 BepInEx 配置。";
         }

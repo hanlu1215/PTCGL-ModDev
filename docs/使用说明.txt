@@ -12,7 +12,7 @@ BepInEx 与插件目录中，可随时卸载恢复原版。
 3. 双击 "启动客户端管理器.cmd"（或直接运行 PTCGL.ClientManager.exe）。
 4. 选择模式并一键安装：
    - 模式一“汉化 + 代理”：填写代理地址后点击“一键安装：汉化 + 代理”，连接官方服务器；
-   - 模式二“汉化 + 自建私服”：填写 Docker 服务端地址（如 http://127.0.0.1:18080/services.json 或
+   - 模式二“汉化 + 自建私服”：填写 Docker 服务端地址（如 http://192.168.100.107:19240/services.json 或
      https://<NAS-IP>:8443/services.json），点击“保存地址”，再点击“一键安装：汉化 + 私服”。
 5. 直接启动游戏 Pokemon TCG Live.exe（不要经由 Quaxly 启动器）。首次进入主菜单/卡组时会下载
    中文卡图资源包并缓存到 BepInEx\plugins\PTCGL.ChineseMod\cards-cache\，之后直接读缓存。

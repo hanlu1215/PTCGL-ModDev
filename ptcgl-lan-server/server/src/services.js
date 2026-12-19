@@ -14,6 +14,7 @@ const {
 } = require('./flatbuffer-util');
 const { decodeJwtPayload } = require('./sdk-auth');
 const { PlayerStore, MAX_CURRENCY } = require('./player-store');
+const { loadStarterDecks, buildStarterOutfits } = require('./starter-content');
 
 const CURRENCY_STACKS = ['SoftCurrency', 'HardCurrency', 'TradeCurrency', 'IAP', 'Item', 'Key', 'TokenCurrency']
   .map((name) => ({ currencyId: 0, name, version: 0, quantity: MAX_CURRENCY }));
@@ -33,6 +34,47 @@ const MAX_PLAYER_LEVEL = 100;
  *  - GameSettings: {cdn}/rainier/GameSettings/<version>/GameSettings.json -> {"data":{...}}.
  */
 function createServicesHandler(store, config, log, capture, sdkAuth, social) {
+  const rainierDataDir = config.rainierDataDir ? nodePath.resolve(config.rainierDataDir) : '';
+  const cardDefinitionsDir = rainierDataDir ? nodePath.join(rainierDataDir, 'card-carddefinitions') : '';
+  function cardDefinitionsAvailable() {
+    try { return !!cardDefinitionsDir && fs.existsSync(cardDefinitionsDir); } catch { return false; }
+  }
+  function extractCardIdsFromQuery(raw) {
+    const ids = [];
+    const seen = new Set();
+    if (!Buffer.isBuffer(raw) || raw.length === 0) return ids;
+    const text = raw.toString('latin1');
+    const re = /[a-z0-9][a-z0-9-]{1,24}_[a-z0-9][a-z0-9_-]{0,40}/g;
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      const id = m[0];
+      if (id.length > 200 || seen.has(id)) continue;
+      seen.add(id);
+      ids.push(id);
+    }
+    return ids;
+  }
+  function readCardDataResponse(raw) {
+    const INVALID = { error: 34103, message: 'Invalid cardIDs requested', cardData: '[]' };
+    const ids = extractCardIdsFromQuery(raw);
+    if (ids.length === 0) return INVALID;
+    const definitions = [];
+    for (const id of ids) {
+      const m = /^([a-z0-9-]+)_[a-z0-9_-]+$/.exec(id);
+      if (!m || id.length > 200) return INVALID;
+      const file = nodePath.join(cardDefinitionsDir, m[1], id + '.json');
+      try {
+        const rawDef = fs.readFileSync(file, 'utf8');
+        const parsed = JSON.parse(rawDef);
+        if (!parsed || parsed.cardSourceID !== id) return INVALID;
+        definitions.push(rawDef.trim());
+      } catch (err) {
+        if (err && err.code === 'ENOENT') return INVALID;
+        throw err;
+      }
+    }
+    return { error: 0, message: null, cardData: '[' + definitions.join(',') + ']' };
+  }
   let cachedGameDataBase = null;
   function gameDataBase() {
     if (cachedGameDataBase !== null) return cachedGameDataBase;
@@ -46,16 +88,52 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social) {
   }
 
   const players = new PlayerStore({ dataDir: config.dataDir, log });
+  let cachedStarterDecks = null;
+  let cachedStarterOutfits = null;
+  function starterDecks() {
+    if (cachedStarterDecks === null) {
+      try { cachedStarterDecks = loadStarterDecks(); } catch (err) {
+        cachedStarterDecks = [];
+        if (log) log.warn('starter decks unavailable: ' + (err && err.message ? err.message : err));
+      }
+    }
+    return cachedStarterDecks;
+  }
+  function starterOutfits() {
+    if (cachedStarterOutfits === null) {
+      try {
+        const doc = readCachedDoc('avatar-compendium_0.0');
+        const raw = doc && doc.keys && doc.keys.compendium && doc.keys.compendium.contentString;
+        const compendium = raw ? JSON.parse(raw) : null;
+        cachedStarterOutfits = buildStarterOutfits(compendium);
+      } catch (err) {
+        cachedStarterOutfits = [];
+        if (log) log.warn('starter outfits unavailable: ' + (err && err.message ? err.message : err));
+      }
+    }
+    return cachedStarterOutfits;
+  }
+  function ensureStarterContent(owner) {
+    if (!owner || owner === 'default') return;
+    try { players.ensureStarterContent(owner, starterDecks(), starterOutfits()); } catch (err) {
+      if (log) log.warn('starter content grant failed for ' + owner + ': ' + (err && err.message ? err.message : err));
+    }
+  }
   function ownerFor(req) {
+    let owner = 'default';
     const tok = getBearer(req);
-    if (!tok) return 'default';
-    const jwt = decodeJwtPayload(tok);
-    if (jwt && jwt.sub) return jwt.sub;
-    try {
-      const profile = store && store.profileForAccess ? store.profileForAccess(tok) : null;
-      if (profile && profile.id) return profile.id;
-    } catch { /* ignore */ }
-    return 'default';
+    if (tok) {
+      const jwt = decodeJwtPayload(tok);
+      if (jwt && jwt.sub) owner = jwt.sub;
+      else {
+        try {
+          const profile = store && store.profileForAccess ? store.profileForAccess(tok) : null;
+          if (profile && profile.id) owner = profile.id;
+        } catch { /* ignore */ }
+      }
+    }
+    ensureStarterContent(owner);
+    return owner;
   }
   function collectionResponse(c) {
     return {
@@ -299,7 +377,8 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social) {
         partyId: config.partyId,
         servicesUrl: config.publicUrl + '/services.json',
         websocketUrl: config.wsPublicUrl + '/ws',
-        httpBase: config.publicUrl
+        httpBase: config.publicUrl,
+        cardDefinitionsAvailable: cardDefinitionsAvailable()
       });
       return true;
     }
@@ -574,6 +653,7 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social) {
         owner = readTableStringField(raw, 0);
       }
       if (!owner) owner = ownerFor(req);
+      ensureStarterContent(owner);
       const profile = players.getAllProfileEntries(owner).map((e) => (e.key === 'gifts' ? claimedGiftsProfile(e) : e));
       if (log) log.info(`profile getAll owner=${owner} keys=${profile.map((p) => p.key).join(',')}`);
       sendJson(res, 200, { owner, profile });
@@ -596,6 +676,7 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social) {
         keys = readTableStringVector(raw, 1);
       }
       if (!owner) owner = ownerFor(req);
+      ensureStarterContent(owner);
       if (!keys.length) keys = ['player'];
       const profile = keys.map((k) => (k === 'gifts' ? claimedGiftsProfile(players.getProfile(owner, k)) : players.getProfile(owner, k)));
       if (log) log.info(`profile get owner=${owner} keys=${keys.join(',')}`);
@@ -607,7 +688,9 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social) {
       const raw = await readBody(req, 256 * 1024).catch(() => Buffer.alloc(0));
       const fields = raw.length ? readTableStrings(raw) : [];
       const key = fields[0] || '';
-      const entry = players.getUserData(ownerFor(req), key);
+      const dataOwner = ownerFor(req);
+      ensureStarterContent(dataOwner);
+      const entry = players.getUserData(dataOwner, key);
       sendJson(res, 200, { key, data: entry.data.toString('base64'), version: entry.version });
       return true;
     }
@@ -684,20 +767,21 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social) {
         };
       } else if (queryId === 'season-rank-get-season-rank-info' || queryId === 'season-rank-clear-previous-match-exp-delta') {
         const prizeIds = currentSeasonPrizeIds();
+        const ranked = players.getRankedStats(ownerFor(req));
         result = {
           error: 0,
           message: null,
-          exp: 0,
-          highestExp: 0,
-          wins: 0,
-          losses: 0,
-          seasonMatches: 0,
-          consecutiveWins: 0,
-          previousMatchExpDelta: 0,
-          competitiveElo: {},
-          competitiveEloDefault: 1000,
+          exp: ranked.exp,
+          highestExp: ranked.highestExp,
+          wins: ranked.wins,
+          losses: ranked.losses,
+          seasonMatches: ranked.seasonMatches,
+          consecutiveWins: ranked.consecutiveWins,
+          previousMatchExpDelta: queryId === 'season-rank-clear-previous-match-exp-delta' ? 0 : ranked.previousMatchExpDelta,
+          competitiveElo: ranked.competitiveElo,
+          competitiveEloDefault: ranked.competitiveEloDefault,
           claimedPrizeValues_V_1_0: prizeIds,
-          currentSeason: 55
+          currentSeason: ranked.season
         };
       } else if (queryId === 'season-rank-setup-claim-rewards-v-1-0') {
         result = {
@@ -712,13 +796,14 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social) {
           claimedPrizes_V_1_0: currentSeasonPrizeIds()
         };
       } else if (queryId === 'season-rewards-get-v-1-0') {
+        const ranked = players.getRankedStats(ownerFor(req));
         result = {
           error: 0,
           message: null,
-          currentSeason: 55,
-          newSeasonExp: 0,
-          seasonMatches: 0,
-          competitiveElo: {},
+          currentSeason: ranked.season,
+          newSeasonExp: ranked.exp,
+          seasonMatches: ranked.seasonMatches,
+          competitiveElo: ranked.competitiveElo,
           grantedItems: []
         };
       } else if (queryId === 'read-all-player-stats') {
@@ -743,10 +828,13 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social) {
       } else if (queryId === 'game-get-gamedata') {
         result = { error: 0, message: null, gameData: gameDataBase() };
       } else if (queryId === 'card-get-carddata') {
-        // The MatchLogic CardSource database is served by the official game server and is
-        // not part of the client card-database config files. Return an empty list so the
-        // client fails the offline test match cleanly instead of hanging on "Loading".
-        result = { error: 0, message: null, cardData: '[]' };
+        // Quaxly.PartyBar behavior: serve real CardSource definitions from
+        // <rainierDataDir>/card-carddefinitions/<set>/<cardID>.json when available.
+        // Without that data, return an empty list (the LAN Bridge can synthesize a
+        // simplified fallback in the client).
+        result = cardDefinitionsAvailable()
+          ? readCardDataResponse(raw)
+          : { error: 0, message: null, cardData: '[]' };
       } else if (queryId === 'player-setup-set-active-deck') {
         result = { error: 0, message: null };
       } else if (queryId === 'get-expansion-challenge-profile' || queryId === 'set-expansion-challenge-welcome-seen' || queryId === 'award-xp-from-match' || queryId === 'grant-previous-pending-rewards') {

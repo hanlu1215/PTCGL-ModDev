@@ -17,5 +17,6 @@
   "upstreamCdn": "https://cdn.studio-prod.pokemon.com/",
   "configCacheDir": "",
   "captureEnabled": true,
-  "captureDir": ""
+  "captureDir": "",
+  "rainierDataDir": ""
 }

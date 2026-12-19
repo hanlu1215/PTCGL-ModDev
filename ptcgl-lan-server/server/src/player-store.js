@@ -16,6 +16,31 @@ const DEFAULT_PLAYER_PROFILE = {
 // Fresh accounts start at max trainer prestige/level and with unlimited currencies.
 const MAX_CURRENCY = 999999999;
 
+// Initial ranked profile: Master/Arceus league with a normal competitive rating.
+const SEASON_ID = 55;
+const DEFAULT_RANKED_STATS = {
+  season: SEASON_ID,
+  exp: 640,
+  highestExp: 640,
+  wins: 14,
+  losses: 6,
+  seasonMatches: 20,
+  consecutiveWins: 0,
+  previousMatchExpDelta: 0,
+  competitiveEloDefault: 1500
+};
+
+function normalizeRankedStats(raw) {
+  const out = Object.assign({}, DEFAULT_RANKED_STATS, raw && typeof raw === 'object' ? raw : {});
+  out.season = Number(out.season) || SEASON_ID;
+  for (const key of ['exp', 'highestExp', 'wins', 'losses', 'seasonMatches', 'consecutiveWins', 'previousMatchExpDelta', 'competitiveEloDefault']) {
+    out[key] = Number(out[key]);
+    if (!Number.isFinite(out[key]) || out[key] < 0) out[key] = DEFAULT_RANKED_STATS[key];
+  }
+  out.competitiveElo = raw && raw.competitiveElo && typeof raw.competitiveElo === 'object' ? raw.competitiveElo : {};
+  return out;
+}
+
 function safeOwner(owner) {
   const id = String(owner || '').trim();
   if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) return 'default';
@@ -54,6 +79,9 @@ class PlayerStore {
       },
       userData: {},
       collections: {},
+      starterDecksGranted: [],
+      starterOutfitsGranted: false,
+      ranked: Object.assign({}, DEFAULT_RANKED_STATS, { competitiveElo: {} }),
       createdAt: Date.now(),
       updatedAt: Date.now()
     };
@@ -74,6 +102,9 @@ class PlayerStore {
             if (!player.profiles || typeof player.profiles !== 'object') player.profiles = {};
             if (!player.userData || typeof player.userData !== 'object') player.userData = {};
             if (!player.collections || typeof player.collections !== 'object') player.collections = {};
+            if (!Array.isArray(player.starterDecksGranted)) player.starterDecksGranted = [];
+            player.starterOutfitsGranted = !!player.starterOutfitsGranted;
+            player.ranked = normalizeRankedStats(raw.ranked);
           }
         }
       } catch (err) {
@@ -117,6 +148,9 @@ class PlayerStore {
             count: Number(it.count) || 0
           }))
         }])),
+        starterDecksGranted: player.starterDecksGranted || [],
+        starterOutfitsGranted: !!player.starterOutfitsGranted,
+        ranked: player.ranked || normalizeRankedStats(null),
         createdAt: player.createdAt,
         updatedAt: player.updatedAt
       };
@@ -161,6 +195,58 @@ class PlayerStore {
     player.userData[key] = { data: Buffer.from(buffer).toString('base64'), version };
     this.save(owner);
     return version;
+  }
+
+  ensureStarterContent(owner, decks, outfits) {
+    const player = this.load(owner);
+    let changed = false;
+    if (!Array.isArray(player.starterDecksGranted)) player.starterDecksGranted = [];
+    for (const deck of decks || []) {
+      if (!deck || !deck.templateId || player.starterDecksGranted.includes(deck.templateId)) continue;
+      const id = crypto.randomUUID();
+      player.collections[id] = {
+        id,
+        name: deck.name || deck.templateId,
+        items: (deck.items || []).map((it) => ({
+          hi: parseBigInt(it.hi),
+          lo: parseBigInt(it.lo),
+          count: Number(it.count) || 0
+        })),
+        metadata: deck.metadata || '',
+        serverAuthoritativeMetadata: '',
+        version: 1
+      };
+      player.starterDecksGranted.push(deck.templateId);
+      changed = true;
+    }
+    if (!player.starterOutfitsGranted) {
+      const existingNames = new Set(Object.values(player.collections).map((c) => c && c.name));
+      for (const outfit of outfits || []) {
+        if (!outfit || !outfit.id || player.collections[outfit.id] || existingNames.has(outfit.name)) continue;
+        player.collections[outfit.id] = {
+          id: outfit.id,
+          name: outfit.name || '',
+          items: (outfit.items || []).map((it) => ({
+            hi: parseBigInt(it.hi),
+            lo: parseBigInt(it.lo),
+            count: Number(it.count) || 0
+          })),
+          metadata: outfit.metadata || '',
+          serverAuthoritativeMetadata: outfit.serverAuthoritativeMetadata || '',
+          version: 1
+        };
+      }
+      player.starterOutfitsGranted = true;
+      changed = true;
+    }
+    if (changed) this.save(owner);
+    return changed;
+  }
+
+  getRankedStats(owner) {
+    const player = this.load(owner);
+    player.ranked = normalizeRankedStats(player.ranked);
+    return player.ranked;
   }
 
   getCollectionsMap(owner) {
@@ -218,4 +304,4 @@ class PlayerStore {
   }
 }
 
-module.exports = { PlayerStore, DEFAULT_PLAYER_PROFILE, MAX_CURRENCY, safeOwner };
+module.exports = { PlayerStore, DEFAULT_PLAYER_PROFILE, DEFAULT_RANKED_STATS, MAX_CURRENCY, safeOwner };

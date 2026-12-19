@@ -75,11 +75,11 @@ PTCGL-ModDev/
   - 点 **一键卸载**：移除汉化插件与配置，若没有其他 BepInEx 插件则同时移除管理器安装的 BepInEx，恢复官方原版；
   - “仅保存代理设置”可只保存代理而不重装。
 - **模式二：汉化 + 自建私服（Docker 服务端）**
-  - 在服务器地址填入 `http://127.0.0.1:18080/services.json`（本机）或 `https://<NAS-IP>:8443/services.json`（NAS），
+  - 在服务器地址填入默认的 `http://192.168.100.107:19240/services.json`或 `https://<NAS-IP>:8443/services.json`（NAS），
     点 **保存地址**（保存到 exe 同目录 `settings.ini`，并写入 `BepInEx/config/ptcgl.lan.bridge.cfg`）；
   - 点 **一键安装：汉化 + 私服**：安装 / 更新 BepInEx、汉化插件、`LanBridge` 私服桥接，写入服务器地址并关闭代理；
   - 点 **一键卸载**：移除私服桥接、汉化插件与配置，若没有其他 BepInEx 插件则同时移除管理器安装的 BepInEx；
-  - 支持“本机测试服”“检测连接”“打开注册 / 登录页”。
+  - 支持“默认服务器”“检测连接”“打开注册 / 登录页”。
 - **操作区**：启动游戏、打开 BepInEx 日志、刷新状态、彻底恢复官方原版（清理全部 BepInEx 文件与插件，不删游戏本体）。
 - 命令行：`PTCGL.ClientManager.exe --status | --install-localization | --uninstall-localization | --install-private <url> | --uninstall-private | --set-proxy <url> <noProxy> | --set-server <url> | --restore-official | --launch`。
   旧别名 `--install` / `--uninstall` 等价于模式一。

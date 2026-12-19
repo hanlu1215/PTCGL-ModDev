@@ -77,6 +77,12 @@ namespace Ptcgl.ModManager
                     case "--set-server":
                         Console.WriteLine(core.SaveServerUrl(args.Length > 1 ? args[1] : ""));
                         return 0;
+                    case "--install-cert":
+                        Console.WriteLine(args.Length > 1 ? core.InstallCertificate(args[1]) : core.InstallCertificate());
+                        return 0;
+                    case "--uninstall-cert":
+                        Console.WriteLine(core.UninstallCertificate(args.Length > 1 ? args[1] : null));
+                        return 0;
                     case "--restore-official":
                         Console.WriteLine(core.RestoreOfficialClean());
                         return 0;
@@ -93,6 +99,8 @@ namespace Ptcgl.ModManager
                         Console.WriteLine("  --uninstall-private                         一键卸载：汉化 + 自建私服");
                         Console.WriteLine("  --set-proxy <url> <noProxy>                 保存代理设置");
                         Console.WriteLine("  --set-server <servicesUrl>                  保存私服地址");
+                        Console.WriteLine("  --install-cert [certPath]                   安装 HTTPS 证书到本机受信任根（需 UAC）");
+                        Console.WriteLine("  --uninstall-cert [certPath]                 卸载已安装的 HTTPS 证书（需 UAC）");
                         Console.WriteLine("  --restore-official                          彻底恢复官方原版");
                         Console.WriteLine("  --launch                                    启动游戏");
                         Console.WriteLine("不带参数时打开图形界面。");
@@ -131,6 +139,10 @@ namespace Ptcgl.ModManager
             Console.WriteLine("PRIVATE_PAYLOAD_AVAILABLE=" + st.PrivatePayloadAvailable);
             Console.WriteLine("TRANSLATION_VERSION=" + (st.TranslationVersion ?? ""));
             Console.WriteLine("STATE=" + (st.StateText ?? ""));
+            Console.WriteLine("CERT_PATH=" + (st.CertPath ?? ""));
+            Console.WriteLine("CERT_FILE_EXISTS=" + st.CertFileExists);
+            Console.WriteLine("CERT_INSTALLED=" + st.CertInstalled);
+            Console.WriteLine("CERT_THUMBPRINT=" + (st.CertThumbprint ?? ""));
         }
     }
 
@@ -139,11 +151,12 @@ namespace Ptcgl.ModManager
         private readonly ModManagerCore _core;
         private readonly Timer _timer;
 
-        private Label _lblGameDir, _lblProcess, _lblComponents, _lblMode, _lblProxy, _lblServer, _lblMessage;
-        private TextBox _txtProxy, _txtNoProxy, _txtServer;
+        private Label _lblGameDir, _lblProcess, _lblComponents, _lblMode, _lblProxy, _lblServer, _lblMessage, _lblCertStatus;
+        private TextBox _txtProxy, _txtNoProxy, _txtServer, _txtCert;
         private Button _btnChooseDir, _btnOpenDir, _btnInstallLocal, _btnUninstallLocal, _btnSaveProxy;
         private Button _btnSaveServer, _btnLocalPreset, _btnTestServer, _btnOpenLogin;
         private Button _btnInstallPrivate, _btnUninstallPrivate;
+        private Button _btnChooseCert, _btnInstallCert, _btnUninstallCert;
         private Button _btnStartGame, _btnOpenLog, _btnRefresh, _btnCleanOfficial, _btnExit;
         private bool _initializedInputs;
 
@@ -171,7 +184,7 @@ namespace Ptcgl.ModManager
         {
             Text = "PTCGL 客户端管理器 v" + ModManagerCore.ClientVersion;
             Font = new Font("Microsoft YaHei UI", 9.5f);
-            ClientSize = new Size(920, 668);
+            ClientSize = new Size(920, 758);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
@@ -198,9 +211,9 @@ namespace Ptcgl.ModManager
             var statusBox = new GroupBox { Text = "当前状态", Location = new Point(20, 62), Size = new Size(880, 172) };
             Controls.Add(statusBox);
 
-            _lblGameDir = AddRow(statusBox, "游戏目录：", 24, 590);
-            _btnChooseDir = MakeButton(statusBox, "选择目录", new Point(712, 20), new Size(82, 26), delegate { ChooseGameDir(); });
-            _btnOpenDir = MakeButton(statusBox, "打开目录", new Point(798, 20), new Size(68, 26), delegate { OpenGameDir(); });
+            _lblGameDir = AddRow(statusBox, "游戏目录：", 24, 556);
+            _btnChooseDir = MakeButton(statusBox, "选择目录", new Point(684, 20), new Size(86, 28), delegate { ChooseGameDir(); });
+            _btnOpenDir = MakeButton(statusBox, "打开目录", new Point(778, 20), new Size(86, 28), delegate { OpenGameDir(); });
 
             _lblProcess = AddRow(statusBox, "游戏进程：", 48, 740);
             _lblComponents = AddRow(statusBox, "已安装组件：", 72, 740);
@@ -282,10 +295,10 @@ namespace Ptcgl.ModManager
                 }, "保存服务器地址", true);
             });
 
-            _btnLocalPreset = MakeButton(mode2, "本机测试服", new Point(16, 86), new Size(96, 28), delegate
+            _btnLocalPreset = MakeButton(mode2, "默认服务器", new Point(16, 86), new Size(96, 28), delegate
             {
                 _txtServer.Text = ModManagerCore.DefaultServerUrl;
-                SetMessage("已填入本机测试服地址，点击“保存地址”或“一键安装：汉化 + 私服”。");
+                SetMessage("已填入默认服务器地址，点击“保存地址”或“一键安装：汉化 + 私服”。");
             });
             _btnTestServer = MakeButton(mode2, "检测连接", new Point(118, 86), new Size(88, 28), delegate
             {
@@ -309,7 +322,7 @@ namespace Ptcgl.ModManager
 
             mode2.Controls.Add(new Label
             {
-                Text = "例：http://127.0.0.1:18080/services.json\r\nNAS：https://<NAS-IP>:8443/services.json（非本机需 HTTPS）",
+                Text = "例：https://172.25.5.156:19240/services.json\r\n先安装下方证书信任；局域网 IP 同样适用",
                 Location = new Point(100, 116),
                 Size = new Size(322, 34),
                 ForeColor = Color.DimGray
@@ -337,14 +350,54 @@ namespace Ptcgl.ModManager
             });
             mode2.Controls.Add(new Label
             {
-                Text = "服务器地址保存在 exe 同目录 settings.ini。\r\n安装私服模式时会关闭代理，避免局域网流量经过代理。",
+                Text = "服务器地址保存在 exe 同目录 settings.ini。\r\n安装/保存时会关闭代理并自动配置 HTTP 本机回环转发。",
                 Location = new Point(150, 198),
                 Size = new Size(276, 38),
                 ForeColor = Color.DimGray
             });
 
+            // ---------------- HTTPS certificate ----------------
+            var certBox = new GroupBox
+            {
+                Text = "HTTPS 证书（自签名 HTTPS 私服可选，HTTP 模式无需安装）",
+                Location = new Point(20, 506),
+                Size = new Size(880, 94)
+            };
+            Controls.Add(certBox);
+
+            certBox.Controls.Add(new Label { Text = "证书文件：", Location = new Point(16, 27), AutoSize = true });
+            _txtCert = new TextBox { Location = new Point(88, 23), Size = new Size(410, 26) };
+            certBox.Controls.Add(_txtCert);
+            _btnChooseCert = MakeButton(certBox, "选择证书...", new Point(508, 22), new Size(90, 28), delegate { ChooseCertFile(); });
+            _btnInstallCert = MakeButton(certBox, "安装证书（信任）", new Point(606, 22), new Size(132, 28), delegate
+            {
+                RunAction(delegate
+                {
+                    var msg = _core.InstallCertificate(_txtCert.Text);
+                    _txtCert.Text = _core.ResolveCertPath();
+                    return msg;
+                }, "安装证书", true);
+            });
+            _btnUninstallCert = MakeButton(certBox, "卸载证书", new Point(746, 22), new Size(94, 28), delegate
+            {
+                ConfirmRun(
+                    "将从本机“受信任的根证书颁发机构”（LocalMachine\\Root）卸载该证书。\r\n" +
+                    "卸载后，连接使用该自签名证书的 HTTPS 私服会失败（除非改回 HTTP 或重新安装）。\r\n确定继续？",
+                    delegate { return _core.UninstallCertificate(_txtCert.Text); },
+                    "卸载证书");
+            });
+            _lblCertStatus = new Label
+            {
+                Location = new Point(88, 58),
+                Size = new Size(756, 22),
+                AutoEllipsis = true,
+                ForeColor = Color.DimGray,
+                Text = "未选择证书"
+            };
+            certBox.Controls.Add(_lblCertStatus);
+
             // ---------------- actions ----------------
-            var actions = new GroupBox { Text = "操作", Location = new Point(20, 506), Size = new Size(880, 100) };
+            var actions = new GroupBox { Text = "操作", Location = new Point(20, 608), Size = new Size(880, 100) };
             Controls.Add(actions);
 
             _btnStartGame = MakePrimaryButton(actions, "启动游戏", new Point(16, 24), new Size(160, 42), delegate
@@ -375,7 +428,7 @@ namespace Ptcgl.ModManager
             // ---------------- bottom ----------------
             _lblMessage = new Label
             {
-                Location = new Point(20, 624),
+                Location = new Point(20, 726),
                 Size = new Size(786, 24),
                 ForeColor = Color.DimGray,
                 Text = "就绪",
@@ -383,7 +436,7 @@ namespace Ptcgl.ModManager
             };
             Controls.Add(_lblMessage);
 
-            _btnExit = MakeButton(this, "退出", new Point(820, 618), new Size(80, 30), delegate { Close(); });
+            _btnExit = MakeButton(this, "退出", new Point(820, 720), new Size(80, 30), delegate { Close(); });
         }
 
         private static Label AddRow(GroupBox box, string caption, int y, int valueWidth)
@@ -494,6 +547,7 @@ namespace Ptcgl.ModManager
                     if (!_txtProxy.Focused) _txtProxy.Text = st.ProxyUrl ?? "";
                     if (!_txtNoProxy.Focused) _txtNoProxy.Text = st.NoProxy ?? "";
                     if (!_txtServer.Focused) _txtServer.Text = savedServer;
+                    if (!_txtCert.Focused) _txtCert.Text = st.CertPath ?? "";
                     _initializedInputs = true;
                 }
 
@@ -512,11 +566,61 @@ namespace Ptcgl.ModManager
                 _btnStartGame.Enabled = canOperate;
                 _btnOpenLog.Enabled = st.GameFound;
                 _btnCleanOfficial.Enabled = canOperate && (st.BepInExInstalled || st.PluginInstalled || st.BridgeInstalled || st.InjectionEnabled || st.InjectionDisabled);
+
+                if (st.CertInstalled)
+                {
+                    _lblCertStatus.Text = "已安装信任（LocalMachine\\Root） · " + (st.CertSubject ?? "") + (string.IsNullOrEmpty(st.CertThumbprint) ? "" : " · " + st.CertThumbprint);
+                    _lblCertStatus.ForeColor = Color.DarkGreen;
+                }
+                else if (!string.IsNullOrWhiteSpace(st.CertPath) && !st.CertFileExists)
+                {
+                    _lblCertStatus.Text = "未找到证书文件：" + st.CertPath;
+                    _lblCertStatus.ForeColor = Color.Firebrick;
+                }
+                else if (!string.IsNullOrWhiteSpace(st.CertPath))
+                {
+                    _lblCertStatus.Text = "未安装信任 · 点击“安装证书（信任）”写入本机根证书存储（需管理员授权）";
+                    _lblCertStatus.ForeColor = Color.DarkOrange;
+                }
+                else
+                {
+                    _lblCertStatus.Text = "未选择证书（HTTPS 模式需要；HTTP 模式不用）";
+                    _lblCertStatus.ForeColor = Color.DimGray;
+                }
+                _btnChooseCert.Enabled = true;
+                _btnInstallCert.Enabled = st.CertFileExists;
+                _btnUninstallCert.Enabled = st.CertInstalled;
             }
             catch (Exception ex)
             {
                 _lblMessage.Text = "读取状态失败：" + ex.Message;
                 _lblMessage.ForeColor = Color.Firebrick;
+            }
+        }
+
+        private void ChooseCertFile()
+        {
+            using (var dlg = new OpenFileDialog())
+            {
+                dlg.Title = "选择 HTTPS 证书文件（.cer / .crt / .pem）";
+                dlg.Filter = "证书文件 (*.cer;*.crt;*.pem)|*.cer;*.crt;*.pem|所有文件 (*.*)|*.*";
+                dlg.CheckFileExists = true;
+                var current = _core.ResolveCertPath();
+                if (!string.IsNullOrEmpty(current) && File.Exists(current))
+                {
+                    try { dlg.InitialDirectory = Path.GetDirectoryName(current); dlg.FileName = Path.GetFileName(current); } catch { }
+                }
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                try
+                {
+                    _core.SetCertPath(dlg.FileName);
+                    RefreshStatus(false);
+                    SetMessage("已选择证书：" + dlg.FileName + "，点击“安装证书（信任）”完成安装。");
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(this, ex.Message, "选择证书", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
             }
         }
 

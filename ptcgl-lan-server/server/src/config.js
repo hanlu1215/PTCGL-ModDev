@@ -24,6 +24,7 @@ const DEFAULTS = {
   defaultPlayerName: 'LAN Trainer',
   autoApproveLogin: false,
   gameVersion: '1.45.1.1340455',
+  rainierDataDir: '',
   version: '0.1.0'
 };
 
@@ -43,7 +44,8 @@ function loadConfig({ configPath, env = process.env } = {}) {
     contentDir: env.PTCGL_LAN_CONTENT_DIR || fileConfig.contentDir || '',
     upstreamCdn: env.PTCGL_LAN_UPSTREAM_CDN !== undefined ? env.PTCGL_LAN_UPSTREAM_CDN : (fileConfig.upstreamCdn !== undefined ? fileConfig.upstreamCdn : DEFAULTS.upstreamCdn),
     captureDir: env.PTCGL_LAN_CAPTURE_DIR || fileConfig.captureDir || '',
-    configCacheDir: env.PTCGL_LAN_CONFIG_CACHE_DIR || fileConfig.configCacheDir || ''
+    configCacheDir: env.PTCGL_LAN_CONFIG_CACHE_DIR || fileConfig.configCacheDir || '',
+    rainierDataDir: env.PTCGL_LAN_RAINIER_DATA_DIR || fileConfig.rainierDataDir || ''
   });
   if (env.PTCGL_LAN_TLS_CERT) cfg.tls.certFile = env.PTCGL_LAN_TLS_CERT;
   if (env.PTCGL_LAN_TLS_KEY) cfg.tls.keyFile = env.PTCGL_LAN_TLS_KEY;

@@ -1,9 +1,8 @@
 # PTCGL LAN Server - 一键部署（拉取 GitHub Container Registry 镜像）
 #
 # 1. 把本文件保存到 NAS/服务器的一个目录，例如 /srv/ptcgl-lan-server/docker-compose.yml
-# 2. 按需在同目录创建 .env（至少把 PTCGL_LAN_PUBLIC_URL 改成服务端局域网地址）：
-#      PTCGL_LAN_PUBLIC_URL=https://192.168.1.10:8080
-#      # 如直接 HTTP（仅回环或测试）：PTCGL_LAN_PUBLIC_URL=http://192.168.1.10:8080
+# 2. 首次部署：把客户端 payload\certs\lan-cert.pem 与 lan-key.pem 复制到本目录 ./certs/
+#    （证书 SAN 同时覆盖 https://172.25.5.156:19240 与 https://192.168.100.107:19240）
 # 3. 启动：  docker compose up -d
 #    更新：  docker compose pull && docker compose up -d
 #    日志：  docker compose logs -f
@@ -13,13 +12,13 @@
 # 说明：
 # - 本文件使用已发布镜像 ghcr.io/hanlu1215/ptcgl-lan-server:latest，无需源码即可 docker pull。
 # - 服务端数据（账号、玩家存档、配置缓存等）保存在同目录 ./data。
-# - 游戏客户端访问非 loopback 地址（如 NAS 局域网 IP）时必须使用 HTTPS/WSS：
-#   把证书放到 ./certs/lan-cert.pem 与 ./certs/lan-key.pem，并在 .env 设置：
-#      PTCGL_LAN_PUBLIC_URL=https://192.168.1.10:8443
-#      PTCGL_LAN_PORT=8443
-#      PTCGL_LAN_TLS_CERT=/app/certs/lan-cert.pem
-#      PTCGL_LAN_TLS_KEY=/app/certs/lan-key.pem
-#   同时在 Windows 客户端信任该自签名证书（见 ptcgl-lan-server/README.md）。
+# - 默认 HTTPS 入口：https://172.25.5.156:19240
+#   路由器/端口转发需把校园网入口端口转发到 NAS 的 192.168.100.107:19240。
+# - Windows 客户端管理器“HTTPS 证书”区点击“安装证书（信任）”（可一键卸载），
+#   模式二服务器地址填 https://172.25.5.156:19240/services.json（同一台电脑也可填
+#   https://192.168.100.107:19240/services.json，证书同样覆盖该地址）。
+# - 不想用证书时：把 PTCGL_LAN_PUBLIC_URL 改为 "http://127.0.0.1:19240"，
+#   PTCGL_LAN_TLS_CERT/KEY 置空；管理器保存/安装时会自动配置 127.0.0.1 转发。
 
 services:
   ptcgl-lan-server:
@@ -30,16 +29,16 @@ services:
     environment:
       PTCGL_LAN_CONFIG: /app/config.json
       PTCGL_LAN_DATA_DIR: /app/data
-      PTCGL_LAN_PORT: ${PTCGL_LAN_PORT:-8080}
-      PTCGL_LAN_PUBLIC_URL: ${PTCGL_LAN_PUBLIC_URL:-http://127.0.0.1:8080}
+      PTCGL_LAN_PORT: "19240"
+      PTCGL_LAN_PUBLIC_URL: "https://172.25.5.156:19240"
       PTCGL_LAN_DISCOVERY: ${PTCGL_LAN_DISCOVERY:-0}
       PTCGL_LAN_CAPTURE: ${PTCGL_LAN_CAPTURE:-0}
       PTCGL_LAN_AUTO_APPROVE: ${PTCGL_LAN_AUTO_APPROVE:-0}
-      PTCGL_LAN_TLS_CERT: ${PTCGL_LAN_TLS_CERT:-}
-      PTCGL_LAN_TLS_KEY: ${PTCGL_LAN_TLS_KEY:-}
+      PTCGL_LAN_TLS_CERT: "/app/certs/lan-cert.pem"
+      PTCGL_LAN_TLS_KEY: "/app/certs/lan-key.pem"
     ports:
-      - "${PTCGL_LAN_PORT:-8080}:${PTCGL_LAN_PORT:-8080}/tcp"
-      - "47820:47820/udp"
+      - "19240:19240/tcp"
+      - "19241:47820/udp"
     volumes:
       - ./data:/app/data
       - ./certs:/app/certs:ro

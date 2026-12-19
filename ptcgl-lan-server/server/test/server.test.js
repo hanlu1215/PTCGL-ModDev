@@ -523,3 +523,40 @@ test('new accounts get max prestige level and unlimited currency', async () => {
     await app.close();
   }
 });
+
+test('starter decks, starter outfits and ranked stats are granted and persisted', async () => {
+  const { PlayerStore } = require('../src/player-store');
+  const { loadStarterDecks, buildStarterOutfits } = require('../src/starter-content');
+  const decks = loadStarterDecks();
+  assert.equal(decks.length, 6);
+  for (const d of decks) {
+    assert.equal(d.items.reduce((n, it) => n + it.count, 0), 60);
+  }
+  const avatarKeys = [
+    'avatar_m_003-002', 'eyes_m_001-008', 'hair_m_007-001', 'upper_m_001-015', 'lower_m_003-005', 'shoe_m_004-005',
+    'avatar_f_004-002', 'eyes_f_001-001', 'hair_f_007-001', 'upper_f_001-007', 'lower_f_013-010', 'shoe_f_010-006'
+  ];
+  const compendium = Object.fromEntries(avatarKeys.map((k, i) => [k, `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`]));
+  const outfits = buildStarterOutfits(compendium);
+  assert.equal(outfits.length, 2);
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ptcgl-lan-starter-'));
+  try {
+    const owner = '22222222-3333-4444-8555-666666666666';
+    const ps1 = new PlayerStore({ dataDir });
+    ps1.ensureStarterContent(owner, decks, outfits);
+    ps1.ensureStarterContent(owner, decks, outfits);
+    const list = ps1.listCollections(owner);
+    assert.equal(list.length, 8);
+    for (const name of ['多龙巴鲁托ex', '沙奈朵ex', '猛雷鼓ex', 'outfit Male', 'outfit Female']) {
+      assert.ok(list.some((c) => c.name === name), name);
+    }
+    const ranked = ps1.getRankedStats(owner);
+    assert.equal(ranked.competitiveEloDefault, 1500);
+    assert.ok(ranked.exp >= 550);
+    const ps2 = new PlayerStore({ dataDir });
+    assert.equal(ps2.listCollections(owner).length, 8);
+    assert.equal(ps2.getRankedStats(owner).exp, ranked.exp);
+  } finally {
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  }
+});
