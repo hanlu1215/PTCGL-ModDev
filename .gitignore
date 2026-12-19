@@ -9,8 +9,14 @@ dist/
 .tools/
 reference/
 
-# 由 scripts/build.ps1 生成的根目录管理器可执行文件
+# 由 scripts/build.ps1 生成的根目录客户端管理器可执行文件
+PTCGL.ClientManager.exe
 PTCGL.ModManager.exe
+PTCGL.LanLauncher.exe
+
+# 绿色客户端本地运行状态
+settings.ini
+backups/
 
 # 系统文件
 Thumbs.db

@@ -59,7 +59,11 @@ foreach ($r in @(
     (Join-Path $managedDir 'UnityEngine.CoreModule.dll')
 )) { $lines.Add(('-r:"' + $r + '"')) }
 foreach ($f in Get-ChildItem -LiteralPath $DotNetRefDir -Filter '*.dll') { $lines.Add(('-r:"' + $f.FullName + '"')) }
-$lines.Add(('"' + (Join-Path $PSScriptRoot 'PTCGL.LanBridge\Plugin.cs') + '"'))
+foreach ($asmName in @('MatchLogic.dll','SharedLogicUtils.dll','CardDatabase.DataAccess.dll','RainierClientSDK.dll','TPCI.RainierClient.dll','Newtonsoft.Json.dll','Google.FlatBuffers.dll')) {
+    $asmPath = Join-Path $managedDir $asmName
+    if (Test-Path -LiteralPath $asmPath) { $lines.Add(('-r:"' + $asmPath + '"')) }
+}
+Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'PTCGL.LanBridge') -Filter '*.cs' | ForEach-Object { $lines.Add(('"' + $_.FullName + '"')) }
 [System.IO.File]::WriteAllLines($rsp, $lines)
 Write-Host "Compiling PTCGL.LanBridge.dll..."
 & $csc ('@' + $rsp)

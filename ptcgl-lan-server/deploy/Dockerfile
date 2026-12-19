@@ -1,15 +1,22 @@
-FROM node:20-alpine
+FROM node:22-alpine
+
+LABEL org.opencontainers.image.title="PTCGL LAN Server" \
+      org.opencontainers.image.description="Self-hosted LAN/community server for Pokemon TCG Live (account, services, STOMP/WebSocket, seed data)" \
+      org.opencontainers.image.source="https://github.com/hanlu1215/PTCGL-ModDev" \
+      org.opencontainers.image.licenses="GPL-3.0"
 
 WORKDIR /app
 RUN mkdir -p /app/data
 
 COPY server/package.json ./package.json
 COPY server/src ./src
+COPY server/seed ./seed
 COPY server/config.example.json ./config.example.json
 
 ENV NODE_ENV=production
 ENV PTCGL_LAN_CONFIG=/app/config.json
 ENV PTCGL_LAN_DATA_DIR=/app/data
+ENV PTCGL_LAN_PORT=8080
 
 EXPOSE 8080/tcp
 EXPOSE 47820/udp

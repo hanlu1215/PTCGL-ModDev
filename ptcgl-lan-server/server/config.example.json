@@ -13,6 +13,9 @@
   "discoveryEnabled": true,
   "discoveryPort": 47820,
   "dataDir": "./data",
+  "contentDir": "",
+  "upstreamCdn": "https://cdn.studio-prod.pokemon.com/",
+  "configCacheDir": "",
   "captureEnabled": true,
   "captureDir": ""
 }

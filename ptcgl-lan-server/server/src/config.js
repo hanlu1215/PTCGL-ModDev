@@ -16,8 +16,14 @@ const DEFAULTS = {
   discoveryEnabled: true,
   discoveryPort: 47820,
   dataDir: path.join(__dirname, '..', 'data'),
+  contentDir: '',
+  upstreamCdn: 'https://cdn.studio-prod.pokemon.com/',
+  configCacheDir: '',
   captureEnabled: true,
   captureDir: '',
+  defaultPlayerName: 'LAN Trainer',
+  autoApproveLogin: false,
+  gameVersion: '1.45.1.1340455',
   version: '0.1.0'
 };
 
@@ -34,11 +40,15 @@ function loadConfig({ configPath, env = process.env } = {}) {
     publicUrl: env.PTCGL_LAN_PUBLIC_URL || fileConfig.publicUrl || '',
     discoveryEnabled: env.PTCGL_LAN_DISCOVERY === '0' ? false : (fileConfig.discoveryEnabled !== undefined ? fileConfig.discoveryEnabled : DEFAULTS.discoveryEnabled),
     dataDir: env.PTCGL_LAN_DATA_DIR || fileConfig.dataDir || DEFAULTS.dataDir,
-    captureDir: env.PTCGL_LAN_CAPTURE_DIR || fileConfig.captureDir || ''
+    contentDir: env.PTCGL_LAN_CONTENT_DIR || fileConfig.contentDir || '',
+    upstreamCdn: env.PTCGL_LAN_UPSTREAM_CDN !== undefined ? env.PTCGL_LAN_UPSTREAM_CDN : (fileConfig.upstreamCdn !== undefined ? fileConfig.upstreamCdn : DEFAULTS.upstreamCdn),
+    captureDir: env.PTCGL_LAN_CAPTURE_DIR || fileConfig.captureDir || '',
+    configCacheDir: env.PTCGL_LAN_CONFIG_CACHE_DIR || fileConfig.configCacheDir || ''
   });
   if (env.PTCGL_LAN_TLS_CERT) cfg.tls.certFile = env.PTCGL_LAN_TLS_CERT;
   if (env.PTCGL_LAN_TLS_KEY) cfg.tls.keyFile = env.PTCGL_LAN_TLS_KEY;
   if (env.PTCGL_LAN_CAPTURE === '0') cfg.captureEnabled = false;
+  if (env.PTCGL_LAN_AUTO_APPROVE === '1') cfg.autoApproveLogin = true;
   cfg.configPath = resolved;
   return cfg;
 }

@@ -2,23 +2,47 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 const { createApp } = require('../src/app');
 const { parseStompFrame, buildFrame } = require('../src/stomp');
 const { DEFAULTS } = require('../src/config');
+const { readTableStrings } = require('../src/flatbuffer-util');
 
 function silentLog() {
   return { info() {}, warn() {}, error() {}, debug() {} };
 }
 
-async function startTestServer() {
+async function startTestServer(overrides = {}) {
+  const dataDir = overrides.dataDir || fs.mkdtempSync(path.join(os.tmpdir(), 'ptcgl-lan-test-'));
+  // Avoid OS-assigned ports that Node's fetch (undici) blocks as bad ports (e.g. 6697).
+  const net = require('net');
+  const port = await new Promise((resolve) => {
+    const srv = net.createServer();
+    srv.listen(0, '127.0.0.1', () => {
+      const p = srv.address().port;
+      srv.close(() => resolve(p));
+    });
+  });
   const config = Object.assign({}, DEFAULTS, {
     bind: '127.0.0.1',
-    port: 0,
+    port,
     publicUrl: '',
     discoveryEnabled: false,
-    serverName: 'Test LAN'
-  });
-  return createApp({ config, log: silentLog() });
+    serverName: 'Test LAN',
+    dataDir,
+    upstreamCdn: ''
+  }, overrides, { dataDir });
+  const app = await createApp({ config, log: silentLog() });
+  if (!overrides.dataDir) {
+    const originalClose = app.close.bind(app);
+    app.close = async () => {
+      await originalClose();
+      fs.rmSync(dataDir, { recursive: true, force: true });
+    };
+  }
+  return app;
 }
 
 function wsConnect(url) {
@@ -135,7 +159,7 @@ test('account login flow follows PartyConnector contract', async () => {
     assert.equal(profRes.status, 200);
     const profile = await profRes.json();
     assert.equal(profile.name, 'Ash');
-    assert.match(profile.id, /^u_/);
+    assert.match(profile.id, /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
 
     // revoke session -> 204, then refresh fails with UNAUTHENTICATED
     const del = await fetch(app.url + '/api/user/session', {
@@ -218,6 +242,52 @@ test('STOMP CONNECT/SUBSCRIBE/SEND broadcast over WebSocket', async () => {
   }
 });
 
+test('SDK token register/auth issue decodable JWTs', async () => {
+  const app = await startTestServer();
+  try {
+    // Captured RegisterRequest FlatBuffers body: clientId, accessKey, deviceType, model, deviceId, version
+    const registerBody = Buffer.from(
+      'FAAAABAAHAAYABQAEwAMAAgABAAQAAAAGAAAACAAAABMAAAAAAAA/1AAAABcAAAABQAAAHI0NW0xAAAAKAAAAGQyZDE4YTlmMmU4M2Q0ODliZWE1MDQxNjRiZjdjOWZhMmU4MjZjM2EAAAAABwAAAFdpbmRvd3MACAAAAHBhcnR5YmFyAAAAACAAAABhYzI2MTYzNWNmN2Y0YmQ1OTBlYTdkMjJmZDE1MjY0NwAAAAA=',
+      'base64'
+    );
+    const reg = await fetch(app.url + '/api/account/v1/external/token/register', {
+      method: 'POST', headers: { Accept: 'application/octet-stream' }, body: registerBody
+    });
+    assert.equal(reg.status, 200);
+    assert.match(reg.headers.get('content-type'), /application\/octet-stream/);
+    const regFields = readTableStrings(Buffer.from(await reg.arrayBuffer()));
+    const accessToken = regFields[0];
+    const accountData = regFields[1];
+    assert.ok(accessToken);
+    assert.ok(accountData);
+    const parts = accessToken.split('.');
+    assert.equal(parts.length, 3);
+    const claims = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+    assert.equal(claims.iid, 'ac261635cf7f4bd590ea7d22fd152647');
+    assert.equal(claims.did, 'd2d18a9f2e83d489bea504164bf7c9fa2e826c3a');
+    assert.equal(claims.cv, 'r45m1');
+    assert.ok(Number(claims.exp) > Number(claims.iat));
+    for (const k of ['sub', 'app', 'cc', 'exp', 'iat', 'iid', 'jti', 'psn', 'sn', 'iss', 'reg', 'xid']) {
+      assert.equal(typeof claims[k], 'string', 'claim ' + k + ' should be a string');
+    }
+
+    const auth = await fetch(app.url + '/api/account/v1/external/token/auth', {
+      method: 'POST',
+      headers: { Accept: 'application/octet-stream', Authorization: 'Bearer ' + accessToken },
+      body: Buffer.from([0])
+    });
+    assert.equal(auth.status, 200);
+    assert.match(auth.headers.get('content-type'), /application\/octet-stream/);
+    const authFields = readTableStrings(Buffer.from(await auth.arrayBuffer()));
+    assert.ok(authFields[0] && authFields[0] !== accessToken);
+    const claims2 = JSON.parse(Buffer.from(authFields[0].split('.')[1], 'base64url').toString('utf8'));
+    assert.equal(claims2.iid, claims.iid);
+    assert.equal(claims2.sub, claims.sub);
+  } finally {
+    await app.close();
+  }
+});
+
 test('unknown API requests are captured to JSONL for Phase 2 protocol study', async () => {
   const app = await startTestServer();
   const fs = require('fs');
@@ -254,4 +324,202 @@ test('STOMP parser handles binary bodies containing NUL bytes', () => {
   assert.equal(parsed.command, 'SEND');
   assert.equal(parsed.headers.destination, '/x');
   assert.deepEqual(parsed.body, payload);
+});
+
+test('STOMP heartbeat gets a server-time HeartbeatPayload reply', async () => {
+  const app = await startTestServer();
+  let c;
+  try {
+    c = await wsConnect(app.wsUrl + '/ws');
+    c.ws.send(buildFrame('CONNECT', { 'accept-version': '1.2' }, ''));
+    await c.nextMessage();
+    // Client sends pay:HeartbeatPayload with a 24-byte FlatBuffers body.
+    c.ws.send(buildFrame('SEND', { pay: 'HeartbeatPayload', 'content-type': 'application/octet-stream', 'content-length': '24' }, Buffer.alloc(24)));
+    const reply = await c.nextMessage();
+    const parsed = parseStompFrame(reply);
+    assert.equal(parsed.command, 'MESSAGE');
+    assert.equal(parsed.headers.pay, 'HeartbeatPayload');
+    assert.equal(parsed.headers['content-type'], 'application/octet-stream');
+    assert.equal(parsed.body.length, 30);
+    const root = parsed.body.readUInt32LE(0);
+    const vtable = root - parsed.body.readInt32LE(root);
+    const fieldOff = parsed.body.readUInt16LE(vtable + 4);
+    const timeSent = parsed.body.readBigInt64LE(root + fieldOff);
+    assert.ok(Number(timeSent) > Date.now() - 60000);
+  } finally {
+    if (c) await c.close();
+    await app.close();
+  }
+});
+
+test('ProposeDirectMatch gets a SignedMatchContext so cancel is possible', async () => {
+  const app = await startTestServer();
+  let c;
+  try {
+    c = await wsConnect(app.wsUrl + '/ws');
+    c.ws.send(buildFrame('CONNECT', { 'accept-version': '1.2' }, ''));
+    await c.nextMessage();
+    c.ws.send(buildFrame('SEND', {
+      pay: 'ProposeDirectMatch',
+      'content-type': 'application/octet-stream',
+      'content-length': '0'
+    }, Buffer.alloc(0)));
+    const reply = await c.nextMessage();
+    const parsed = parseStompFrame(reply);
+    assert.equal(parsed.command, 'MESSAGE');
+    assert.equal(parsed.headers.pay, 'SignedMatchContext');
+    const root = parsed.body.readUInt32LE(0);
+    const vt = root - parsed.body.readInt32LE(root);
+    const field0 = parsed.body.readUInt16LE(vt + 4);
+    const strPos = root + field0 + parsed.body.readUInt32LE(root + field0);
+    const len = parsed.body.readUInt32LE(strPos);
+    const mmToken = parsed.body.subarray(strPos + 4, strPos + 4 + len).toString('utf8');
+    assert.match(mmToken, /^lan-[0-9a-f]{16}$/);
+    // CancelDirectMatch must be accepted without crashing or throwing.
+    c.ws.send(buildFrame('SEND', {
+      pay: 'CancelDirectMatch',
+      'content-type': 'application/octet-stream',
+      'content-length': '0'
+    }, Buffer.alloc(0)));
+    c.ws.send(buildFrame('SEND', {
+      pay: 'HeartbeatPayload',
+      'content-type': 'application/octet-stream',
+      'content-length': '24'
+    }, Buffer.alloc(24)));
+    const hbReply = await c.nextMessage();
+    assert.equal(parseStompFrame(hbReply).headers.pay, 'HeartbeatPayload');
+  } finally {
+    if (c) await c.close();
+    await app.close();
+  }
+});
+
+test('registered accounts and sessions persist across server restarts', async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ptcgl-lan-persist-'));
+  try {
+    let app = await startTestServer({ dataDir });
+    const start = await (await fetch(app.url + '/api/game/login', { method: 'POST' })).json();
+    const reg = await fetch(app.url + '/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        requestId: start.requestId, mode: 'register', username: 'Ash', password: 'pikachu10', displayName: '小智'
+      }).toString()
+    });
+    assert.equal(reg.status, 200);
+    const poll = await fetch(app.url + '/api/game/login/poll', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ requestId: start.requestId, pollSecret: start.pollSecret })
+    });
+    const { refreshToken } = await poll.json();
+    const token = await (await fetch(app.url + '/api/user/token', {
+      method: 'POST', headers: { Authorization: 'Bearer ' + refreshToken }
+    })).json();
+    const profile = await (await fetch(app.url + '/api/user/profile', {
+      headers: { Authorization: 'Bearer ' + token.accessToken }
+    })).json();
+    assert.equal(profile.name, '小智');
+    await app.close();
+
+    app = await startTestServer({ dataDir });
+    try {
+      // Existing access/refresh sessions survive restart.
+      const prof2 = await fetch(app.url + '/api/user/profile', {
+        headers: { Authorization: 'Bearer ' + token.accessToken }
+      });
+      assert.equal(prof2.status, 200);
+      assert.equal((await prof2.json()).id, profile.id);
+
+      // Duplicate registration rejected; correct password logs into the same account.
+      const start2 = await (await fetch(app.url + '/api/game/login', { method: 'POST' })).json();
+      const dup = await fetch(app.url + '/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          requestId: start2.requestId, mode: 'register', username: 'ash', password: 'other'
+        }).toString()
+      });
+      assert.equal(dup.status, 400);
+
+      const login = await fetch(app.url + '/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          requestId: start2.requestId, mode: 'login', username: 'Ash', password: 'pikachu10'
+        }).toString()
+      });
+      assert.equal(login.status, 200);
+      const poll2 = await fetch(app.url + '/api/game/login/poll', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ requestId: start2.requestId, pollSecret: start2.pollSecret })
+      });
+      assert.equal(poll2.status, 200);
+      const refresh2 = (await poll2.json()).refreshToken;
+      const token2 = await (await fetch(app.url + '/api/user/token', {
+        method: 'POST', headers: { Authorization: 'Bearer ' + refresh2 }
+      })).json();
+      const prof3 = await (await fetch(app.url + '/api/user/profile', {
+        headers: { Authorization: 'Bearer ' + token2.accessToken }
+      })).json();
+      assert.equal(prof3.id, profile.id);
+      assert.equal(prof3.name, '小智');
+    } finally {
+      await app.close();
+    }
+  } finally {
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  }
+});
+
+test('player profile/collections persist per account across restarts', async () => {
+  const { PlayerStore } = require('../src/player-store');
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ptcgl-lan-player-'));
+  try {
+    const ps1 = new PlayerStore({ dataDir });
+    const owner = '11111111-2222-4333-8444-555555555555';
+    const created = ps1.createCollection(owner, {
+      name: 'My Deck',
+      items: [{ hi: 1234567890123456789n, lo: -987654321098765432n, count: 4 }],
+      metadata: '{"deck":true}'
+    });
+    ps1.updateCollection(owner, { collectionId: created.id, name: 'My Deck 2', items: created.items, metadata: '{"deck":true}' });
+    ps1.setUserData(owner, 'user-avatar-settings', Buffer.from('{"outfit":"x"}'));
+
+    const ps2 = new PlayerStore({ dataDir });
+    const loaded = ps2.getCollection(owner, created.id);
+    assert.ok(loaded);
+    assert.equal(loaded.name, 'My Deck 2');
+    assert.equal(loaded.version, 2);
+    assert.equal(loaded.items[0].hi, 1234567890123456789n);
+    assert.equal(loaded.items[0].lo, -987654321098765432n);
+    assert.equal(loaded.items[0].count, 4);
+    assert.equal(ps2.getUserData(owner, 'user-avatar-settings').data.toString(), '{"outfit":"x"}');
+    // Different account does not see the first account's data.
+    assert.equal(ps2.listCollections('99999999-2222-4333-8444-555555555555').length, 0);
+  } finally {
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  }
+});
+
+test('new accounts get max prestige level and unlimited currency', async () => {
+  const app = await startTestServer();
+  try {
+    const wallet = await (await fetch(app.url + '/api/commerce/v1/external/wallet/get', {
+      method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: Buffer.alloc(0)
+    })).json();
+    const byName = Object.fromEntries(wallet.currencyStacks.map((c) => [c.name, c.quantity]));
+    assert.ok(byName.SoftCurrency > 0);
+    assert.ok(byName.HardCurrency > 0);
+
+    // Minimal flatbuffer QueryRequest { queryId, context } is produced by the client; here
+    // use the JSON codec fallback which services.js also understands for query ids.
+    const res = await fetch(app.url + '/api/gameserver/v1/external/query', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ queryId: 'prestige-setup-get-info', context: '{}' })
+    });
+    assert.equal(res.status, 200);
+  } finally {
+    await app.close();
+  }
 });

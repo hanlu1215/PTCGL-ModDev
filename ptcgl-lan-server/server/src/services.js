@@ -1,6 +1,26 @@
 'use strict';
 
-const { readBody, sendJson, sendText } = require('./http-util');
+const fs = require('fs');
+const nodePath = require('path');
+const { readBody, sendJson, sendJsonExact, sendText, getBearer } = require('./http-util');
+const {
+  readTableStrings,
+  readTableStringField,
+  readTableStringVector,
+  decodeConfigGetMultipleIds,
+  decodeCreateCollectionRequest,
+  decodeUpdateCollectionRequest,
+  jsonStringifyExact
+} = require('./flatbuffer-util');
+const { decodeJwtPayload } = require('./sdk-auth');
+const { PlayerStore, MAX_CURRENCY } = require('./player-store');
+
+const CURRENCY_STACKS = ['SoftCurrency', 'HardCurrency', 'TradeCurrency', 'IAP', 'Item', 'Key', 'TokenCurrency']
+  .map((name) => ({ currencyId: 0, name, version: 0, quantity: MAX_CURRENCY }));
+
+// Max trainer level: PrestigeLevelData has tiers 0..9 (MaxPrestigeTier = 9), LevelCap = 100.
+const MAX_PRESTIGE_TIER = 9;
+const MAX_PLAYER_LEVEL = 100;
 
 /**
  * Service directory / routing / content placeholders.
@@ -12,7 +32,242 @@ const { readBody, sendJson, sendText } = require('./http-util');
  *    apiEndpoint same-origin with the services.json api base.
  *  - GameSettings: {cdn}/rainier/GameSettings/<version>/GameSettings.json -> {"data":{...}}.
  */
-function createServicesHandler(store, config, log, capture) {
+function createServicesHandler(store, config, log, capture, sdkAuth, social) {
+  let cachedGameDataBase = null;
+  function gameDataBase() {
+    if (cachedGameDataBase !== null) return cachedGameDataBase;
+    try {
+      cachedGameDataBase = fs.readFileSync(nodePath.join(__dirname, '..', 'seed', 'game-data-base.json'), 'utf8');
+    } catch (err) {
+      if (log) log.warn('game-data-base.json unavailable: ' + (err && err.message ? err.message : err));
+      cachedGameDataBase = JSON.stringify({ gameRules: [], gameActions: [] });
+    }
+    return cachedGameDataBase;
+  }
+
+  const players = new PlayerStore({ dataDir: config.dataDir, log });
+  function ownerFor(req) {
+    const tok = getBearer(req);
+    if (!tok) return 'default';
+    const jwt = decodeJwtPayload(tok);
+    if (jwt && jwt.sub) return jwt.sub;
+    try {
+      const profile = store && store.profileForAccess ? store.profileForAccess(tok) : null;
+      if (profile && profile.id) return profile.id;
+    } catch { /* ignore */ }
+    return 'default';
+  }
+  function collectionResponse(c) {
+    return {
+      collectionId: c.id,
+      name: c.name || '',
+      items: (c.items || []).map((it) => ({ hi: it.hi, lo: it.lo, count: it.count })),
+      metadata: c.metadata || '',
+      serverAuthoritativeMetadata: c.serverAuthoritativeMetadata || '',
+      version: c.version
+    };
+  }
+  function readCachedDoc(docId) {
+    const cacheDir = config.configCacheDir || nodePath.join(config.dataDir, 'config-cache');
+    const candidates = [nodePath.join(cacheDir, docId + '.json'), nodePath.join(cacheDir, docId)];
+    for (const f of candidates) {
+      try { if (fs.existsSync(f)) return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { /* ignore */ }
+    }
+    return null;
+  }
+
+  // Current official Battle Pass ("ME6 Battle Pass"), but fully maxed and with all welcome /
+  // starter-gift popups already marked seen/claimed so nothing pops up on the main menu.
+  const ACTIVE_EXPANSION_CHALLENGE_ID = 'me6-expansionchallenge_0.0';
+  function expansionProfileData() {
+    return {
+      currentExpansionChallengeId: ACTIVE_EXPANSION_CHALLENGE_ID,
+      welcomeSeen: true,
+      expansionChallengeTotalXP: 100000,
+      expansionChallengePendingMatchXP: 0,
+      expansionChallengePreviousMatchXP: 0,
+      xpPerLevel: 1000,
+      currentLevel: 100,
+      tierProgressByExpansionId: {
+        [ACTIVE_EXPANSION_CHALLENGE_ID]: {
+          currentUnlockedTier: 100,
+          claimedFreeTier: 100,
+          hasProExpansion: true,
+          claimedPaidTier: 100,
+          claimedStarterGiftId: 'bp_me6_deck_megarayquaza_basic'
+        }
+      }
+    };
+  }
+
+  const FALLBACK_GIFT_IDS = ['rain_r44_cpn26-16_popup_commevent_gift_bundle'];
+  let cachedGiftIds = null;
+  function allGiftIds() {
+    if (cachedGiftIds) return cachedGiftIds;
+    const ids = new Set();
+    try {
+      const doc = readCachedDoc('gifts_0.0');
+      const raw = doc && doc.keys && doc.keys.gifts && doc.keys.gifts.contentString;
+      if (raw) {
+        const cfg = JSON.parse(raw);
+        const gifts = cfg && cfg.giftSetConfigData && cfg.giftSetConfigData.gifts;
+        if (Array.isArray(gifts)) for (const g of gifts) if (g && g.itemSetName) ids.add(g.itemSetName);
+      }
+    } catch { /* ignore */ }
+    if (ids.size === 0) for (const id of FALLBACK_GIFT_IDS) ids.add(id);
+    cachedGiftIds = [...ids];
+    return cachedGiftIds;
+  }
+  function claimedGiftsProfile(entry) {
+    return {
+      key: 'gifts',
+      data: JSON.stringify({ claimedGiftValues_V_1_0: allGiftIds() }),
+      version: entry ? entry.version : 1
+    };
+  }
+
+  let cachedAiDeck = null;
+  function getAiCustomization() {
+    if (!cachedAiDeck) {
+      let deck = null;
+      try {
+        const doc = readCachedDoc('ai-decks_0.0');
+        const raw = doc && doc.keys && doc.keys.decks && doc.keys.decks.contentString;
+        if (raw) {
+          const decks = JSON.parse(raw);
+          if (Array.isArray(decks) && decks.length) deck = decks[0];
+        }
+      } catch { /* ignore */ }
+      if (!deck) {
+        deck = { id: 'lan_ai_deck', cards: { 'sve_1': 60 } };
+      }
+      cachedAiDeck = {
+        cards: deck.cards || {},
+        deckName: deck.id || 'LAN AI Deck',
+        deckDefinitionID: deck.id || '',
+        deckBox: deck.deckBoxId || '',
+        coin: deck.coinId || '',
+        sleeve: deck.sleeveId || '',
+        starred: false,
+        starredExpanded: false,
+        starredCustomMatch: false,
+        valid: true,
+        validExpanded: true,
+        validCustomMatch: true,
+        validBuildAndBattle: true,
+        id: ''
+      };
+    }
+    return {
+      deckInfo: cachedAiDeck,
+      outfit: { customizations: {}, id: '', look: 0 },
+      name: 'AI',
+      matchTime: 1500,
+      useAutoSelect: true,
+      useMatchTimer: false,
+      useOperationTimer: false,
+      gameplayType: 7,
+      gameMode: 0,
+      matchMode: 1
+    };
+  }
+
+  let cachedSeasonPrizeIds = null;
+  function currentSeasonPrizeIds() {
+    if (cachedSeasonPrizeIds) return cachedSeasonPrizeIds;
+    const ids = new Set();
+    try {
+      const cur = readCachedDoc('season_current_0.0');
+      const curJson = cur && cur.keys && cur.keys.season && cur.keys.season.contentString;
+      const seasonId = curJson ? JSON.parse(curJson).seasonID : null;
+      if (seasonId !== null && seasonId !== undefined) {
+        const sid = Number(seasonId);
+        const doc = readCachedDoc(`season_${String(sid).padStart(4, '0')}_0.2`);
+        const raw = doc && doc.keys && doc.keys['season' + sid] && doc.keys['season' + sid].contentString;
+        if (raw) {
+          const season = JSON.parse(raw);
+          const rewards = season.seasonRewardsConfigContent && season.seasonRewardsConfigContent.seasonRewards;
+          if (rewards) {
+            for (const list of Object.values(rewards)) {
+              for (const prize of (list || [])) {
+                if (prize && prize.prizeID) ids.add(prize.prizeID);
+              }
+            }
+          }
+        }
+      }
+    } catch { /* ignore */ }
+    cachedSeasonPrizeIds = [...ids];
+    return cachedSeasonPrizeIds;
+  }
+
+  function loadConfigDocument(docId) {
+    let revision = '1';
+    const data = {};
+    const cacheDir = config.configCacheDir || nodePath.join(config.dataDir, 'config-cache');
+    const candidates = [nodePath.join(cacheDir, docId + '.json'), nodePath.join(cacheDir, docId)];
+    let loaded = null;
+    for (const f of candidates) {
+      try { if (fs.existsSync(f)) { loaded = JSON.parse(fs.readFileSync(f, 'utf8')); break; } } catch { /* ignore */ }
+    }
+    if (loaded) {
+      revision = String(loaded.revision || '1');
+      const src = loaded.data || loaded.keys || {};
+      for (const [k, v] of Object.entries(src)) {
+        if (v && typeof v === 'object') {
+          data[k] = {
+            contentType: v.contentType || 'application/json',
+            contentString: v.contentString !== undefined ? v.contentString : (v.contentBinary ? null : JSON.stringify(v)),
+            contentBinary: v.contentBinary || null
+          };
+        } else {
+          data[k] = { contentType: 'application/json', contentString: typeof v === 'string' ? v : JSON.stringify(v), contentBinary: null };
+        }
+      }
+    }
+    // Suppress event / news popups on the LAN server while keeping the document shape valid.
+    if (docId === 'news_0.0') {
+      data.news = {
+        contentType: 'application/json',
+        contentString: JSON.stringify({ news_id: 'lan-disabled', overflow_label_id: '', overflow_banner_id: '', news_pages: [] }),
+        contentBinary: null
+      };
+      revision = revision.replace(/(?:-lan1)+$/, '') + '-lan1';
+    }
+    // Event gift popup (Malamar surprise gift etc.): keep the document valid with no
+    // available gifts and bump the revision so the client drops its cached copy.
+    if (docId === 'gifts_0.0') {
+      allGiftIds();
+      data.gifts = {
+        contentType: 'application/json',
+        contentString: JSON.stringify({ giftSetConfigData: { gifts: [] } }),
+        contentBinary: null
+      };
+      revision = revision.replace(/(?:-lan1)+$/, '') + '-lan1';
+    }
+    // Mainland-China (简中) Standard format regulation marks: G/H/I/J (as of 2026-11-16).
+    // The official international rules doc only allows H/I/J; add G while keeping the
+    // base energy / special-exception allowlist intact.
+    if (docId.startsWith('rules-standard-') && data.rules && data.rules.contentString) {
+      try {
+        const rules = JSON.parse(data.rules.contentString);
+        const query = typeof rules.validCardsForFormatQuery === 'string' ? rules.validCardsForFormatQuery : '';
+        if (query.includes("[Regulations symbol] like 'G'") || query.includes("[Regulations symbol] like 'H'")) {
+          if (!query.includes("[Regulations symbol] like 'G'")) {
+            rules.validCardsForFormatQuery = query.replace(
+              "[Regulations symbol] like 'H'",
+              "[Regulations symbol] like 'G' OR [Regulations symbol] like 'H'"
+            );
+            data.rules.contentString = JSON.stringify(rules);
+            if (log) log.info(`config document ${docId}: added regulation mark G for 简中 Standard`);
+          }
+          revision = revision.replace(/(?:-lan1)+$/, '') + '-lan1';
+        }
+      } catch { /* keep original doc on parse error */ }
+    }
+    return { id: docId, revision, data, _loaded: !!loaded };
+  }
+
   return async function handleServices(req, res, url) {
     const path = url.pathname;
 
@@ -53,7 +308,7 @@ function createServicesHandler(store, config, log, capture) {
       // The real client may send a FlatBuffers or JSON QueryRouteRequest; the body is
       // logged for protocol capture and a route pointing back at this LAN server is returned.
       const raw = await readBody(req, 256 * 1024);
-      if (log && raw.length) log.debug(`routing request (${raw.length} bytes, content-type=${req.headers['content-type'] || ''})`);
+      if (log) log.info('routing request (' + raw.length + ' bytes) -> api=' + config.publicUrl + '/api/ ws=' + config.wsPublicUrl + '/ws');
       const apiBase = config.publicUrl + '/api/';
       sendJson(res, 200, {
         host: config.serverName,
@@ -66,12 +321,21 @@ function createServicesHandler(store, config, log, capture) {
     }
 
     if (path.startsWith('/cdn/rainier/GameSettings/') && path.endsWith('/GameSettings.json') && req.method === 'GET') {
-      // Minimal placeholder so the client's GameSettings parser can read {"data": {...}}.
-      // Phase 2 must fill in the real key set once captured from a live session.
+      if (log) log.info('GameSettings requested ' + path);
+      // Minimal GameSettings document. contentpath must be an absolute http(s) URL:
+      // Quaxly's ContentBase() throws "PartyBar GameSettings returned an invalid asset
+      // base URL." (manager error 10056) when it is relative or empty.
+      const cdn = config.publicUrl + '/cdn/';
       sendJson(res, 200, {
         data: {
-          contentpath: '/cdn',
+          contentpath: cdn,
+          windowsplayer_contentpath: cdn,
+          osxplayer_contentpath: cdn,
+          android_contentpath: cdn,
+          iphoneplayer_contentpath: cdn,
+          'localization-load-method': 'gzip',
           env_redirect_enabled: 'false',
+          service_group: config.serviceGroup,
           legal_editdate: '',
           legal_path: ''
         }
@@ -79,8 +343,451 @@ function createServicesHandler(store, config, log, capture) {
       return true;
     }
 
-    if (path.startsWith('/cdn/') && req.method === 'GET') {
-      sendText(res, 404, 'Not found in LAN content mirror (Phase 2: mirror/proxy official CDN assets here).');
+    if (path.startsWith('/cdn/')) {
+      // Content (localization gzip tables, asset bundles, ...) is served by content.js
+      // before this handler is reached; this fallback keeps unknown /cdn/ paths explicit.
+      sendText(res, 404, 'Not found in LAN content mirror.');
+      return true;
+    }
+
+    if (path.endsWith('/config/v1/external/configdocument/getMultiple') && req.method === 'POST') {
+      const raw = await readBody(req, 512 * 1024).catch(() => Buffer.alloc(0));
+      const ids = decodeConfigGetMultipleIds(raw);
+      const documents = {};
+      for (const docId of ids) {
+        const doc = loadConfigDocument(docId);
+        if (doc) documents[docId] = doc;
+      }
+      if (log) log.info('config documents batch ' + JSON.stringify(ids) + ' -> ' + Object.keys(documents).length + ' docs');
+      sendJson(res, 200, { documents });
+      return true;
+    }
+
+    if (path.endsWith('/config/v1/external/configdocument/get') && req.method === 'POST') {
+      const raw = await readBody(req, 256 * 1024).catch(() => Buffer.alloc(0));
+      let docId = '';
+      const rawText = raw.length ? raw.toString('utf8').trimStart() : '';
+      if (rawText.startsWith('{')) {
+        try { const j = JSON.parse(rawText); docId = j.id || j.docId || j.documentId || ''; } catch { /* ignore */ }
+      }
+      if (!docId) {
+        const fields = raw.length ? readTableStrings(raw) : [];
+        docId = fields[0] || '';
+      }
+      const doc = loadConfigDocument(docId);
+      const loaded = doc._loaded;
+      delete doc._loaded;
+      if (!/^[A-Za-z0-9._-]+$/.test(docId)) {
+        if (log) log.warn('config document request with unexpected id, raw hex=' + raw.subarray(0, 64).toString('hex'));
+      }
+      if (log) log.info(`config document ${docId} -> ${loaded ? 'cache:' + Object.keys(doc.data).length + ' keys rev ' + doc.revision : 'EMPTY (no cached file)'}`);
+      sendJson(res, 200, doc);
+      return true;
+    }
+
+    if (path.includes('/commerce/v1/external/collections/') && req.method === 'POST') {
+      const raw = await readBody(req, 1024 * 1024).catch(() => Buffer.alloc(0));
+      const owner = ownerFor(req);
+      const all = () => players.listCollections(owner);
+      if (path.endsWith('/collections/create')) {
+        const reqData = decodeCreateCollectionRequest(raw);
+        const next = players.createCollection(owner, reqData);
+        if (log) log.info(`collections create (${owner}) -> ${next.id} name=${next.name} items=${next.items.length}`);
+        sendJson(res, 200, { collectionId: next.id });
+        return true;
+      }
+      if (path.endsWith('/collections/update')) {
+        const reqData = decodeUpdateCollectionRequest(raw);
+        const next = players.updateCollection(owner, reqData);
+        if (log) log.info(`collections update (${owner}) -> ${next.id} name=${next.name} items=${next.items.length} v${next.version}`);
+        sendJson(res, 200, { collectionId: next.id });
+        return true;
+      }
+      if (path.endsWith('/collections/delete')) {
+        const id = readTableStringField(raw, 0);
+        players.deleteCollection(owner, id);
+        if (log) log.info(`collections delete (${owner}) -> ${id}`);
+        sendJson(res, 200, { collectionId: id });
+        return true;
+      }
+      if (path.endsWith('/collections/get')) {
+        const id = readTableStringField(raw, 0);
+        const c = players.getCollection(owner, id);
+        if (!c) {
+          if (log) log.info(`collections get (${owner}) -> ${id} NOT FOUND`);
+          sendJson(res, 404, { code: 'NOT_FOUND', message: 'collection not found' });
+          return true;
+        }
+        if (log) log.info(`collections get (${owner}) -> ${id}`);
+        sendJsonExact(res, 200, jsonStringifyExact(collectionResponse(c)));
+        return true;
+      }
+      if (path.endsWith('/collections/onlyUpdated') || path.endsWith('/collections/all')) {
+        const list = all().map(collectionResponse);
+        if (log) log.info(`collections ${path.endsWith('/all') ? 'all' : 'onlyUpdated'} (${owner}) -> ${list.length} collections`);
+        sendJsonExact(res, 200, jsonStringifyExact({ collections: list }));
+        return true;
+      }
+      if (path.endsWith('/collections/list')) {
+        const list = all().map((c) => ({
+          collectionId: c.id,
+          name: c.name,
+          metadata: c.metadata,
+          serverAuthoritativeMetadata: c.serverAuthoritativeMetadata
+        }));
+        sendJson(res, 200, { collections: list });
+        return true;
+      }
+      if (path.endsWith('/collections/batch')) {
+        const ids = readTableStringVector(raw, 0);
+        const list = ids.map((id) => players.getCollection(owner, id)).filter(Boolean).map(collectionResponse);
+        sendJsonExact(res, 200, jsonStringifyExact({ collections: list }));
+        return true;
+      }
+      const list = all().map(collectionResponse);
+      if (log) log.info('collections API ' + path.slice(path.indexOf('/commerce/')) + ' (' + raw.length + ' bytes) -> ' + list.length);
+      sendJsonExact(res, 200, jsonStringifyExact({ collections: list }));
+      return true;
+    }
+
+    if (path.includes('/commerce/v1/external/shop/offerings/batch_purchase_counts') && req.method === 'POST') {
+      await readBody(req, 256 * 1024).catch(() => Buffer.alloc(0));
+      sendJson(res, 200, { purchaseCounts: [] });
+      return true;
+    }
+
+    if (path.includes('/commerce/v1/external/tcgo/getStatus') && req.method === 'POST') {
+      await readBody(req, 64 * 1024).catch(() => Buffer.alloc(0));
+      sendJson(res, 200, { status: 0, migrationInvoiceIds: [] });
+      return true;
+    }
+
+    if (path.includes('/commerce/v1/external/carddex/getCardDexData') && req.method === 'POST') {
+      await readBody(req, 64 * 1024).catch(() => Buffer.alloc(0));
+      sendJson(res, 200, { CardIdToDataDictionary: {} });
+      return true;
+    }
+
+    if (path.includes('/commerce/v1/external/carddex/setCardDexViewed') && req.method === 'POST') {
+      await readBody(req, 64 * 1024).catch(() => Buffer.alloc(0));
+      sendJson(res, 200, {});
+      return true;
+    }
+
+    if (path.includes('/user/v1/external/friend/') && req.method === 'POST') {
+      const raw = await readBody(req, 128 * 1024).catch(() => Buffer.alloc(0));
+      const rawText = raw.length ? raw.toString('utf8').trimStart() : '';
+      let jsonBody = null;
+      if (rawText.startsWith('{')) { try { jsonBody = JSON.parse(rawText); } catch { /* ignore */ } }
+      const txt = (idx, key) => {
+        if (jsonBody) return jsonBody[key] || '';
+        return readTableStringField(raw, idx);
+      };
+      const owner = ownerFor(req);
+      const sendErr = (status, code, message) => sendJson(res, status, { errors: [{ code, message }] });
+      if (path.endsWith('/friend/friend-requests/all')) {
+        const data = social ? social.listRequests(owner) : { incomingFriendRequests: [], outgoingFriendRequests: [] };
+        if (log) log.info(`friends requests (${owner}): incoming=${data.incomingFriendRequests.length} outgoing=${data.outgoingFriendRequests.length}`);
+        sendJson(res, 200, data);
+        return true;
+      }
+      if (path.endsWith('/friend/friend-requests/send')) {
+        const accountId = txt(1, 'ptcsAccountGuid');
+        const screenName = txt(2, 'ptcsScreenName');
+        const result = social ? social.sendRequest(owner, { accountId, screenName }) : { error: 'unavailable' };
+        if (result.error === 'user_not_found') {
+          sendErr(404, 40401, '找不到该训练家（请检查用户名/昵称）');
+        } else if (result.error === 'self') {
+          sendErr(400, 40001, '不能添加自己为好友');
+        } else if (result.error === 'blocked') {
+          sendErr(403, 40301, '无法向该用户发送好友请求');
+        } else {
+          if (log) log.info(`friend request send (${owner}) -> accountId=${accountId || '-'} name=${screenName || '-'} ok=${!!result.ok}`);
+          sendJson(res, 200, { message: '' });
+        }
+        return true;
+      }
+      if (path.endsWith('/friend/friend-requests/accept')) {
+        const targetId = txt(1, 'ptcsAccountGuid');
+        const result = social ? social.acceptRequest(owner, targetId) : { error: 'unavailable' };
+        if (result.error) {
+          sendJson(res, 200, { message: 'friend request already handled' });
+        } else {
+          if (log) log.info(`friend request accept (${owner}) from ${targetId}`);
+          sendJson(res, 200, { message: '' });
+        }
+        return true;
+      }
+      if (path.endsWith('/friend/friend-requests/reject')) {
+        const targetId = txt(1, 'ptcsAccountGuid');
+        if (social) social.rejectRequest(owner, targetId);
+        sendJson(res, 200, { message: '' });
+        return true;
+      }
+      if (path.endsWith('/friend/friend-requests/block')) {
+        const targetId = txt(1, 'ptcsAccountGuid');
+        if (social) social.block(owner, targetId);
+        sendJson(res, 200, { message: '' });
+        return true;
+      }
+      if (path.endsWith('/friend/friendships/remove')) {
+        const targetId = txt(1, 'ptcsAccountGuid');
+        if (social) social.removeFriend(owner, targetId);
+        if (log) log.info(`friend removed (${owner}) -> ${targetId}`);
+        sendJson(res, 200, {});
+        return true;
+      }
+      if (path.endsWith('/friend/blocked/unblock')) {
+        const targetId = txt(1, 'ptcsAccountGuid');
+        if (social) social.unblock(owner, targetId);
+        sendJson(res, 200, {});
+        return true;
+      }
+      if (path.endsWith('/friend/blocked')) {
+        sendJson(res, 200, { blockedInfos: social ? social.listBlocked(owner) : [] });
+        return true;
+      }
+      if (log) log.warn(`unknown friend API: ${path}`);
+      sendErr(404, 40400, 'Unknown friend API');
+      return true;
+    }
+
+    if (path.includes('/commerce/v1/external/inventory/get') && req.method === 'POST') {
+      await readBody(req, 64 * 1024).catch(() => Buffer.alloc(0));
+      sendJson(res, 200, { items: [], version: 1, currencies: CURRENCY_STACKS });
+      return true;
+    }
+
+    if (path.includes('/commerce/v1/external/progressions/get') && req.method === 'POST') {
+      await readBody(req, 64 * 1024).catch(() => Buffer.alloc(0));
+      sendJson(res, 200, { ProgressionResponses: [] });
+      return true;
+    }
+
+    if (path.includes('/user/v1/external/profile/getAll') && req.method === 'POST') {
+      const raw = await readBody(req, 64 * 1024).catch(() => Buffer.alloc(0));
+      const rawText = raw.length ? raw.toString('utf8').trimStart() : '';
+      let owner = '';
+      if (rawText.startsWith('{')) {
+        try { owner = JSON.parse(rawText).owner || ''; } catch { /* ignore */ }
+      } else {
+        owner = readTableStringField(raw, 0);
+      }
+      if (!owner) owner = ownerFor(req);
+      const profile = players.getAllProfileEntries(owner).map((e) => (e.key === 'gifts' ? claimedGiftsProfile(e) : e));
+      if (log) log.info(`profile getAll owner=${owner} keys=${profile.map((p) => p.key).join(',')}`);
+      sendJson(res, 200, { owner, profile });
+      return true;
+    }
+
+    if (path.includes('/user/v1/external/profile/get') && req.method === 'POST') {
+      const raw = await readBody(req, 256 * 1024).catch(() => Buffer.alloc(0));
+      const rawText = raw.length ? raw.toString('utf8').trimStart() : '';
+      let owner = '';
+      let keys = [];
+      if (rawText.startsWith('{')) {
+        try {
+          const j = JSON.parse(rawText);
+          owner = j.owner || '';
+          keys = Array.isArray(j.keys) ? j.keys : [];
+        } catch { /* ignore */ }
+      } else {
+        owner = readTableStringField(raw, 0);
+        keys = readTableStringVector(raw, 1);
+      }
+      if (!owner) owner = ownerFor(req);
+      if (!keys.length) keys = ['player'];
+      const profile = keys.map((k) => (k === 'gifts' ? claimedGiftsProfile(players.getProfile(owner, k)) : players.getProfile(owner, k)));
+      if (log) log.info(`profile get owner=${owner} keys=${keys.join(',')}`);
+      sendJson(res, 200, { owner, profile });
+      return true;
+    }
+
+    if (path.includes('/user/v1/external/data/get') && req.method === 'POST') {
+      const raw = await readBody(req, 256 * 1024).catch(() => Buffer.alloc(0));
+      const fields = raw.length ? readTableStrings(raw) : [];
+      const key = fields[0] || '';
+      const entry = players.getUserData(ownerFor(req), key);
+      sendJson(res, 200, { key, data: entry.data.toString('base64'), version: entry.version });
+      return true;
+    }
+
+    if ((path.includes('/user/v1/external/data/overwrite') || path.includes('/user/v1/external/data/save')) && req.method === 'POST') {
+      const raw = await readBody(req, 512 * 1024).catch(() => Buffer.alloc(0));
+      const fields = raw.length ? readTableStrings(raw) : [];
+      const key = fields[0] || '';
+      const dataStr = fields[1] !== undefined && fields[1] !== null ? fields[1] : '';
+      const version = players.setUserData(ownerFor(req), key, Buffer.from(dataStr, 'utf8'));
+      if (log) log.info('user data ' + path.slice(path.indexOf('/user/')) + ' key=' + key + ' bytes=' + Buffer.byteLength(dataStr));
+      sendJson(res, 200, { key, newVersion: version });
+      return true;
+    }
+
+    if (path.includes('/commerce/v1/external/wallet/get') && req.method === 'POST') {
+      await readBody(req, 64 * 1024).catch(() => Buffer.alloc(0));
+      sendJson(res, 200, { currencyStacks: CURRENCY_STACKS, version: 1 });
+      return true;
+    }
+
+    if (path.includes('/commerce/v1/external/shop/offerings/active') && req.method === 'POST') {
+      await readBody(req, 64 * 1024).catch(() => Buffer.alloc(0));
+      sendJson(res, 200, { shopOfferingInfos: [] });
+      return true;
+    }
+
+    if (path.includes('/gameserver/v1/external/query') && req.method === 'POST') {
+      const raw = await readBody(req, 512 * 1024).catch(() => Buffer.alloc(0));
+      const fields = raw.length ? readTableStrings(raw) : [];
+      const queryId = fields[0] || '';
+      let result = {};
+      if (queryId === 'get-active-match-id') result = { matchID: '' };
+      else if (queryId === 'set-preferred-locale') result = { success: true, locale: 'en' };
+      else if (queryId === 'player-setup-get-ftue-version') result = { ftueVersion: 'r41', ftueCheckpoint: 16 };
+      else if (queryId === 'reset-ftue') result = { didPerformReset: false };
+      else if (queryId === 'prestige-setup-get-info' || queryId === 'prestige-calculate-experience-and-rewards') {
+        result = {
+          error: 0,
+          message: null,
+          CurrentPrestigeTier: MAX_PRESTIGE_TIER,
+          PendingPrestigeTier: 0,
+          CurrentLevel: MAX_PLAYER_LEVEL,
+          PendingLevel: 0,
+          CurrentPrestigeExperience: 0,
+          PendingPrestigeExperience: 0,
+          CurrentLevelExperience: 0,
+          PendingLevelExperience: 0,
+          TotalExperience: 0,
+          CurrentMatchExperience: 0,
+          PendingMatchExperience: 0,
+          PreviousMatchExperience: 0,
+          NewRewards: {},
+          currencyGranted: {}
+        };
+      } else if (queryId === 'prestige-finalize-prestige-update') {
+        result = {
+          error: 0,
+          message: null,
+          CurrentPrestigeTier: MAX_PRESTIGE_TIER,
+          PendingPrestigeTier: 0,
+          CurrentLevel: MAX_PLAYER_LEVEL,
+          PendingLevel: 0,
+          CurrentPrestigeExperience: 0,
+          PendingPrestigeExperience: 0,
+          CurrentLevelExperience: 0,
+          PendingLevelExperience: 0,
+          TotalExperience: 0,
+          CurrentMatchExperience: 0,
+          PendingMatchExperience: 0,
+          PreviousMatchExperience: 0,
+          NewRewards: {},
+          currencyGranted: {}
+        };
+      } else if (queryId === 'season-rank-get-season-rank-info' || queryId === 'season-rank-clear-previous-match-exp-delta') {
+        const prizeIds = currentSeasonPrizeIds();
+        result = {
+          error: 0,
+          message: null,
+          exp: 0,
+          highestExp: 0,
+          wins: 0,
+          losses: 0,
+          seasonMatches: 0,
+          consecutiveWins: 0,
+          previousMatchExpDelta: 0,
+          competitiveElo: {},
+          competitiveEloDefault: 1000,
+          claimedPrizeValues_V_1_0: prizeIds,
+          currentSeason: 55
+        };
+      } else if (queryId === 'season-rank-setup-claim-rewards-v-1-0') {
+        result = {
+          error: 0,
+          message: null,
+          grantedItems: {},
+          grantedCurrencies: {},
+          grantedDecks: [],
+          grantedItemSets: [],
+          prizes: {},
+          prizes_V_1_0: [],
+          claimedPrizes_V_1_0: currentSeasonPrizeIds()
+        };
+      } else if (queryId === 'season-rewards-get-v-1-0') {
+        result = {
+          error: 0,
+          message: null,
+          currentSeason: 55,
+          newSeasonExp: 0,
+          seasonMatches: 0,
+          competitiveElo: {},
+          grantedItems: []
+        };
+      } else if (queryId === 'read-all-player-stats') {
+        result = { error: 0, message: null, gameTypeAndModeStats: {} };
+      } else if (queryId === 'quest-setup-get-active-quests') {
+        result = { error: 0, message: null };
+      } else if (queryId === 'get-card-dex-status' || queryId === 'get-lesson-progress') {
+        result = { error: 0, message: null };
+      } else if (queryId === 'gift-setup-claim-v-1-0') {
+        result = {
+          error: 0,
+          message: null,
+          gifts_V_1_0: [],
+          claimedGifts_V_1_0: allGiftIds(),
+          grantedItems: {},
+          grantedCurrencies: {},
+          grantedDecks: [],
+          grantedItemSets: []
+        };
+      } else if (queryId === 'offline-get-ai-customizations') {
+        result = { error: 0, message: null, customization: getAiCustomization() };
+      } else if (queryId === 'game-get-gamedata') {
+        result = { error: 0, message: null, gameData: gameDataBase() };
+      } else if (queryId === 'card-get-carddata') {
+        // The MatchLogic CardSource database is served by the official game server and is
+        // not part of the client card-database config files. Return an empty list so the
+        // client fails the offline test match cleanly instead of hanging on "Loading".
+        result = { error: 0, message: null, cardData: '[]' };
+      } else if (queryId === 'player-setup-set-active-deck') {
+        result = { error: 0, message: null };
+      } else if (queryId === 'get-expansion-challenge-profile' || queryId === 'set-expansion-challenge-welcome-seen' || queryId === 'award-xp-from-match' || queryId === 'grant-previous-pending-rewards') {
+        result = {
+          error: 0,
+          message: null,
+          profileData: expansionProfileData(),
+          grantedData: {}
+        };
+      } else if (queryId === 'get-updated-expansion-challenge-archive-and-profile') {
+        result = {
+          error: 0,
+          message: null,
+          activeConfig: ACTIVE_EXPANSION_CHALLENGE_ID,
+          archivedConfigs: [],
+          profileData: expansionProfileData()
+        };
+      }
+      if (log) log.info(`gameserver query ${queryId} -> ${JSON.stringify(result).slice(0, 200)}`);
+      const resultBytes = Buffer.from(JSON.stringify(result), 'utf8');
+      sendJson(res, 200, { result: resultBytes.toString('base64'), collections: [] });
+      return true;
+    }
+
+    if (sdkAuth && path.includes('/account/v1/external/token/')) {
+      if (await sdkAuth(req, res, url)) return true;
+    }
+
+    if (path.includes('/gameserver/v1/external/service/info') && req.method === 'POST') {
+      await readBody(req, 64 * 1024).catch(() => Buffer.alloc(0));
+      if (log) log.info('service/info requested');
+      sendJson(res, 200, {
+        image: 'gameserver:lan',
+        commit: 'lan',
+        sdkVersion: config.sdkVersion || '63.0.0.0',
+        engineSource: 'MatchLogic',
+        engineVersion: config.engineVersion || '82.0.0.0',
+        timeTravelOffset: 0,
+        engineAssemblyVersion: config.engineVersion || '82.0.0.0',
+        dependencyVersions: {}
+      });
       return true;
     }
 

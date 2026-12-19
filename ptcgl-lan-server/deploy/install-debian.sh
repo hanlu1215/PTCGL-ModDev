@@ -30,7 +30,7 @@ fi
 
 echo "[2/5] Copying server files to $APP_DIR..."
 install -d "$APP_DIR/server" "$ETC_DIR" "$STATE_DIR"
-cp -a "$ROOT_DIR/server/package.json" "$ROOT_DIR/server/src" "$APP_DIR/server/"
+cp -a "$ROOT_DIR/server/package.json" "$ROOT_DIR/server/src" "$ROOT_DIR/server/seed" "$APP_DIR/server/"
 cp -a "$ROOT_DIR/server/config.example.json" "$APP_DIR/server/config.example.json"
 
 if ! id -u ptcgl-lan >/dev/null 2>&1; then

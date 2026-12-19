@@ -171,7 +171,7 @@ if (Test-Path -LiteralPath $licensesSrc) {
 Write-Host ("Build OK -> " + $outDir)
 Get-ChildItem -LiteralPath $outDir | Select-Object Name, Length | Format-Table -AutoSize
 
-# Also build the Windows Forms management UI (PTCGL.ModManager.exe).
+# Also build the Windows Forms management UI (PTCGL.ClientManager.exe).
 $managerScript = Join-Path $PSScriptRoot 'build-manager.ps1'
 if (Test-Path -LiteralPath $managerScript) {
     & $managerScript -Csc $csc

@@ -3,12 +3,14 @@
 const { loadConfig } = require('./config');
 const { createApp } = require('./app');
 const { createLogger } = require('./logger');
+const { ensureSeedData } = require('./seed-data');
 
 async function main() {
   const log = createLogger();
   const config = loadConfig();
+  ensureSeedData(config, log);
   const app = await createApp({ config, log });
-  log.info(`PTCGL LAN Server ${app.config.version} (Phase 1 foundation)`);
+  log.info(`PTCGL LAN Server ${app.config.version} (LAN Phase 2)`);
   log.info(`HTTP  : ${app.config.publicUrl}`);
   log.info(`WS    : ${app.config.wsPublicUrl}/ws`);
   log.info(`services.json: ${app.config.publicUrl}/services.json`);

@@ -161,6 +161,7 @@ class WebSocketConnection extends EventEmitter {
  */
 function attachWebSocket(server, options, onConnection) {
   const paths = Array.isArray(options.paths) ? options.paths : [options.path || '/ws'];
+  const log = options.log;
   server.on('upgrade', (req, socket, head) => {
     let url;
     try {
@@ -169,7 +170,9 @@ function attachWebSocket(server, options, onConnection) {
       socket.destroy();
       return;
     }
+    if (log) log.info('WS upgrade request ' + url.pathname + ' from ' + socket.remoteAddress);
     if (!paths.includes(url.pathname)) {
+      if (log) log.warn('WS upgrade rejected path: ' + url.pathname);
       socket.write('HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n');
       socket.destroy();
       return;

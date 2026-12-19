@@ -1,0 +1,47 @@
+# PTCGL LAN Server - 一键部署（拉取 GitHub Container Registry 镜像）
+#
+# 1. 把本文件保存到 NAS/服务器的一个目录，例如 /srv/ptcgl-lan-server/docker-compose.yml
+# 2. 按需在同目录创建 .env（至少把 PTCGL_LAN_PUBLIC_URL 改成服务端局域网地址）：
+#      PTCGL_LAN_PUBLIC_URL=https://192.168.1.10:8080
+#      # 如直接 HTTP（仅回环或测试）：PTCGL_LAN_PUBLIC_URL=http://192.168.1.10:8080
+# 3. 启动：  docker compose up -d
+#    更新：  docker compose pull && docker compose up -d
+#    日志：  docker compose logs -f
+#    停止：  docker compose stop
+#    卸载：  docker compose down        （./data 保留，确认不要后再手动删除）
+#
+# 说明：
+# - 本文件使用已发布镜像 ghcr.io/hanlu1215/ptcgl-lan-server:latest，无需源码即可 docker pull。
+# - 服务端数据（账号、玩家存档、配置缓存等）保存在同目录 ./data。
+# - 游戏客户端访问非 loopback 地址（如 NAS 局域网 IP）时必须使用 HTTPS/WSS：
+#   把证书放到 ./certs/lan-cert.pem 与 ./certs/lan-key.pem，并在 .env 设置：
+#      PTCGL_LAN_PUBLIC_URL=https://192.168.1.10:8443
+#      PTCGL_LAN_PORT=8443
+#      PTCGL_LAN_TLS_CERT=/app/certs/lan-cert.pem
+#      PTCGL_LAN_TLS_KEY=/app/certs/lan-key.pem
+#   同时在 Windows 客户端信任该自签名证书（见 ptcgl-lan-server/README.md）。
+
+services:
+  ptcgl-lan-server:
+    image: ghcr.io/hanlu1215/ptcgl-lan-server:${PTCGL_LAN_IMAGE_TAG:-latest}
+    container_name: ptcgl-lan-server
+    restart: unless-stopped
+    stop_grace_period: 15s
+    environment:
+      PTCGL_LAN_CONFIG: /app/config.json
+      PTCGL_LAN_DATA_DIR: /app/data
+      PTCGL_LAN_PORT: ${PTCGL_LAN_PORT:-8080}
+      PTCGL_LAN_PUBLIC_URL: ${PTCGL_LAN_PUBLIC_URL:-http://127.0.0.1:8080}
+      PTCGL_LAN_DISCOVERY: ${PTCGL_LAN_DISCOVERY:-0}
+      PTCGL_LAN_CAPTURE: ${PTCGL_LAN_CAPTURE:-0}
+      PTCGL_LAN_AUTO_APPROVE: ${PTCGL_LAN_AUTO_APPROVE:-0}
+      PTCGL_LAN_TLS_CERT: ${PTCGL_LAN_TLS_CERT:-}
+      PTCGL_LAN_TLS_KEY: ${PTCGL_LAN_TLS_KEY:-}
+    ports:
+      - "${PTCGL_LAN_PORT:-8080}:${PTCGL_LAN_PORT:-8080}/tcp"
+      - "47820:47820/udp"
+    volumes:
+      - ./data:/app/data
+      - ./certs:/app/certs:ro
+      # 如需完整 JSON 配置，先创建 ./config.json 后再取消下一行注释：
+      # - ./config.json:/app/config.json:ro

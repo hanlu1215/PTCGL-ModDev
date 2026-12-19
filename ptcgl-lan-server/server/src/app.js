@@ -8,8 +8,11 @@ const { createLogger } = require('./logger');
 const { finalizeConfig } = require('./config');
 const { createAccountHandler } = require('./account');
 const { createServicesHandler } = require('./services');
+const { createContentHandler } = require('./content');
 const { createStompHub } = require('./stomp');
 const { createCapture } = require('./capture');
+const { createSdkAuth } = require('./sdk-auth');
+const { SocialStore } = require('./social-store');
 const { createLanDiscovery, listLocalIPv4 } = require('./lan');
 const { sendJson } = require('./http-util');
 
@@ -18,9 +21,11 @@ async function createApp(options = {}) {
   const rawConfig = Object.assign({}, options.config || {});
   const explicitPublicUrl = String(rawConfig.publicUrl || '').replace(/\/+$/, '');
   const config = finalizeConfig(rawConfig, rawConfig.port);
-  const store = options.store || new Store();
+  const store = options.store || new Store({ dataDir: config.dataDir, log });
+  const social = options.social || new SocialStore({ dataDir: config.dataDir, store, log });
   const capture = createCapture(config, log);
-  const hub = createStompHub(config, log, capture);
+  const sdkAuth = createSdkAuth(store, config, log, capture);
+  const hub = createStompHub(config, log, capture, { store, social });
 
   let server;
   if (config.useTls) {
@@ -34,12 +39,14 @@ async function createApp(options = {}) {
   hub.attach(server);
 
   const handleAccount = createAccountHandler(store, config, log);
-  const handleServices = createServicesHandler(store, config, log, capture);
+  const handleContent = createContentHandler(config, log);
+  const handleServices = createServicesHandler(store, config, log, capture, sdkAuth, social);
 
   server.on('request', async (req, res) => {
     try {
       const url = new URL(req.url, 'http://localhost');
       if (await handleAccount(req, res, url)) return;
+      if (await handleContent.handle(req, res, url)) return;
       if (url.pathname === '/api/lan/debug/stomp' && req.method === 'GET') {
         sendJson(res, 200, { hub: hub.stats(), recent: hub.recent(), captureDir: capture.dir, captureEnabled: capture.enabled });
         return;

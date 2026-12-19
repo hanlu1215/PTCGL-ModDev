@@ -2,44 +2,105 @@
 
 面向 **Pokémon TCG Live** 的局域网社区服务器项目，独立于主汉化 Mod，放在本目录中。
 
-> **当前状态（Phase 1 + Phase 2 探索，2026-12-17）**：已完成可部署、带自动测试的服务端基础——
-> 服务目录 `services.json`、PartyBar 兼容的账号登录流程（浏览器批准 + 轮询 + refresh/access token + profile + 撤销）、
-> 路由发现、WebSocket + STOMP 中继/抓包日志、UDP 局域网发现、未知 API/STOMP 帧 JSONL 抓包（`data/capture/`）、
-> Docker/Compose 与 Debian systemd 部署脚本。
-> 客户端实验桥接 `client/PTCGL.LanBridge`（BepInEx 插件，加载 Quaxly.PartyConnector）已能让客户端访问本服并完成
-> 一次浏览器登录批准，但受 BepInEx 自带 HarmonyX 2.9 与 Quaxly 插件（需 HarmonyX 2.16 的 `MethodType.Async`）差异影响，
-> SDK 初始化阶段仍有一项补丁无法应用；同时服务端还需实现 `POST /api/account/v1/external/token/register` 等接口。
-> **因此目前在游戏里还不能完成登录并开始局域网对战**。完整协议映射与发现见 [docs/protocol-analysis.md](docs/protocol-analysis.md)。
+> **交付形态**：一个 Docker 服务端（镜像 `ghcr.io/hanlu1215/ptcgl-lan-server:latest`，根目录提供 `docker-compose.yml`）
+> + 一个 Windows 绿色客户端压缩包 `dist/PTCGL.Client-0.4.0.zip`（同一管理器内含“仅汉化 + 代理”与“汉化 + 自建私服”两种模式，
+> 均可一键安装 / 一键卸载，私服地址可在管理器中修改并保存）。
+
+> **当前状态（Phase 2 可用版，2026-12-18）**：客户端已能完整注册 / 登录并进入游戏主界面、组卡与浏览卡牌：
+> - 服务端提供 PartyBar 兼容的账号流程（浏览器页面注册 / 登录、轮询、refresh/access token、profile、撤销）；
+> - 账号、会话、SDK 安装映射、玩家资料、卡组 / 外观收藏、用户设置全部保存到 `data/`，重启服务器后仍保留；
+> - 每个新注册账号自动满级（训练家等级 100 / 声望 9、对战通行证 100 级）、货币资源拉满；
+> - 客户端补丁（Quaxly PartyConnector 库存解锁）让所有账号全部卡牌 / 卡组 / 个性化资源解锁；
+> - 标准赛制采用国服赛制标记 **G / H / I / J**（在官方规则基础上加入 G 标）；
+> - 已屏蔽活动 / 新闻弹窗（新闻页清空、纪念赠礼与联盟奖励标记为已领取、欢迎弹窗已读）；
+> - 客户端附带简体中文汉化插件（界面、卡牌文本、中文字体与卡图汉化）；
+> - 服务端镜像官方 CDN 资源（首次访问自动下载并缓存到 `data/content/`），内置配置文档缓存种子与本地化 gzip 种子；
+> - 好友系统已接通（申请 / 同意 / 拒绝 / 拉黑、STOMP 好友列表与在线状态）；发起好友挑战会向对方发送邀请并返回
+>   `SignedMatchContext`，可以正常取消、不再卡住；对方接受时会给出“对战服务器尚未接入”的提示并返回，不会卡死。
+> - “测试卡组”单机 AI 对战已可进入并完成基本回合流程：人机部署、抽牌、附着能量、出招造成伤害、结束回合与 AI 行动 / 回合切换；
+>   服务端为 `game-get-gamedata` 提供内置基础规则与动作（`server/seed/game-data-base.json`），客户端 LanBridge 则根据本机卡牌数据库
+>   即时生成 MatchLogic `CardSource`。当前属于简化实现：宝可梦攻击只结算伤害与弱点 / 抗性；已为测试卡组补充常见物品 / 支援者的基础效果
+>   （高级球、友好宝芬、宝可平板、夜间担架、反击捕捉器、老大的指令、奇树、莉莉艾的决心、Hilda 等），特性 / 宝可梦道具 / 特殊状态 / 部分其他训练家卡仍未完整实现；
+>   AI 仍只做基础操作（放置基础宝可梦、附着能量、使用已实现的训练家卡、结束回合）。
+> - 排位 / 休闲匹配、真正的好友对战服与断线重连仍在后续阶段实现；好友挑战仍以优雅提示退出。
 
 ## 目录结构
 
 ```text
 ptcgl-lan-server/
+├── docker-compose.yml       # 一键部署（docker pull ghcr.io/hanlu1215/ptcgl-lan-server:latest）
 ├── server/                  # Node.js 服务端（无第三方依赖，Node >= 18）
 │   ├── src/
-│   │   ├── index.js         # 入口（HTTP/HTTPS + WebSocket + UDP 发现）
+│   │   ├── index.js         # 入口（HTTP/HTTPS + WebSocket + UDP 发现 + 配置缓存自解压）
 │   │   ├── app.js           # 可测试的 createApp()
-│   │   ├── account.js       # /api/game/login、/login 批准页、/api/user/*
-│   │   ├── services.js      # services.json、routing/route、health、CDN 占位
-│   │   ├── websocket.js     # 最小 RFC6455 WebSocket 服务实现
-│   │   ├── stomp.js         # STOMP 帧解析/编码与订阅广播
-│   │   ├── store.js         # 内存账号/会话/令牌存储
+│   │   ├── account.js       # /api/game/login、/login 注册/登录页、/api/user/*
+│   │   ├── services.js      # services.json、路由、配置文档、GameSettings、收藏/资料/钱包/查询等 API
+│   │   ├── content.js       # /cdn/* 本地种子 + 上游官方 CDN 镜像缓存
+│   │   ├── player-store.js  # 分账号持久化（profile、userData、collections）
+│   │   ├── store.js         # 账号 / 密码 / 会话令牌持久化（accounts.json）
+│   │   ├── sdk-auth.js      # SDK token/register|auth|refresh|login（FlatBuffers TokenResponse + JWT）
+│   │   ├── flatbuffer-util.js / flatbuffer-writer.js  # 请求解析与响应编码
+│   │   ├── websocket.js / stomp.js  # RFC6455 WebSocket + STOMP（心跳回包带服务器时间）
+│   │   ├── seed-data.js     # 首次启动解压 config-cache 种子
 │   │   ├── lan.js           # UDP 47820 发现应答与广播
-│   │   ├── config.js / logger.js / http-util.js
-│   ├── test/server.test.js  # node:test 自动测试（5 项）
-│   └── config.example.json  # 示例配置
+│   │   └── config.js / logger.js / http-util.js
+│   ├── seed/                # 内置种子：config-cache.tar.gz、本地化 gzip 表、game-data-base.json（基础规则/动作）
+│   ├── test/server.test.js  # node:test 自动测试（12 项）
+│   └── config.example.json
+├── client/                  # 私服桥接插件源码与构建脚本
+│   ├── PTCGL.LanBridge/     # BepInEx 桥接插件（Quaxly PartyConnector + 国服 G 标 + 测试卡组离线 CardSource 补丁）
+│   ├── build-lanbridge.ps1
+│   └── README.md
 ├── deploy/
-│   ├── Dockerfile
-│   ├── docker-compose.yml   # NAS Docker 部署（推荐）
-│   ├── ptcgl-lan-server.service  # Debian systemd 单元
-│   └── install-debian.sh    # Debian 11/12 一键安装脚本（systemd）
-├── docs/protocol-analysis.md # 客户端网络协议与社区服契约分析（Phase 2 依据）
-└── client/README.md         # 客户端重定向说明（待 Phase 2 实现）
+│   ├── Dockerfile           # ghcr.io/hanlu1215/ptcgl-lan-server 镜像构建文件
+│   ├── docker-compose.yml   # 从源码构建镜像（开发用）
+│   ├── ptcgl-lan-server.service
+│   └── install-debian.sh
+├── docs/protocol-analysis.md
+└── ../.github/workflows/docker-publish.yml  # 推送 main 时自动构建并发布镜像到 GHCR
 ```
 
-## 在 Debian NAS 上部署
+客户端管理器源码位于仓库根目录 `tools/PTCGL.ModManager/`，打包脚本为 `scripts/package-release.ps1`。
 
-### 方式 A：Docker Compose（推荐，不污染 NAS 系统依赖）
+## 部署服务端（Docker，推荐）
+
+### 方式 A：直接拉取镜像 + docker compose（NAS / Debian 推荐）
+
+镜像发布在 GitHub Container Registry：`ghcr.io/hanlu1215/ptcgl-lan-server:latest`。
+
+```bash
+# 1. 在 NAS/服务器准备目录，并复制本仓库的 ptcgl-lan-server/docker-compose.yml 到这里
+mkdir -p /srv/ptcgl-lan-server && cd /srv/ptcgl-lan-server
+# 把 docker-compose.yml 放到当前目录
+
+# 2. 创建 .env（至少把地址改成服务端的局域网 IP/端口；非 loopback 用 HTTPS）
+cat > .env <<'ENV_EOF'
+PTCGL_LAN_PORT=8080
+PTCGL_LAN_PUBLIC_URL=http://192.168.1.10:8080
+ENV_EOF
+
+# 3. 拉取并启动
+docker compose pull
+docker compose up -d
+docker compose ps          # 应显示 healthy（容器内置 /health 健康检查）
+docker compose logs -f
+```
+
+- 也可以直接 `docker pull ghcr.io/hanlu1215/ptcgl-lan-server:latest` 后使用 `docker run`；推荐仍用 compose 管理数据卷与端口。
+- 数据卷 `./data:/app/data` 保存账号、玩家数据、配置缓存、CDN 镜像与抓包：
+  - `accounts.json`、`sdk-accounts.json`、`players/<账号GUID>.json`（重启保留）
+  - `config-cache/`（首次启动自动从镜像内置种子解压，约 790 份官方配置文档）
+  - `content/`（本地化表种子 + 从官方 CDN 镜像缓存的内容）
+  - `capture/http.jsonl`、`capture/stomp.jsonl`（`PTCGL_LAN_CAPTURE=1` 时启用）
+- 常用 compose 命令：
+  - 更新：`docker compose pull && docker compose up -d`
+  - 停止：`docker compose stop`；重新启动：`docker compose start`
+  - 查看日志：`docker compose logs -f`
+  - 卸载容器（保留数据）：`docker compose down`；彻底清空数据再删除 `./data`
+- 真实局域网客户端要求 HTTPS/WSS，见下方“TLS 证书”。在 `.env` 中设置 `PTCGL_LAN_PUBLIC_URL=https://<NAS-IP>:8443`、`PTCGL_LAN_PORT=8443`、
+  `PTCGL_LAN_TLS_CERT=/app/certs/lan-cert.pem`、`PTCGL_LAN_TLS_KEY=/app/certs/lan-key.pem`，并把证书放到 `./certs/`。
+
+### 方式 B：从源码构建 Docker 镜像（开发用）
 
 ```bash
 cd ptcgl-lan-server/deploy
@@ -48,30 +109,26 @@ cp ../server/config.example.json ./config.json
 mkdir -p certs data
 docker compose up -d --build
 docker compose logs -f
-docker compose ps        # 应显示 healthy（容器内置 /health 健康检查）
 ```
 
-- 默认容器端口 8080，可通过环境变量 `PTCGL_LAN_PORT` 修改（compose 同时用该变量映射宿主端口）；
-- 数据卷 `./data:/app/data` 保存运行期抓包（`/app/data/capture/http.jsonl`、`stomp.jsonl`）；
-- 配置卷 `./config.json:/app/config.json:ro`、证书卷 `./certs:/app/certs:ro`；
-- 真实客户端要求 HTTPS/WSS，见下方“TLS 证书”；
-- 也可不用 compose：`docker build -f deploy/Dockerfile -t ptcgl-lan-server:0.1.0 .` 后 `docker run -d --name ptcgl-lan-server -p 8080:8080 -e PTCGL_LAN_PORT=8080 -e PTCGL_LAN_DISCOVERY=0 -v $PWD/deploy/data:/app/data ptcgl-lan-server:0.1.0`。
-- 本开发机编写时 Docker daemon 未运行，容器镜像未在本机实际构建验证；服务端代码本身已用 Node 测试套件验证（见下）。
+镜像名与发布镜像一致为 `ghcr.io/hanlu1215/ptcgl-lan-server:latest`。推送到 `main` 分支后，
+`.github/workflows/docker-publish.yml` 会在 GitHub Actions 中自动重新构建并发布该镜像，也可以手动触发 workflow_dispatch。
 
-### 方式 B：systemd（Debian 11/12 直接跑 Node）
+### 方式 C：systemd（Debian 11/12 直接跑 Node，可选）
 
 ```bash
-sudo bash deploy/install-debian.sh 8443
-# 安装到 /opt/ptcgl-lan-server，配置 /etc/ptcgl-lan/config.json，日志：
+sudo bash deploy/install-debian.sh 8080
+# 安装到 /opt/ptcgl-lan-server，配置 /etc/ptcgl-lan/config.json，数据 /var/lib/ptcgl-lan
 journalctl -u ptcgl-lan-server -f
 ```
 
-安装脚本会从 Debian 仓库安装 `nodejs`（需 >= 18），创建系统用户 `ptcgl-lan` 并启用服务。
+安装脚本会从 Debian 仓库安装 `nodejs`（需 >= 18），创建系统用户 `ptcgl-lan` 并启用服务；
+`server/seed` 会一并复制，首次启动自动解压配置缓存。
 
 ### TLS 证书（非 loopback 必需）
 
-客户端社区策略（`AccountClient.CanSendCredentials`）要求账号/API 地址在非 loopback 下必须是 HTTPS，
-WebSocket 必须是 WSS。局域网可生成带 IP SAN 的自签名证书：
+客户端社区策略要求账号/API 地址在非 loopback 下必须是 HTTPS，WebSocket 必须是 WSS。
+局域网可生成带 IP SAN 的自签名证书，并在 Windows 客户端把证书导入“受信任的根证书颁发机构”：
 
 ```bash
 openssl req -x509 -newkey rsa:2048 -nodes -days 3650 \
@@ -80,91 +137,180 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 3650 \
   -addext "subjectAltName=IP:192.168.1.10,DNS:ptcgl-lan.local"
 ```
 
-然后在 `config.json` 中设置：
+`.env`（使用根目录 `docker-compose.yml`）：
 
-```json
-{
-  "port": 8443,
-  "publicUrl": "https://192.168.1.10:8443",
-  "tls": { "certFile": "/app/certs/lan-cert.pem", "keyFile": "/app/certs/lan-key.pem" }
-}
+```bash
+PTCGL_LAN_PORT=8443
+PTCGL_LAN_PUBLIC_URL=https://192.168.1.10:8443
+PTCGL_LAN_TLS_CERT=/app/certs/lan-cert.pem
+PTCGL_LAN_TLS_KEY=/app/certs/lan-key.pem
 ```
 
-客户端机器需要信任该 CA（或由后续的客户端补丁处理证书校验）。`publicUrl` 为空时会自动取 NAS 的第一个非回环 IPv4。
+`publicUrl` 为空时会自动取容器所在网络的第一个非回环 IPv4；在 Docker 桥接网络中通常是容器内网地址，
+因此 **Docker 部署务必显式设置 `PTCGL_LAN_PUBLIC_URL`**。
+
+## 客户端安装（Windows）：一个绿色压缩包，两种模式
+
+客户端只分发一个绿色压缩包 `dist/PTCGL.Client-0.4.0.zip`（解压即用，不写注册表，设置与备份均在 exe 同目录）。
+不需要单独运行安装程序；压缩包内含统一的管理器 `PTCGL.ClientManager.exe`、BepInEx、汉化插件和私服桥接插件。
+
+```text
+PTCGL.Client-0.4.0/
+├── PTCGL.ClientManager.exe      # 图形界面 + 命令行
+├── 启动客户端管理器.cmd
+└── payload/
+    ├── bepinex/                 # BepInEx 5.4.23.6
+    └── plugins/
+        ├── PTCGL.ChineseMod/    # 简体中文汉化（界面 / 卡牌文本 / 字体 / 卡图）
+        └── LanBridge/           # 私服桥接（PTCGL.LanBridge + Quaxly PartyConnector 运行时）
+```
+
+### 使用管理器（推荐）
+
+1. 解压 `PTCGL.Client-0.4.0.zip` 到任意目录，关闭 Pokemon TCG Live；
+2. 双击 `PTCGL.ClientManager.exe`（或 `启动客户端管理器.cmd`）。管理器会自动定位游戏目录，找不到时点“选择目录”；
+3. 按需选择下面两种模式之一，点对应的 **一键安装**：
+   - **模式一：仅汉化 + 代理**：填写代理地址 / 绕过域名，点“一键安装：汉化 + 代理”。游戏连接**官方服务器**并可走代理，
+     界面与卡牌显示简体中文；如果之前装过私服桥接会自动移除。
+   - **模式二：汉化 + 自建私服**：填写服务端地址（如 `http://127.0.0.1:18080/services.json` 或
+     `https://<NAS-IP>:8443/services.json`），点“保存地址”，再点“一键安装：汉化 + 私服”。
+     安装会写入 `BepInEx/config/ptcgl.lan.bridge.cfg` 并关闭代理，浏览器打开 `/login` 注册 / 登录私服账号。
+4. 安装后点“启动游戏”（或直接运行 `Pokemon TCG Live.exe`）；
+5. 不再需要时，在对应模式点 **一键卸载**：移除该模式的插件与配置，若没有其他 BepInEx 插件，同时移除管理器安装的 BepInEx，
+   恢复官方原版。底部另有“彻底恢复官方原版”用于清理全部 BepInEx 文件（包括其他插件）。
+
+管理器状态区会显示当前模式（“汉化 + 代理” / “汉化 + 自建私服” / “官方原版”）、已安装组件、已保存服务器地址与游戏内配置地址。
+修改服务器地址后点“保存地址”即保存到 exe 同目录的 `settings.ini`，并同步写入 `ptcgl.lan.bridge.cfg`（重启游戏生效）。
+安装 / 卸载 / 切换模式或启动游戏前，请先关闭游戏。
+
+### 命令行（可选）
+
+```powershell
+.\PTCGL.ClientManager.exe --status
+.\PTCGL.ClientManager.exe --install-localization http://127.0.0.1:7890 cdn.studio-prod.pokemon.com
+.\PTCGL.ClientManager.exe --uninstall-localization
+.\PTCGL.ClientManager.exe --install-private https://192.168.1.10:8443/services.json
+.\PTCGL.ClientManager.exe --uninstall-private
+.\PTCGL.ClientManager.exe --set-server https://192.168.1.10:8443/services.json
+.\PTCGL.ClientManager.exe --restore-official
+```
+
+### 本地测试服地址
+
+- 本机 Docker / Node 测试服：`http://127.0.0.1:18080/services.json`
+- NAS：`https://<NAS-IP>:8443/services.json`（非 loopback 必须 HTTPS/WSS）
+- 切换服务器：关闭游戏，在管理器模式二修改地址并“保存地址”，再启动游戏即可。
+
+### 恢复官方原版（手动方式）
+
+游戏本体文件不会被私服 / 汉化修改，所有功能都通过游戏目录下的 BepInEx 注入加载：
+
+- **临时停用（保留文件以后可随时恢复）**：关闭游戏，把游戏根目录的 `winhttp.dll` 重命名为
+  `winhttp.dll.disabled`，再启动游戏即可不加载 BepInEx、直接连接官方服务器；恢复时把文件名改回 `winhttp.dll`。
+- **只停用私服、保留汉化**：关闭游戏，把 `BepInEx\plugins\LanBridge` 重命名为 `LanBridge.disabled`。
+- **彻底恢复官方原版**：关闭游戏，删除游戏根目录下的 `winhttp.dll`、`winhttp.dll.disabled`、`doorstop_config.ini`、
+  `.doorstop_version`、`BepInEx` 文件夹（以及 `preloader_*.log`）。不要删除 `Pokemon TCG Live.exe`、`Pokemon TCG Live_Data` 等官方文件；
+  必要时在启动器/Steam 中执行“验证文件完整性”。
+- 如果回到官方后活动/公告/规则缓存仍异常，可先备份再删除
+  `%USERPROFILE%\AppData\LocalLow\pokemon\Pokemon TCG Live\config-cache` 与 `config-cache-local`，让游戏重新从官方下载缓存。
+
+### 重新构建客户端压缩包
+
+```powershell
+powershell -File scripts\build.ps1
+powershell -File ptcgl-lan-server\client\build-lanbridge.ps1
+powershell -File scripts\package-release.ps1 -SkipBuild
+```
+
+> 汉化插件默认从 `https://p-locale.mivm.cn/windows/manifest.json` 拉取中文卡图包（界面与卡牌文字完全本地化，不依赖网络）；
+> 可在 `BepInEx/config/ptcgl.zh-cn.mod.cfg` 修改 `CardImageManifestUrl` 或关闭 `EnableCardImageLocalization`。
 
 ## 配置项（`config.json`）
 
 | 键 | 默认 | 说明 |
 | --- | --- | --- |
-| `serverName` | `PTCGL LAN Server` | 局域网发现广播与 routing `host` 显示名 |
-| `partyId` | `lan` | 社区服标识（客户端 `X-Party-Server-Id` 头） |
-| `bind` / `port` | `0.0.0.0` / `8080` | 监听地址；Docker 示例用 8443 |
-| `publicUrl` | 空（自动） | 客户端访问本服的基址，如 `https://192.168.1.10:8443` |
+| `serverName` | `PTCGL LAN Server` | 局域网发现与 routing `host` 显示名 |
+| `partyId` | `lan` | 社区服标识（`X-Party-Server-Id` 头） |
+| `bind` / `port` | `0.0.0.0` / `8080` | 监听地址与端口 |
+| `publicUrl` | 空（自动） | 客户端访问基址，如 `https://192.168.1.10:8443` |
 | `tls.certFile` / `tls.keyFile` | 空 | 同时配置则启用 HTTPS + WSS |
 | `discoveryEnabled` / `discoveryPort` | `true` / `47820` | UDP 局域网发现 |
+| `dataDir` | `server/data` | 持久化数据目录（Docker 为 `/app/data`） |
+| `contentDir` | `<dataDir>/content` | CDN 镜像缓存目录 |
+| `upstreamCdn` | `https://cdn.studio-prod.pokemon.com/` | 未命中本地种子/缓存时的上游内容源；设为空可完全离线 |
+| `configCacheDir` | `<dataDir>/config-cache` | 官方配置文档缓存；不存在时自动解压 `server/seed/config-cache.tar.gz` |
+| `autoApproveLogin` | `false` | 仅自动化测试用：访问 `/login` 时自动用默认昵称批准 |
+| `defaultPlayerName` | `LAN Trainer` | 自动化登录 / 兜底昵称 |
+| `gameVersion` | `1.45.1.1340455` | JWT 与 GameSettings 版本 |
+| `captureEnabled` | `true` | 未实现接口 / STOMP 抓包日志 |
 
-环境变量：`PTCGL_LAN_PORT`、`PTCGL_LAN_BIND`、`PTCGL_LAN_PUBLIC_URL`、`PTCGL_LAN_CONFIG`、
-`PTCGL_LAN_TLS_CERT`、`PTCGL_LAN_TLS_KEY`、`PTCGL_LAN_DISCOVERY=0`、`PTCGL_LAN_DEBUG=1`。
+环境变量：`PTCGL_LAN_PORT`、`PTCGL_LAN_BIND`、`PTCGL_LAN_PUBLIC_URL`、`PTCGL_LAN_CONFIG`、`PTCGL_LAN_DATA_DIR`、
+`PTCGL_LAN_CONTENT_DIR`、`PTCGL_LAN_UPSTREAM_CDN`、`PTCGL_LAN_CONFIG_CACHE_DIR`、`PTCGL_LAN_TLS_CERT`、
+`PTCGL_LAN_TLS_KEY`、`PTCGL_LAN_DISCOVERY=0`、`PTCGL_LAN_AUTO_APPROVE=1`、`PTCGL_LAN_CAPTURE=0`。
 
-## 已实现接口
+## 账号与数据
+
+- 登录页 `/login` 提供“登录已有账号”和“注册新账号”；密码使用 scrypt 加盐哈希保存；
+- 账号管理页 `/accounts`（登录页底部有入口）可查看所有账号、修改用户名 / 昵称、设置或重置密码、直接注册新账号；
+- 登出游戏后浏览器会回到 `/login`，输入其他用户名和密码即可切换账号，不会自动进入默认账号；
+- 账号文件 `data/accounts.json`、SDK 安装映射 `data/sdk-accounts.json`、玩家数据 `data/players/<账号GUID>.json`；
+- 每个账号的卡组、外观收藏、头像设置、玩家资料均按账号 GUID 独立保存，服务器重启不丢失；
+- 新账号默认：训练家等级 100 / 声望 9、对战通行证 100 级、全部货币 999,999,999；客户端补丁同时解锁全部卡牌与个性化资源；
+- 标准赛制规则使用国服赛制标记 G / H / I / J（兼容官方 H/I/J 与基本能量 / 特例清单）；
+- 活动弹窗屏蔽：新闻 `news_0.0` 清空、`gifts_0.0` 赠礼列表清空且玩家 profile 的 `gifts` 标记全部已领取、
+  `me6-expansionchallenge` 欢迎已读且赠礼已领取、赛季联盟奖励均被视为已领取；
+- 好友：好友申请 / 同意 / 拒绝 / 拉黑与好友列表已接入服务器并保存到 `data/social.json`，游戏内好友列表通过 STOMP 获取；
+  好友实时对战仍需后续的对战 / 匹配服务器（见“后续路线”）。
+- 卡牌库：服务器提供全部 110 个系列（`set-manifest_0.0`）的 `card-database-*` 文档，客户端加载约 17,680 行卡牌数据。
+  牌组编辑器里的“卡牌库”默认按当前牌组的赛制筛选（标准赛制只显示 G/H/I/J 合法卡牌），
+  点击筛选（滑杆图标）把“赛制”改为“所有”即可看到全部历史卡牌；这是官方 UI 行为，不是数据库缺卡。
+
+## 已实现接口（摘要）
 
 - `GET /services.json` → `{ cdn, api, account }`
-- `POST /api/game/login` → `{ requestId, pollSecret, loginUrl, expiresAt, intervalSeconds }`
-- `GET /login?requestId=...` → 浏览器批准页；`POST /login`（表单 `requestId`、`name`）批准登录
-- `POST /api/game/login/poll` → `202` 等待 / `200 { refreshToken }` / `410` 过期
-- `POST /api/user/token`（Bearer refresh）→ `{ accessToken, expiresAt }` / `401 UNAUTHENTICATED`
-- `GET /api/user/profile`（Bearer access）→ `{ id, name }`
-- `DELETE /api/user/session`（Bearer refresh）→ `204`
-- `POST /api/user/v1/external/routing/route` → `{ host, serviceGroup, apiEndpoint, socketEndpoint, region }`
-- `GET /cdn/rainier/GameSettings/<version>/GameSettings.json` → 占位 `{ data: {...} }`
-- `GET /health`、`GET /api/lan/info`、`GET /api/lan/debug/stomp`、`GET /api/lan/debug/capture`
-- 未实现的 `/api/*` 请求会返回 404 并把方法/路径/脱敏请求头/请求体前 1KB（Base64）写入 `data/capture/http.jsonl`；
-  STOMP `CONNECT`/`SEND` 帧概要写入 `data/capture/stomp.jsonl`，供 Phase 2 对齐真实客户端协议
-- WebSocket `/ws`（STOMP：`CONNECT`/`CONNECTED`、`SUBSCRIBE`、`UNSUBSCRIBE`、`SEND` 同 destination 广播、`DISCONNECT`、`RECEIPT`）
-- UDP `47820`：收到 `PTCGL_LAN_DISCOVER` 返回服务信息；每 5 秒广播一次服务信息
+- 账号：`POST /api/game/login`、`GET/POST /login`、`POST /api/game/login/poll`、`POST /api/user/token`、`GET /api/user/profile`、`DELETE /api/user/session`；
+  账号管理：`GET /accounts`、`POST /accounts/register`、`POST /accounts/update`、`POST /accounts/password`
+- SDK：`POST /api/account/v1/external/token/{register,auth,refresh,login}` → FlatBuffers `TokenResponse`
+- 路由与配置：`POST /api/user/v1/external/routing/route`、`POST /api/config/v1/external/configdocument/get` / `getMultiple`、
+  `GET /cdn/rainier/GameSettings/<version>/GameSettings.json`
+- 内容镜像：`GET/HEAD /cdn/<path>`（本地种子/缓存 → 官方 CDN 镜像）
+- 玩家数据：`profile/get`、`profile/getAll`、`user/v1/external/data/get|overwrite|save`
+- 收藏：`collections/{create,update,delete,get,list,all,batch,onlyUpdated}`
+- 商城/库存：`wallet/get`、`inventory/get`、`progressions/get`、`shop/offerings/active`、`shop/offerings/batch_purchase_counts`、
+  `tcgo/getStatus`、`carddex/getCardDexData`、`carddex/setCardDexViewed`
+- 好友：`friend/friend-requests/all|send|accept|reject|block`、`friend/friendships/remove`、`friend/blocked`、`friend/blocked/unblock`；
+  STOMP `GetAllFriendsRequest` → `GetAllFriendsResponse`、`GetFriendOnlineStatusRequest` → `FriendOnlineStatusNotification`
+- 好友挑战 / 匹配协议：STOMP `ProposeDirectMatch` → `SignedMatchContext`（并转发 `DirectMatchInvitation` 给在线好友）、
+  `CancelDirectMatch` → `CancellationToken`、`AcceptDirectMatch` → `MatchmakingDenied`（对局服未接入时优雅退出）、
+  `BeginMatchmaking` / `CancelMatchmaking` 返回 `MatchmakingDenied` / `MatchmakingCancelled`，避免界面卡死
+- 游戏服务查询：`POST /api/gameserver/v1/external/query`（prestige 满级、season rank、FTUE 跳过、expansion challenge 满级无弹窗、任务/统计等）、
+  `POST /api/gameserver/v1/external/service/info`
+- 调试：`GET /health`、`/api/lan/info`、`/api/lan/debug/stomp`、`/api/lan/debug/capture`
 
 ## 本地运行与测试
 
 ```bash
 cd server
 node src/index.js          # 默认 http://<LAN-IP>:8080
-# 或指定端口/关闭 UDP 发现：
 PTCGL_LAN_PORT=18080 PTCGL_LAN_DISCOVERY=0 node src/index.js
-node --test                # 运行自动测试（需 Node 22+，用到内置 WebSocket 客户端）
+node --test                # 12 项自动测试（Node 22+）
 ```
 
-已通过测试（Node v24.21.0）：服务目录、完整账号登录流程、路由返回同源 api/ws、STOMP 双客户端订阅广播、
-STOMP 含 NUL 字节的二进制 body 解析、未知 API 请求抓包，共 6 项全部通过。
+测试覆盖：服务目录、账号登录流程、路由、STOMP 广播、SDK token/JWT、未知 API 抓包、STOMP 二进制帧解析、
+STOMP 心跳服务器时间回包、好友挑战 `SignedMatchContext` 回包与取消、账号与会话跨重启持久化、
+玩家收藏/设置跨重启持久化、满级与无限货币。
 
-### 实验性客户端桥接（Phase 2）
+## 后续路线
 
-`client/PTCGL.LanBridge/` 是一个 BepInEx 插件，把 `Quaxly.PatchRuntime.dll` 与 `Quaxly.PartyConnector.Core.dll`
-（来自本机安装的 QuaxlyTCG）加载到 BepInEx 中，并把 `services` 指向本服（默认 `http://127.0.0.1:18080/services.json`，
-配置在 `BepInEx/config/ptcgl.lan.bridge.cfg`）。构建脚本：`client/build-lanbridge.ps1`。
-
-当前实测进度：PartyConnector 67 个补丁类中 66 个成功应用，客户端已向本服发起登录并在浏览器批准后命中
-`POST /api/account/v1/external/token/register`（FlatBuffers，已抓包）；剩余 1 个类
-`PlatformSetupPatch.AuthCallPatch` 需要 HarmonyX 2.16 的 `MethodType.Async`，BepInEx 自带 HarmonyX 2.9 无法应用，
-正在作为下一步解决项。测试用 BepInEx 文件已从游戏目录清理。
-
-## Phase 2 路线图（实现真正可对战的局域网私服）
-
-1. **抓包与契约补全**：用客户端补丁把游戏重定向到本服（`services.json` + `partyId`，参考
-   `Quaxly.PartyConnector` 的 Patch 点：`PlatformRainierClient.Setup`、`HttpRouter`、`WebsocketWrapper`、
-   `GameSettingsEndpointSettings.GetConfigPath` 等），记录所有未实现的 REST 路径与 STOMP `SEND` 消息名/FlatBuffers 结构。
-2. **完整 REST API**：profile、卡组、库存（`/user/v1/...` 等）、配置文档、本地化表、卡牌数据库与卡图清单，
-   可按需从官方 CDN/API 代理缓存，或提供局域网最小数据集。
-3. **FlatBuffers 协议编解码**：直接复用 `ClientNetworking.dll` 里的 FlatBuffers 生成代码（或按 `.fbs` 重生成），
-   实现 `ServerMessage` / `MatchCreated` / `PlayerSelection` / `MatchOperationResult` 等。
-4. **匹配与对战服**：实现匹配队列/房间（局域网可做“创建房间号 + 好友加入”）；规则引擎有两条路线：
-   - 方案 A：在 NAS 上用 .NET/Mono 承载 `MatchLogic.dll`（需补齐依赖/Unity 兼容层）作为权威引擎；
-   - 方案 B：由客户端补丁复用游戏内 `OfflineClient`/`OfflineMessageHandler` 的本地引擎，通过本服做锁定步同步（需要处理随机种子与确定性）。
-5. **客户端重定向/组网补丁**：在 `PTCGL.ChineseMod` 或独立插件里把社区服地址指向 NAS，处理证书信任、
-   登录页、WebSocket 头与 `X-Party-Server-Id`；另可配合本服 UDP 发现自动找 NAS。
-6. **验证**：2 台局域网机器 + 同一 NAS，完成登录 → 组卡 → 建房/匹配 → 完整对局 → 断线重连 → 结算。
+1. **匹配与对战服**：实现匹配队列/房间与 `ServerMessage` / `MatchCreated` / `PlayerSelection` / `MatchOperationResult` 等 STOMP + FlatBuffers 消息；
+2. **规则引擎**：在 NAS 上承载 `MatchLogic.dll`，或由客户端复用 `OfflineClient` 本地引擎做锁定步同步；
+3. **断线重连与结算**。
 
 ## 说明
 
-- 本目录仅做局域网内自建服务，不修改官方服务器、不绕过付费/账号安全；请使用正版游戏并仅在局域网自用。
+- 本目录仅做局域网内自建服务，请使用正版游戏并仅在局域网自用。
 - 第三方 Mod 与自建服可能违反游戏用户协议，风险自行评估。
-- 协议分析基于本地安装的 Quaxly 插件与游戏程序集的反编译，仅用于互操作性研究；未复制其服务器实现（不存在公开实现）。
+- 协议分析基于本地安装的游戏程序集与 Quaxly 插件反编译，仅用于互操作性研究。
+- `server/seed/game-data-base.json` 的基础对战规则 / 动作数据改编自开源项目 Omukade Cheyenne 的 `MockData/game-data.json`（AGPL-3.0），
+  并针对当前客户端 MatchLogic 版本补充了 `FinishSetup` 的 StartTurn 触发目标与 `AfterEndTurn` 回合衔接动作；
+  如再分发本服务端，请保留来源说明并遵循 AGPL-3.0。
