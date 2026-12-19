@@ -78,6 +78,20 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social) {
   let cachedGameDataBase = null;
   function gameDataBase() {
     if (cachedGameDataBase !== null) return cachedGameDataBase;
+    const realFile = rainierDataDir ? nodePath.join(rainierDataDir, 'game-data', 'Standard.json') : '';
+    try {
+      if (realFile && fs.existsSync(realFile)) {
+        const raw = fs.readFileSync(realFile, 'utf8');
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.gameRules) && Array.isArray(parsed.gameActions)) {
+          cachedGameDataBase = raw;
+          if (log) log.info('game data loaded from rainier-data/game-data/Standard.json (' + parsed.gameRules.length + ' rules, ' + parsed.gameActions.length + ' actions)');
+          return cachedGameDataBase;
+        }
+      }
+    } catch (err) {
+      if (log) log.warn('rainier-data game-data unavailable, using seed: ' + (err && err.message ? err.message : err));
+    }
     try {
       cachedGameDataBase = fs.readFileSync(nodePath.join(__dirname, '..', 'seed', 'game-data-base.json'), 'utf8');
     } catch (err) {
@@ -835,6 +849,10 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social) {
         result = cardDefinitionsAvailable()
           ? readCardDataResponse(raw)
           : { error: 0, message: null, cardData: '[]' };
+        if (log && cardDefinitionsAvailable()) {
+          const got = result && typeof result.cardData === 'string' && result.cardData !== '[]' ? result.cardData.split('"cardSourceID"').length - 1 : 0;
+          log.info('card-get-carddata real definitions -> ' + got + (result && result.error ? ' error=' + result.error : ''));
+        }
       } else if (queryId === 'player-setup-set-active-deck') {
         result = { error: 0, message: null };
       } else if (queryId === 'get-expansion-challenge-profile' || queryId === 'set-expansion-challenge-welcome-seen' || queryId === 'award-xp-from-match' || queryId === 'grant-previous-pending-rewards') {

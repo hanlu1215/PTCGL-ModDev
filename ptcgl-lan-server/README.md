@@ -231,6 +231,32 @@ powershell -File scripts\package-release.ps1 -SkipBuild
 > 汉化插件默认从 `https://p-locale.mivm.cn/windows/manifest.json` 拉取中文卡图包（界面与卡牌文字完全本地化，不依赖网络）；
 > 可在 `BepInEx/config/ptcgl.zh-cn.mod.cfg` 修改 `CardImageManifestUrl` 或关闭 `EnableCardImageLocalization`。
 
+## 真实卡牌定义与完整对战规则（rainier-data）
+
+离线“测试卡组”客户端内置的简化 `CardSource` 只覆盖基础伤害和少量卡牌效果。要获得与官方/Quaxly 一致的完整物品、特性、特殊能量和规则判定，需要挂载真实 `rainier-data`：
+
+```text
+rainier-data/
+├── card-carddefinitions/<set>/<cardID>.json   # 服务端原始卡牌定义（card-get-carddata 直接返回）
+└── game-data/Standard.json 等                 # 对局规则与全局动作（game-get-gamedata 返回）
+```
+
+这些数据由 Quaxly 的 `Rainier.Fetcher` 从官方 gameserver 抓取（需要官方账号登录）。部署方式：
+
+1. 把 `rainier-data` 目录放到 NAS 的 compose 同目录（与 `data`、`certs` 同级）；
+2. `docker-compose.yml` 已包含：
+   ```yaml
+   environment:
+     PTCGL_LAN_RAINIER_DATA_DIR: /app/rainier-data
+   volumes:
+     - ./rainier-data:/app/rainier-data:ro
+   ```
+3. `docker compose up -d --force-recreate`。服务端 `/api/lan/info` 会返回 `"cardDefinitionsAvailable": true`；
+4. 新版客户端 `LanBridge` 会探测该值：发现真实卡牌定义后自动把 `SyntheticCardData` 置为 `false`，测试卡组改用真实 `CardSource` 与真实 `game-data`（日志出现 `server provides real card definitions (rainier-data); synthetic offline CardSource disabled.`）；
+5. 若手动配置，可在 `BepInEx/config/ptcgl.lan.bridge.cfg` 设置 `SyntheticCardData = false`。
+
+没有该目录时服务端自动回退到内置 `server/seed/game-data-base.json` 和客户端简化合成模式。
+
 ## 配置项（`config.json`）
 
 | 键 | 默认 | 说明 |

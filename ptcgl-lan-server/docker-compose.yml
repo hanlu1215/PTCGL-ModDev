@@ -36,11 +36,13 @@ services:
       PTCGL_LAN_AUTO_APPROVE: ${PTCGL_LAN_AUTO_APPROVE:-0}
       PTCGL_LAN_TLS_CERT: "/app/certs/lan-cert.pem"
       PTCGL_LAN_TLS_KEY: "/app/certs/lan-key.pem"
+      PTCGL_LAN_RAINIER_DATA_DIR: /app/rainier-data
     ports:
       - "19240:19240/tcp"
       - "19241:47820/udp"
     volumes:
       - ./data:/app/data
+      - ./rainier-data:/app/rainier-data:ro
       - ./certs:/app/certs:ro
       # 如需完整 JSON 配置，先创建 ./config.json 后再取消下一行注释：
       # - ./config.json:/app/config.json:ro

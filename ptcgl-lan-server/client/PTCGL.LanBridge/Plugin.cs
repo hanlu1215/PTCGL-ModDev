@@ -368,6 +368,15 @@ namespace Ptcgl.LanBridge
                 Logger.LogError("[lan-bridge] Lan.ServicesUrl must end with /services.json; bridge disabled.");
                 return;
             }
+            try
+            {
+                if (_syntheticCardData && ServerHasRealCardDefinitions(ServicesUrl.Value.Trim(), Logger))
+                {
+                    _syntheticCardData = false;
+                    Logger.LogInfo("[lan-bridge] server provides real card definitions (rainier-data); synthetic offline CardSource disabled.");
+                }
+            }
+            catch { }
 
             try
             {
@@ -669,6 +678,36 @@ namespace Ptcgl.LanBridge
             }
         }
 
+        private static bool ServerHasRealCardDefinitions(string servicesUrl, ManualLogSource logger)
+        {
+            try
+            {
+                var baseUrl = servicesUrl.Trim();
+                if (baseUrl.EndsWith("/services.json", StringComparison.OrdinalIgnoreCase))
+                {
+                    baseUrl = baseUrl.Substring(0, baseUrl.Length - "/services.json".Length);
+                }
+                var infoUrl = baseUrl + "/api/lan/info";
+                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls;
+                var req = (HttpWebRequest)WebRequest.Create(infoUrl);
+                req.Method = "GET";
+                req.Timeout = 2500;
+                req.ReadWriteTimeout = 2500;
+                using (var resp = (HttpWebResponse)req.GetResponse())
+                using (var reader = new StreamReader(resp.GetResponseStream()))
+                {
+                    var text = reader.ReadToEnd();
+                    return text.IndexOf("\"cardDefinitionsAvailable\":true", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                           text.IndexOf("\"cardDefinitionsAvailable\": true", StringComparison.OrdinalIgnoreCase) >= 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                if (logger != null) logger.LogInfo("[lan-bridge] card data probe failed: " + ex.Message);
+                return false;
+            }
+        }
+
         private static bool CardInfoQueriesGetCardDataPrefix(List<string> cardIDs, ref Task<ReadOnlyCollection<CardSource>> __result)
         {
             if (!_syntheticCardData) return true;
@@ -890,12 +929,20 @@ namespace Ptcgl.LanBridge
 
             if (isEnergy)
             {
-                var codes = ParseEnergyCardCodes(row.CardTyping, card.cardName);
-                if (codes.Count == 0) codes.Add('C');
-                card.energyValues = codes.Select(c => new EnergyValue { value = "{" + c + "}" }).ToList();
-                EnergyType et = EnergyLetters[codes[0]];
-                if (card.cardTyping.Count == 0) card.cardTyping.Add(et);
-                card.energySprite = et.ToString();
+                if (card.cardFormat == global::CardFormat.SpecialEnergy)
+                {
+                    card.energyValues = BuildSpecialEnergyValues(card.cardName ?? row.EnglishCardName ?? "");
+                    card.energySprite = SpecialEnergySprite(card.cardName ?? row.EnglishCardName ?? "");
+                }
+                else
+                {
+                    var codes = ParseEnergyCardCodes(row.CardTyping, card.cardName);
+                    if (codes.Count == 0) codes.Add('C');
+                    card.energyValues = codes.Select(c => new EnergyValue { value = "{" + c + "}" }).ToList();
+                    EnergyType et = EnergyLetters[codes[0]];
+                    if (card.cardTyping.Count == 0) card.cardTyping.Add(et);
+                    card.energySprite = et.ToString();
+                }
             }
 
             if (isPokemon)
@@ -905,7 +952,13 @@ namespace Ptcgl.LanBridge
                 {
                     if (info == null) continue;
                     var enAction = info.EnglishName ?? "";
-                    if (enAction.IndexOf("[Ability]", StringComparison.OrdinalIgnoreCase) >= 0) continue;
+                    if (enAction.IndexOf("[Ability]", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        var ability = OfflineAbilityActions.Build(row, enAction, info.ActionSourceId.ToString(), cardId,
+                            delegate(string msg) { if (_bridgeLogger != null) _bridgeLogger.LogWarning("[lan-bridge] " + msg); });
+                        if (ability != null) actions.Add(ability);
+                        continue;
+                    }
                     var name = !string.IsNullOrEmpty(info.LocalizedName) ? info.LocalizedName : (!string.IsNullOrEmpty(info.EnglishName) ? info.EnglishName : "Attack");
                     int dmg = ParseDamageValue(info.Damage);
                     var attack = new CardAction();
@@ -953,6 +1006,65 @@ namespace Ptcgl.LanBridge
             card.triggeredActions = new List<TriggeredAction>();
             card.attachTargets = new List<CardAttachTarget>();
             return card;
+        }
+
+        private static List<EnergyValue> BuildSpecialEnergyValues(string cardName)
+        {
+            var key = (cardName ?? "").Trim().ToLowerInvariant();
+            const string everyType = "{G|R|W|L|P|F|D|M|Y}";
+            if (key.Contains("luminous energy") || key.Contains("legacy energy"))
+            {
+                return new List<EnergyValue> { new EnergyValue { value = everyType } };
+            }
+            if (key.Contains("neo upper energy"))
+            {
+                var parentGrouping = new EntityGrouping
+                {
+                    entityLocations = new List<EntityLocation>
+                    {
+                        new EntityLocation { category = EntityCategory.Self, includeOnlyParents = true }
+                    },
+                    groupingSize = new AllNumberVariableTotal()
+                };
+                var stage2 = new CardConditional
+                {
+                    conditionalType = CardConditional.ConditionalType.MatchFilters,
+                    player = EntityCategoryPlayerSubset.Both,
+                    entityGrouping = parentGrouping,
+                    comparisonFilters = new List<EntityFilter>
+                    {
+                        new CardFilter
+                        {
+                            filterType = CardFilter.CardFilterType.CardStage,
+                            cardStages = new List<CardStage> { CardStage.Stage2 }
+                        }
+                    }
+                };
+                return new List<EnergyValue>
+                {
+                    new EnergyValue
+                    {
+                        conditions = new List<ConditionalVariable> { stage2 },
+                        value = everyType + everyType
+                    },
+                    new EnergyValue { value = "{C}" }
+                };
+            }
+            if (key.Contains("double turbo energy"))
+            {
+                return new List<EnergyValue> { new EnergyValue { value = "{C}{C}" } };
+            }
+            return new List<EnergyValue> { new EnergyValue { value = "{C}" } };
+        }
+
+        private static string SpecialEnergySprite(string cardName)
+        {
+            var key = (cardName ?? "").Trim().ToLowerInvariant();
+            if (key.Contains("luminous energy")) return "Luminous";
+            if (key.Contains("neo upper energy")) return "NeoUpper";
+            if (key.Contains("legacy energy")) return "Legacy";
+            if (key.Contains("double turbo energy")) return "DoubleTurbo";
+            return "Special";
         }
 
         private static List<CardSource> BuildSyntheticCardSources(List<string> cardIDs)
