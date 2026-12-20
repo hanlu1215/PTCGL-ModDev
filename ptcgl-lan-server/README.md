@@ -68,6 +68,8 @@ ptcgl-lan-server/
 
 ## 部署服务端（Docker，推荐）
 
+> **从零完整部署（含离线资源包解压、TLS 证书、`.env`、启动验证、客户端设置与故障排查）请直接看 [DEPLOY.md](DEPLOY.md)。**
+
 ### 方式 A：直接拉取镜像 + docker compose（NAS / Debian 推荐）
 
 镜像发布在 GitHub Container Registry：`ghcr.io/hanlu1215/ptcgl-lan-server:latest`。
@@ -462,7 +464,7 @@ ptcgl-offline-pack/
 4. 在每台 Windows 客户端设置卡图资源来源：
    - **新版客户端管理器 0.5.0（推荐）**：解压 `dist/PTCGL.Client-0.5.0.zip`，在模式二下方把“卡图资源”选为
      `离线（局域网）`（写入 `<服务器地址>/cdn/ptcgl-locale/windows/manifest.json`）或 `在线（互联网）`
-     （使用之前的 `https://p-locale.mivm.cn/windows/manifest.json`），点击后保存到
+     （使用 `https://p-locale.mivm.cn/windows/manifest.json` 在线卡图源），点击后保存到
      `BepInEx\config\ptcgl.zh-cn.mod.cfg`，重启游戏生效。命令行等价：
      `PTCGL.ClientManager.exe --set-card-source offline` / `--set-card-source online`，或
      `--install-private <servicesUrl> offline|online`。切换前请先关闭游戏。
@@ -477,7 +479,7 @@ ptcgl-offline-pack/
 
    离线包的中文卡图覆盖全部 31,696 个卡图包；使用离线模式时请保持 `EnableCardImageLocalization = true`
    并指向本机 NAS 清单，否则客户端会回退请求官方英文卡包，而离线包不含官方英文卡包，可能出现卡面缺失。
-   “在线（互联网）”模式适合电脑能联网时沿用之前的 p-locale 中文卡图源。
+   “在线（互联网）”模式适合电脑能联网时使用 p-locale 在线中文卡图源。
 5. 断开 NAS 和客户端的外网后验证：
    - 客户端能注册 / 登录、进入主菜单、组卡、进入测试卡组与好友对战；
    - `docker compose logs -f` 中不应再出现 `content mirror fetched ...` 或 `from upstream`；

@@ -6,11 +6,12 @@
 
 - **客户端支持“离线 / 在线”卡图资源切换**：管理器模式二新增“卡图资源”单选：
   `离线（局域网）` 使用私服的 `/cdn/ptcgl-locale/windows/manifest.json` 中文卡图镜像（配合离线资源包可完全断网）；
-  `在线（互联网）` 继续使用之前的 `https://p-locale.mivm.cn/windows/manifest.json`。切换会写入
+  `在线（互联网）` 使用 `https://p-locale.mivm.cn/windows/manifest.json` 在线卡图源。切换会写入
   `BepInEx\config\ptcgl.zh-cn.mod.cfg`，并保存到 `settings.ini` 的 `CardImageSource`。
 - 新增命令行：`--set-card-source <offline|online>`，`--install-private <servicesUrl> [offline|online]`；
   `--status` 输出 `CARD_IMAGE_SOURCE` 与 `ACTIVE_CARD_IMAGE_MANIFEST_URL`。
 - 保存服务器地址时，若当前为离线模式会同步更新局域网卡图清单地址；切换到“汉化 + 代理”官方模式时自动改回在线卡图源。
+- 调整管理器窗口与注释布局（窗口高度 798、提示文字改用 8.5pt 字号、加宽服务器/证书输入框），修复提示文字被按钮或边框遮挡的问题。
 
 ## v0.3.9 — 2026-12-17
 

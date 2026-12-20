@@ -80,7 +80,7 @@ PTCGL-ModDev/
   - 点 **一键安装：汉化 + 私服**：安装 / 更新 BepInEx、汉化插件、`LanBridge` 私服桥接，写入服务器地址并关闭代理；
   - **卡图资源切换**（模式二下方）：`离线（局域网）` 使用私服镜像
     `<服务器地址>/cdn/ptcgl-locale/windows/manifest.json`（配合离线资源包可完全断网）；
-    `在线（互联网）` 使用之前的 `https://p-locale.mivm.cn/windows/manifest.json`。点击单选即保存并写入
+    `在线（互联网）` 使用 `https://p-locale.mivm.cn/windows/manifest.json` 公共卡图源。点击单选即保存并写入
     `BepInEx/config/ptcgl.zh-cn.mod.cfg`，重启游戏后生效；命令行可用 `--set-card-source offline|online`
     或 `--install-private <url> [offline|online]`。服务端是否访问官方 CDN 由 NAS 的
     `PTCGL_LAN_UPSTREAM_CDN` 控制；
@@ -93,6 +93,8 @@ PTCGL-ModDev/
 配套服务端在 [ptcgl-lan-server/](ptcgl-lan-server/README.md)：一个 Docker 镜像
 `ghcr.io/hanlu1215/ptcgl-lan-server:latest`，根目录提供 [ptcgl-lan-server/docker-compose.yml](ptcgl-lan-server/docker-compose.yml)，
 `docker compose up -d` 即可部署；客户端模式二安装后填写该服务端地址即可注册 / 登录。
+完整从零部署（含离线资源包解压与客户端设置）见
+[ptcgl-lan-server/DEPLOY.md](ptcgl-lan-server/DEPLOY.md)。
 
 > **游戏本体更新注意**：私服对战、汉化插件与 `LanBridge` 按当前 Live 版本
 > `1.45.1.1340455` / Unity `6000.3.5f2` 适配，官方更新后不保证自动兼容。更新前的备份、

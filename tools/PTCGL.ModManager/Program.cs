@@ -194,7 +194,8 @@ namespace Ptcgl.ModManager
         {
             Text = "PTCGL 客户端管理器 v" + ModManagerCore.ClientVersion;
             Font = new Font("Microsoft YaHei UI", 9.5f);
-            ClientSize = new Size(920, 758);
+            var noteFont = new Font("Microsoft YaHei UI", 8.5f);
+            ClientSize = new Size(920, 798);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
@@ -237,7 +238,7 @@ namespace Ptcgl.ModManager
             {
                 Text = "模式一：汉化 + 代理（连接官方服务器）",
                 Location = new Point(20, 244),
-                Size = new Size(432, 252)
+                Size = new Size(432, 292)
             };
             Controls.Add(mode1);
 
@@ -251,17 +252,18 @@ namespace Ptcgl.ModManager
 
             mode1.Controls.Add(new Label
             {
-                Text = "代理只作用于游戏进程，留空 = 关闭代理；多个域名用逗号分隔。\r\n例：http://127.0.0.1:7890　·　cdn.studio-prod.pokemon.com",
-                Location = new Point(88, 112),
-                Size = new Size(328, 34),
+                Text = "代理仅作用于游戏进程，留空 = 关闭代理；多个域名用逗号分隔。\r\n例：http://127.0.0.1:7890　·　cdn.studio-prod.pokemon.com",
+                Location = new Point(16, 112),
+                Size = new Size(408, 40),
+                Font = noteFont,
                 ForeColor = Color.DimGray
             });
 
-            _btnInstallLocal = MakePrimaryButton(mode1, "一键安装：汉化 + 代理", new Point(16, 150), new Size(192, 40), delegate
+            _btnInstallLocal = MakePrimaryButton(mode1, "一键安装：汉化 + 代理", new Point(16, 160), new Size(192, 40), delegate
             {
                 RunAction(delegate { return _core.InstallLocalizationProxy(_txtProxy.Text, _txtNoProxy.Text); }, "一键安装：汉化 + 代理", true);
             });
-            _btnUninstallLocal = MakeButton(mode1, "一键卸载", new Point(216, 150), new Size(192, 40), delegate
+            _btnUninstallLocal = MakeButton(mode1, "一键卸载", new Point(216, 160), new Size(192, 40), delegate
             {
                 ConfirmRun(
                     "将卸载“汉化 + 代理”模式：\r\n" +
@@ -271,15 +273,16 @@ namespace Ptcgl.ModManager
                     delegate { return _core.UninstallLocalizationProxy(); },
                     "一键卸载：汉化 + 代理");
             });
-            _btnSaveProxy = MakeButton(mode1, "仅保存代理设置", new Point(16, 200), new Size(124, 28), delegate
+            _btnSaveProxy = MakeButton(mode1, "仅保存代理设置", new Point(16, 212), new Size(124, 28), delegate
             {
                 RunAction(delegate { return _core.SaveProxySettings(_txtProxy.Text, _txtNoProxy.Text); }, "保存代理设置", true);
             });
             mode1.Controls.Add(new Label
             {
                 Text = "安装时会自动移除私服桥接组件。\r\n卸载前请先关闭游戏。",
-                Location = new Point(150, 198),
+                Location = new Point(150, 210),
                 Size = new Size(266, 38),
+                Font = noteFont,
                 ForeColor = Color.DimGray
             });
 
@@ -288,14 +291,14 @@ namespace Ptcgl.ModManager
             {
                 Text = "模式二：汉化 + 自建私服（Docker 服务端）",
                 Location = new Point(466, 244),
-                Size = new Size(434, 252)
+                Size = new Size(434, 292)
             };
             Controls.Add(mode2);
 
             mode2.Controls.Add(new Label { Text = "服务器地址：", Location = new Point(16, 54), AutoSize = true });
-            _txtServer = new TextBox { Location = new Point(100, 50), Size = new Size(226, 26) };
+            _txtServer = new TextBox { Location = new Point(96, 50), Size = new Size(248, 26), Font = new Font("Consolas", 8.25f) };
             mode2.Controls.Add(_txtServer);
-            _btnSaveServer = MakeButton(mode2, "保存地址", new Point(334, 48), new Size(84, 28), delegate
+            _btnSaveServer = MakeButton(mode2, "保存地址", new Point(348, 48), new Size(78, 28), delegate
             {
                 RunAction(delegate
                 {
@@ -333,12 +336,13 @@ namespace Ptcgl.ModManager
             mode2.Controls.Add(new Label
             {
                 Text = "例：https://172.25.5.156:19240/services.json\r\n先安装下方证书信任；局域网 IP 同样适用",
-                Location = new Point(100, 116),
-                Size = new Size(322, 34),
+                Location = new Point(16, 120),
+                Size = new Size(406, 36),
+                Font = noteFont,
                 ForeColor = Color.DimGray
             });
 
-            _btnInstallPrivate = MakePrimaryButton(mode2, "一键安装：汉化 + 私服", new Point(16, 150), new Size(192, 40), delegate
+            _btnInstallPrivate = MakePrimaryButton(mode2, "一键安装：汉化 + 私服", new Point(16, 162), new Size(192, 40), delegate
             {
                 RunAction(delegate
                 {
@@ -347,7 +351,7 @@ namespace Ptcgl.ModManager
                     return msg;
                 }, "一键安装：汉化 + 私服", true);
             });
-            _btnUninstallPrivate = MakeButton(mode2, "一键卸载", new Point(216, 150), new Size(192, 40), delegate
+            _btnUninstallPrivate = MakeButton(mode2, "一键卸载", new Point(216, 162), new Size(192, 40), delegate
             {
                 ConfirmRun(
                     "将卸载“汉化 + 自建私服”模式：\r\n" +
@@ -361,21 +365,21 @@ namespace Ptcgl.ModManager
             mode2.Controls.Add(new Label
             {
                 Text = "卡图资源：",
-                Location = new Point(16, 202),
+                Location = new Point(16, 215),
                 AutoSize = true,
                 ForeColor = Color.DimGray
             });
             _rbCardOffline = new RadioButton
             {
                 Text = "离线（局域网）",
-                Location = new Point(88, 198),
+                Location = new Point(88, 211),
                 Size = new Size(132, 24),
                 Checked = true
             };
             _rbCardOnline = new RadioButton
             {
                 Text = "在线（互联网）",
-                Location = new Point(222, 198),
+                Location = new Point(222, 211),
                 Size = new Size(132, 24)
             };
             _rbCardOffline.CheckedChanged += OnCardImageSourceChanged;
@@ -384,9 +388,10 @@ namespace Ptcgl.ModManager
             mode2.Controls.Add(_rbCardOnline);
             mode2.Controls.Add(new Label
             {
-                Text = "离线=私服 /cdn/ptcgl-locale 镜像；在线=之前的 p-locale 卡图资源；重启游戏生效。",
-                Location = new Point(16, 226),
-                Size = new Size(406, 20),
+                Text = "离线：局域网私服镜像；在线：互联网 p-locale 卡图；重启游戏生效。",
+                Location = new Point(16, 242),
+                Size = new Size(406, 34),
+                Font = noteFont,
                 ForeColor = Color.DimGray
             });
 
@@ -394,13 +399,13 @@ namespace Ptcgl.ModManager
             var certBox = new GroupBox
             {
                 Text = "HTTPS 证书（自签名 HTTPS 私服可选，HTTP 模式无需安装）",
-                Location = new Point(20, 506),
+                Location = new Point(20, 546),
                 Size = new Size(880, 94)
             };
             Controls.Add(certBox);
 
             certBox.Controls.Add(new Label { Text = "证书文件：", Location = new Point(16, 27), AutoSize = true });
-            _txtCert = new TextBox { Location = new Point(88, 23), Size = new Size(410, 26) };
+            _txtCert = new TextBox { Location = new Point(88, 23), Size = new Size(410, 26), Font = new Font("Consolas", 8.5f) };
             certBox.Controls.Add(_txtCert);
             _btnChooseCert = MakeButton(certBox, "选择证书...", new Point(508, 22), new Size(90, 28), delegate { ChooseCertFile(); });
             _btnInstallCert = MakeButton(certBox, "安装证书（信任）", new Point(606, 22), new Size(132, 28), delegate
@@ -431,7 +436,7 @@ namespace Ptcgl.ModManager
             certBox.Controls.Add(_lblCertStatus);
 
             // ---------------- actions ----------------
-            var actions = new GroupBox { Text = "操作", Location = new Point(20, 608), Size = new Size(880, 100) };
+            var actions = new GroupBox { Text = "操作", Location = new Point(20, 648), Size = new Size(880, 100) };
             Controls.Add(actions);
 
             _btnStartGame = MakePrimaryButton(actions, "启动游戏", new Point(16, 24), new Size(160, 42), delegate
@@ -453,16 +458,17 @@ namespace Ptcgl.ModManager
 
             actions.Controls.Add(new Label
             {
-                Text = "绿色便携：设置与备份均保存在 exe 同目录，不写注册表；切换模式或安装/卸载前请先关闭游戏。\r\n安装完成后直接启动游戏即可：模式一连接官方服务器，模式二连接下方保存的私服地址。",
-                Location = new Point(446, 24),
+                Text = "绿色便携：设置与备份均保存在 exe 同目录。\r\n切换模式 / 安装 / 卸载前请先关闭游戏。\r\n模式一连接官方服，模式二连接保存的私服。",
+                Location = new Point(446, 20),
                 Size = new Size(280, 58),
+                Font = noteFont,
                 ForeColor = Color.DimGray
             });
 
             // ---------------- bottom ----------------
             _lblMessage = new Label
             {
-                Location = new Point(20, 726),
+                Location = new Point(20, 766),
                 Size = new Size(786, 24),
                 ForeColor = Color.DimGray,
                 Text = "就绪",
@@ -470,7 +476,7 @@ namespace Ptcgl.ModManager
             };
             Controls.Add(_lblMessage);
 
-            _btnExit = MakeButton(this, "退出", new Point(820, 720), new Size(80, 30), delegate { Close(); });
+            _btnExit = MakeButton(this, "退出", new Point(820, 760), new Size(80, 30), delegate { Close(); });
         }
 
         private static Label AddRow(GroupBox box, string caption, int y, int valueWidth)
@@ -564,7 +570,9 @@ namespace Ptcgl.ModManager
 
                 var savedServer = string.IsNullOrWhiteSpace(st.ServerUrl) ? ModManagerCore.DefaultServerUrl : st.ServerUrl;
                 var cfgServer = string.IsNullOrWhiteSpace(st.ActiveServerUrl) ? "未写入" : st.ActiveServerUrl;
-                _lblServer.Text = "已保存：" + savedServer + "  ·  游戏内：" + cfgServer;
+                _lblServer.Text = string.Equals(savedServer, cfgServer, StringComparison.OrdinalIgnoreCase)
+                    ? "已保存：" + savedServer + "  ·  游戏内：一致"
+                    : "已保存：" + savedServer + "  ·  游戏内：" + cfgServer;
 
                 if (st.PayloadAvailable && st.PrivatePayloadAvailable)
                 {
