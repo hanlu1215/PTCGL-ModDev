@@ -408,7 +408,13 @@ rainier-data/
 
 ### 完全离线部署（本地资源包）
 
-离线资源包已生成在本机 `dist/ptcgl-offline-pack/`（压缩包 `dist/ptcgl-offline-pack.zip`），包含局域网对战所需的全部资源：
+离线资源包已生成在本机 `dist/ptcgl-offline-pack/`，并打包为两个便于上传的压缩包（两者都解压到同一个
+临时目录即可合并，合计约 4.2 GB）：
+- `dist/ptcgl-offline-pack-core.zip`（约 1.3 GB）：配置文档、`rainier-data`、`managed`、官方非卡牌资源与清单；
+- `dist/ptcgl-offline-pack-card-images.zip`（约 2.9 GB）：中文卡图镜像（31,696 个卡图包，已逐个校验 hash）；
+- `dist/ptcgl-offline-pack.sha256`：两个压缩包的 SHA-256 校验值。
+
+合并后的目录结构：
 
 ```text
 ptcgl-offline-pack/
@@ -430,9 +436,10 @@ ptcgl-offline-pack/
 
 #### 应用到 NAS
 
-1. 把 `dist/ptcgl-offline-pack.zip` 上传并解压到 NAS 临时目录（例如 `/tmp/ptcgl-offline-pack`），
-   同时把仓库最新的 `ptcgl-lan-server/docker-compose.yml` 和 `.env.example` 复制到 NAS 部署目录。
-2. 将资源合并到 deployment 目录（下面假设为 `/srv/ptcgl-lan-server`）。**不要删除已有的
+1. 把 `dist/ptcgl-offline-pack-core.zip` 和 `dist/ptcgl-offline-pack-card-images.zip` 上传并都解压到
+   NAS 临时目录（例如 `/tmp/ptcgl-offline-pack`），同时把仓库最新的
+   `ptcgl-lan-server/docker-compose.yml` 和 `.env.example` 复制到 NAS 部署目录。
+2. 将资源合并到部署目录（下面假设为 `/srv/ptcgl-lan-server`）。**不要删除已有的
    `data/accounts.json`、`data/players/`、`data/social.json` 等玩家数据**：
    ```bash
    DEPLOY=/srv/ptcgl-lan-server

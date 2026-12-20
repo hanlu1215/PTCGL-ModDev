@@ -20,6 +20,9 @@ BepInEx 与插件目录中，可随时卸载恢复原版。
    账号管理页面（修改用户名、昵称与重置其他账号密码）仅超级管理员可访问，需在 /admin/login 输入管理员账号与密码；
    管理员凭据可在服务端 docker-compose.yml 的 PTCGL_LAN_ADMIN_USERNAME / PTCGL_LAN_ADMIN_PASSWORD 中配置（留空使用镜像内置随机密码），
    明文不会随客户端分发。
+   完全离线（仅局域网）：服务端部署本地离线资源包并在 .env 设置 PTCGL_LAN_UPSTREAM_CDN=；
+   客户端在 BepInEx\config\ptcgl.zh-cn.mod.cfg 的 [CardImages] 把 CardImageManifestUrl 设为
+   https://<服务端地址>:19240/cdn/ptcgl-locale/windows/manifest.json（详见 ptcgl-lan-server/README.md）。
 5. 直接启动游戏 Pokemon TCG Live.exe（不要经由 Quaxly 启动器）。首次进入主菜单/卡组时会下载
    中文卡图资源包并缓存到 BepInEx\plugins\PTCGL.ChineseMod\cards-cache\，之后直接读缓存。
 
