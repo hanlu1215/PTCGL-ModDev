@@ -294,6 +294,97 @@ rainier-data/
 7. 活动关闭：新闻、赠礼、收件箱定时消息均为空；新账号的 `me6-expansionchallenge` 标记欢迎已读且
    初始赠礼已领取，不再弹出“接受礼物”活动窗口。
 
+## 游戏本体更新后的兼容性与处理
+
+> **结论：不保证 Live 游戏本体更新后还能直接正常对战。** 当前客户端桥接、汉化插件、服务端与
+> Quaxly.Party 对局引擎是按 **Pokémon TCG Live `1.45.1.1340455` / Unity `6000.3.5f2`** 适配的；
+> 项目无法控制官方更新，因此更新后需要按下面流程验证和处理，不能把“现在能玩”当作自动兼容承诺。
+
+### 更新后可能发生什么
+
+| 官方更新内容 | 可能的表现 | 处理方向 |
+| --- | --- | --- |
+| 仅新增卡牌 / 活动 / 文本 / 资源配置 | 能登录和进入主菜单，但新卡缺数据、部分内容英文、新文档缺失时可能卡加载 | 更新配置缓存、`rainier-data`，重新安装客户端插件 |
+| 小版本修复，账号 / STOMP / 对局协议未变 | 通常还能玩，但需重新验证登录、主菜单、库存、测试卡组和好友对战 | 按“更新后验证顺序”逐项确认 |
+| 改动 Unity / BepInEx / Harmony 注入点或程序集结构 | 汉化或 `LanBridge` 加载失败、游戏闪退、无法进入登录页或主菜单 | 用新版管理器重装；等待 / 重新构建客户端插件与 `LanBridge` |
+| 改动账号协议、STOMP/FlatBuffers 协议或路由接口 | 登录失败、主菜单报错、好友挑战提示“服务器出现意外错误” | 更新服务端镜像与客户端桥接，必要时用抓包定位新协议 |
+| 改动 `Managed` 程序集（`MatchLogic.dll` 等）或规则数据 | 对局引擎无法启动、规则错误、卡牌效果异常、对局卡死或断线恢复失败 | 重新导出 `./managed`，更新 Quaxly.Party 对局引擎与 `./rainier-data` |
+
+特别要注意：对局引擎会在容器内加载 `./managed` 中的游戏程序集，并读取 `./rainier-data` 的卡牌/规则数据。
+**`./managed`、`./rainier-data`、客户端游戏本体三者必须尽量保持同一版本**；把新版本 `Managed` 和旧版
+`rainier-data` 混用，轻则卡牌效果不对，重则对局直接报错或崩溃。
+
+### 更新前先备份（强烈建议）
+
+1. **游戏端**：更新前保留一份当前可用的游戏目录副本（至少包含 `Pokemon TCG Live.exe`、`Pokemon TCG Live_Data/`
+   和 `BepInEx/` 配置），以及当前可用的客户端压缩包；不要在唯一能正常对战的电脑上直接升级而不留退路。
+2. **服务端**：备份 NAS 部署目录的 `./data`（账号、卡组、玩家存档、配置缓存）、`./managed`、`./rainier-data`、
+   `docker-compose.yml` 和 `.env`。给当前可用镜像打一个本地备份标签，方便回退：
+   ```bash
+   docker tag ghcr.io/hanlu1215/ptcgl-lan-server:latest \
+     ghcr.io/hanlu1215/ptcgl-lan-server:backup-$(date +%Y%m%d)
+   ```
+   回退时在 `.env` 中设置 `PTCGL_LAN_IMAGE_TAG=backup-YYYYMMDD`，执行
+   `docker compose up -d --force-recreate`（不要再执行 `pull` 覆盖备份标签）。
+3. 有条件时先在另一台测试机 / 副本游戏目录验证新版本，确认好友对战与匹配能完整打一局后，再更新日常使用的目录。
+
+### 更新后验证顺序
+
+按顺序排查，尽量每次只改一个环节：
+
+1. **先确认官方客户端本身能启动**：在管理器点“彻底恢复官方原版”临时停用 BepInEx；如果官方原版都启动不了，
+   是游戏更新未完成或文件损坏，先在启动器/Steam 验证文件完整性，不要先怀疑私服。
+2. **重装客户端插件**：在管理器模式二点一次“一键安装：汉化 + 私服”，让新版游戏目录重新写入 BepInEx、汉化与
+   `LanBridge`。查看 `<游戏目录>\BepInEx\LogOutput.log` 是否有插件加载错误或 Harmony 补丁找不到目标方法。
+3. **登录与主菜单**：能进入 `/login` 并用账号登录；主菜单/卡组/库存不卡在“正在加载”。卡加载时看服务端日志里
+   客户端请求了哪些配置文档或 `/cdn/` 路径，必要时打开抓包：在 `.env` 或 compose 设置
+   `PTCGL_LAN_CAPTURE=1` 后重建容器，再访问 `/api/lan/debug/capture` 查看；排查完改回 `0`。
+4. **单机“测试卡组”与卡牌效果**：确认抽卡、出牌、特性、伤害与回合切换正常。若明显规则错误，优先检查
+   `./rainier-data` 和内置 `server/seed/game-data-base.json` 是否与新版 `MatchLogic.dll` 匹配。
+5. **好友对战与匹配**：两个账号发起好友挑战并接受，确认能正常开局、完成回合和退出；再看
+   `GET https://<服务器>:19240/api/lan/info` 是否返回 `"friendBattleAvailable": true`、
+   `/api/lan/debug/party` 是否 `available: true`，容器日志是否有
+   `[party] match host ready` 或 `[party] match host skipped`。如果 `/ws` 又出现在 `/api/lan/debug/stomp`
+   的 recent 中，说明 WebSocket 没进入对局引擎，通常是对局引擎启动失败或 `managed` / `rainier-data` 不匹配。
+
+### 确认不兼容时的处理步骤
+
+1. **更新服务端镜像（如果有新版本）**：先备份（见上），再在 NAS 部署目录执行：
+   ```bash
+   docker compose pull
+   docker compose up -d --force-recreate
+   ```
+   `./data` 中的账号、卡组与玩家资料会保留；升级日志用 `docker compose logs -f` 查看。
+2. **更新客户端侧插件与桥接**：
+   - 游戏本体更新后先重新执行管理器的“一键安装：汉化 + 私服”；若只是新版文本/卡名变化，汉化缺译会回退英文，
+     通常不影响登录和对战；
+   - 若 BepInEx 或 `LanBridge` 因新版 Unity / 程序集变化无法加载，需重新构建客户端组件后再打包：
+     ```powershell
+     powershell -ExecutionPolicy Bypass -File scripts\build.ps1
+     powershell -ExecutionPolicy Bypass -File ptcgl-lan-server\client\build-lanbridge.ps1
+     powershell -ExecutionPolicy Bypass -File scripts\package-release.ps1
+     ```
+     若官方改动过大，只能等待 BepInEx / 本项目适配新版本。
+3. **重新导出 `./managed`**：从更新后的游戏目录
+   `Pokemon TCG Live_Data/Managed/` 取程序集，按原布局更新到 NAS 的 `./managed/`（压缩包根目录直接是
+   `MatchLogic.dll` 等 DLL，不要多套一层目录），然后重建容器。更换后建议备份并删除
+   `./data/party/card-index.bin`，让对局引擎重新建立卡牌索引。
+4. **更新 Quaxly.Party 对局引擎**：如果新版本 `MatchLogic.dll` 与当前内置的 Quaxly.Party 不兼容
+   （日志报加载/反射/类型错误，或对局开始即崩溃），需要更新 `ptcgl-lan-server/party/` 下的 Quaxly.Party
+   构建（上游与当前适配提交见 `party/README.md`），重新打包镜像后再试。若上游尚未适配，回退游戏版本通常比强行混用更可靠。
+5. **重新抓取 `./rainier-data`**：新系列或规则变动需要用 Quaxly 的 `Rainier.Fetcher` 登录官方账号重新抓取
+   `card-carddefinitions` 与 `game-data`，替换 NAS 的 `./rainier-data/` 并重建容器。没有该目录时只能回退到简化合成模式，
+   不能代表完整规则。
+6. **刷新配置缓存与 CDN 缓存**：
+   - `./data/config-cache/` 是持久化目录，拉取新镜像不会自动覆盖已有缓存；如果新版客户端需要新系列 / 新规则配置文档，
+     把旧缓存改名备份后启动包含新种子的镜像，让服务端重新解压 `server/seed/config-cache.tar.gz`，或把官方客户端
+     新生成的 `config-cache` 内容同步过去；
+   - `./data/content/` 是 `/cdn/` 资源镜像缓存。在线时未知资源会尝试从 `upstreamCdn` 拉取并缓存；如需强制刷新可备份后
+     清理对应文件，完全离线部署则需要更新镜像内的 `server/seed/` 或手动补充缓存；
+   - 不要为了清缓存删除 `./data/accounts.json` 和 `./data/players/`，否则会丢失账号与玩家存档。
+7. **暂时无法适配时**：优先保留旧版游戏目录 + 旧 `./managed` + 旧 `./rainier-data` + 旧镜像标签，使用备份版本继续局域网对战；
+   等新版客户端/桥接/对局引擎适配后再切回新版本。
+
 ## 配置项（`config.json`）
 
 | 键 | 默认 | 说明 |

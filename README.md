@@ -88,6 +88,11 @@ PTCGL-ModDev/
 `ghcr.io/hanlu1215/ptcgl-lan-server:latest`，根目录提供 [ptcgl-lan-server/docker-compose.yml](ptcgl-lan-server/docker-compose.yml)，
 `docker compose up -d` 即可部署；客户端模式二安装后填写该服务端地址即可注册 / 登录。
 
+> **游戏本体更新注意**：私服对战、汉化插件与 `LanBridge` 按当前 Live 版本
+> `1.45.1.1340455` / Unity `6000.3.5f2` 适配，官方更新后不保证自动兼容。更新前的备份、
+> 兼容性判断和处理步骤见
+> [ptcgl-lan-server/README.md · 游戏本体更新后的兼容性与处理](ptcgl-lan-server/README.md#游戏本体更新后的兼容性与处理)。
+
 ## 快速开始
 
 前置：Windows 10/11 x64、已安装 Pokémon TCG Live（默认位于
