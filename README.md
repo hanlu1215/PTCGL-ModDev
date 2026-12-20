@@ -65,7 +65,7 @@ PTCGL-ModDev/
 
 ## 统一客户端管理器（两种模式，均可一键安装 / 卸载）
 
-客户端只分发一个绿色压缩包 `dist/PTCGL.Client-0.4.0.zip`（解压即用，不写注册表，设置与备份都在 exe 同目录）。
+客户端只分发一个绿色压缩包 `dist/PTCGL.Client-0.5.0.zip`（解压即用，不写注册表，设置与备份都在 exe 同目录）。
 双击解压目录中的 `PTCGL.ClientManager.exe`（或 `启动客户端管理器.cmd`）打开管理器：
 
 - **状态区**：游戏目录、游戏进程、已安装组件（BepInEx / 汉化 / 私服桥接）、当前模式、已保存代理与服务器地址；可“选择目录”手动指定游戏。
@@ -78,10 +78,16 @@ PTCGL-ModDev/
   - 在服务器地址填入默认的 `http://192.168.100.107:19240/services.json`或 `https://<NAS-IP>:8443/services.json`（NAS），
     点 **保存地址**（保存到 exe 同目录 `settings.ini`，并写入 `BepInEx/config/ptcgl.lan.bridge.cfg`）；
   - 点 **一键安装：汉化 + 私服**：安装 / 更新 BepInEx、汉化插件、`LanBridge` 私服桥接，写入服务器地址并关闭代理；
+  - **卡图资源切换**（模式二下方）：`离线（局域网）` 使用私服镜像
+    `<服务器地址>/cdn/ptcgl-locale/windows/manifest.json`（配合离线资源包可完全断网）；
+    `在线（互联网）` 使用之前的 `https://p-locale.mivm.cn/windows/manifest.json`。点击单选即保存并写入
+    `BepInEx/config/ptcgl.zh-cn.mod.cfg`，重启游戏后生效；命令行可用 `--set-card-source offline|online`
+    或 `--install-private <url> [offline|online]`。服务端是否访问官方 CDN 由 NAS 的
+    `PTCGL_LAN_UPSTREAM_CDN` 控制；
   - 点 **一键卸载**：移除私服桥接、汉化插件与配置，若没有其他 BepInEx 插件则同时移除管理器安装的 BepInEx；
   - 支持“默认服务器”“检测连接”“打开注册 / 登录页”。
 - **操作区**：启动游戏、打开 BepInEx 日志、刷新状态、彻底恢复官方原版（清理全部 BepInEx 文件与插件，不删游戏本体）。
-- 命令行：`PTCGL.ClientManager.exe --status | --install-localization | --uninstall-localization | --install-private <url> | --uninstall-private | --set-proxy <url> <noProxy> | --set-server <url> | --restore-official | --launch`。
+- 命令行：`PTCGL.ClientManager.exe --status | --install-localization | --uninstall-localization | --install-private <url> [offline|online] | --uninstall-private | --set-proxy <url> <noProxy> | --set-server <url> | --set-card-source <offline|online> | --restore-official | --launch`。
   旧别名 `--install` / `--uninstall` 等价于模式一。
 
 配套服务端在 [ptcgl-lan-server/](ptcgl-lan-server/README.md)：一个 Docker 镜像
@@ -130,10 +136,10 @@ CardImageManifestUrl = https://p-locale.mivm.cn/windows/manifest.json
 powershell -ExecutionPolicy Bypass -File scripts\package-release.ps1
 ```
 
-生成 `dist\PTCGL.Client-<版本>\` 与 `dist\PTCGL.Client-<版本>.zip`（含 `.sha256`），当前为 `dist\PTCGL.Client-0.4.0.zip`：
+生成 `dist\PTCGL.Client-<版本>\` 与 `dist\PTCGL.Client-<版本>.zip`（含 `.sha256`），当前为 `dist\PTCGL.Client-0.5.0.zip`：
 
 ```text
-PTCGL.Client-0.4.0/
+PTCGL.Client-0.5.0/
 ├── PTCGL.ClientManager.exe     # 无需 .NET SDK；Win10/11 自带 .NET Framework 4.x
 ├── 启动客户端管理器.cmd
 ├── payload/

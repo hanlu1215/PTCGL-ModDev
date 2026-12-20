@@ -65,7 +65,8 @@ namespace Ptcgl.ModManager
                     case "--install-private":
                         {
                             var url = args.Length > 1 ? args[1] : core.ServerUrl;
-                            Console.WriteLine(core.InstallPrivateServer(url));
+                            var cardSource = args.Length > 2 ? args[2] : null;
+                            Console.WriteLine(core.InstallPrivateServer(url, cardSource));
                             return 0;
                         }
                     case "--uninstall-private":
@@ -76,6 +77,9 @@ namespace Ptcgl.ModManager
                         return 0;
                     case "--set-server":
                         Console.WriteLine(core.SaveServerUrl(args.Length > 1 ? args[1] : ""));
+                        return 0;
+                    case "--set-card-source":
+                        Console.WriteLine(core.SaveCardImageSource(args.Length > 1 ? args[1] : "offline"));
                         return 0;
                     case "--install-cert":
                         Console.WriteLine(args.Length > 1 ? core.InstallCertificate(args[1]) : core.InstallCertificate());
@@ -95,10 +99,12 @@ namespace Ptcgl.ModManager
                         Console.WriteLine("  --status                                    显示当前安装状态");
                         Console.WriteLine("  --install-localization [proxy] [noProxy]    一键安装：汉化 + 代理");
                         Console.WriteLine("  --uninstall-localization                    一键卸载：汉化 + 代理");
-                        Console.WriteLine("  --install-private <servicesUrl>             一键安装：汉化 + 自建私服");
+                        Console.WriteLine("  --install-private <servicesUrl> [offline|online]");
+                        Console.WriteLine("                                               一键安装：汉化 + 自建私服（可选卡图源：局域网离线/在线 p-locale）");
                         Console.WriteLine("  --uninstall-private                         一键卸载：汉化 + 自建私服");
                         Console.WriteLine("  --set-proxy <url> <noProxy>                 保存代理设置");
                         Console.WriteLine("  --set-server <servicesUrl>                  保存私服地址");
+                        Console.WriteLine("  --set-card-source <offline|online>          切换私服中文卡图来源（局域网镜像 / p-locale 在线）");
                         Console.WriteLine("  --install-cert [certPath]                   安装 HTTPS 证书到本机受信任根（需 UAC）");
                         Console.WriteLine("  --uninstall-cert [certPath]                 卸载已安装的 HTTPS 证书（需 UAC）");
                         Console.WriteLine("  --restore-official                          彻底恢复官方原版");
@@ -135,6 +141,8 @@ namespace Ptcgl.ModManager
             Console.WriteLine("NO_PROXY=" + (st.NoProxy ?? ""));
             Console.WriteLine("SERVER_URL=" + (st.ServerUrl ?? ""));
             Console.WriteLine("ACTIVE_SERVER_URL=" + (st.ActiveServerUrl ?? ""));
+            Console.WriteLine("CARD_IMAGE_SOURCE=" + (st.CardImageSource ?? ""));
+            Console.WriteLine("ACTIVE_CARD_IMAGE_MANIFEST_URL=" + (st.ActiveCardImageManifestUrl ?? ""));
             Console.WriteLine("PAYLOAD_AVAILABLE=" + st.PayloadAvailable);
             Console.WriteLine("PRIVATE_PAYLOAD_AVAILABLE=" + st.PrivatePayloadAvailable);
             Console.WriteLine("TRANSLATION_VERSION=" + (st.TranslationVersion ?? ""));
@@ -158,7 +166,9 @@ namespace Ptcgl.ModManager
         private Button _btnInstallPrivate, _btnUninstallPrivate;
         private Button _btnChooseCert, _btnInstallCert, _btnUninstallCert;
         private Button _btnStartGame, _btnOpenLog, _btnRefresh, _btnCleanOfficial, _btnExit;
+        private RadioButton _rbCardOffline, _rbCardOnline;
         private bool _initializedInputs;
+        private bool _updatingCardSource;
 
         public MainForm(ModManagerCore core)
         {
@@ -350,9 +360,33 @@ namespace Ptcgl.ModManager
             });
             mode2.Controls.Add(new Label
             {
-                Text = "服务器地址保存在 exe 同目录 settings.ini。\r\n安装/保存时会关闭代理并自动配置 HTTP 本机回环转发。",
-                Location = new Point(150, 198),
-                Size = new Size(276, 38),
+                Text = "卡图资源：",
+                Location = new Point(16, 202),
+                AutoSize = true,
+                ForeColor = Color.DimGray
+            });
+            _rbCardOffline = new RadioButton
+            {
+                Text = "离线（局域网）",
+                Location = new Point(88, 198),
+                Size = new Size(132, 24),
+                Checked = true
+            };
+            _rbCardOnline = new RadioButton
+            {
+                Text = "在线（互联网）",
+                Location = new Point(222, 198),
+                Size = new Size(132, 24)
+            };
+            _rbCardOffline.CheckedChanged += OnCardImageSourceChanged;
+            _rbCardOnline.CheckedChanged += OnCardImageSourceChanged;
+            mode2.Controls.Add(_rbCardOffline);
+            mode2.Controls.Add(_rbCardOnline);
+            mode2.Controls.Add(new Label
+            {
+                Text = "离线=私服 /cdn/ptcgl-locale 镜像；在线=之前的 p-locale 卡图资源；重启游戏生效。",
+                Location = new Point(16, 226),
+                Size = new Size(406, 20),
                 ForeColor = Color.DimGray
             });
 
@@ -551,6 +585,12 @@ namespace Ptcgl.ModManager
                     _initializedInputs = true;
                 }
 
+                _updatingCardSource = true;
+                var offlineSource = string.Equals(st.CardImageSource, ModManagerCore.CardImageSourceOffline, StringComparison.OrdinalIgnoreCase);
+                _rbCardOffline.Checked = offlineSource;
+                _rbCardOnline.Checked = !offlineSource;
+                _updatingCardSource = false;
+
                 bool canOperate = st.GameFound && !st.GameRunning;
                 _btnChooseDir.Enabled = true;
                 _btnOpenDir.Enabled = st.GameFound;
@@ -563,6 +603,8 @@ namespace Ptcgl.ModManager
                 _btnOpenLogin.Enabled = true;
                 _btnInstallPrivate.Enabled = canOperate && st.PrivatePayloadAvailable;
                 _btnUninstallPrivate.Enabled = canOperate;
+                _rbCardOffline.Enabled = !st.GameRunning;
+                _rbCardOnline.Enabled = !st.GameRunning;
                 _btnStartGame.Enabled = canOperate;
                 _btnOpenLog.Enabled = st.GameFound;
                 _btnCleanOfficial.Enabled = canOperate && (st.BepInExInstalled || st.PluginInstalled || st.BridgeInstalled || st.InjectionEnabled || st.InjectionDisabled);
@@ -596,6 +638,18 @@ namespace Ptcgl.ModManager
                 _lblMessage.Text = "读取状态失败：" + ex.Message;
                 _lblMessage.ForeColor = Color.Firebrick;
             }
+        }
+
+        private void OnCardImageSourceChanged(object sender, EventArgs e)
+        {
+            if (_updatingCardSource || !_initializedInputs) return;
+            bool offline;
+            if (_rbCardOffline.Checked) offline = true;
+            else if (_rbCardOnline.Checked) offline = false;
+            else return;
+            var wanted = offline ? ModManagerCore.CardImageSourceOffline : ModManagerCore.CardImageSourceOnline;
+            if (string.Equals(_core.CardImageSource, wanted, StringComparison.OrdinalIgnoreCase)) return;
+            RunAction(delegate { return _core.SaveCardImageSource(offline); }, "切换卡图资源模式", true);
         }
 
         private void ChooseCertFile()

@@ -9,7 +9,7 @@
 
 ## 2. 客户端管理器（推荐日常使用）
 
-解压唯一的绿色客户端 `dist\PTCGL.Client-0.4.0.zip` 后，双击 `PTCGL.ClientManager.exe` 或 `启动客户端管理器.cmd`，无需手改文件。
+解压唯一的绿色客户端 `dist\PTCGL.Client-0.5.0.zip` 后，双击 `PTCGL.ClientManager.exe` 或 `启动客户端管理器.cmd`，无需手改文件。
 客户端有两种互斥模式，均可一键安装、一键卸载：
 
 | 模式 | 一键安装 | 一键卸载 |

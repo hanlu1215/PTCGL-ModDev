@@ -3,7 +3,7 @@
 面向 **Pokémon TCG Live** 的局域网社区服务器项目，独立于主汉化 Mod，放在本目录中。
 
 > **交付形态**：一个 Docker 服务端（镜像 `ghcr.io/hanlu1215/ptcgl-lan-server:latest`，根目录提供 `docker-compose.yml`）
-> + 一个 Windows 绿色客户端压缩包 `dist/PTCGL.Client-0.4.0.zip`（同一管理器内含“仅汉化 + 代理”与“汉化 + 自建私服”两种模式，
+> + 一个 Windows 绿色客户端压缩包 `dist/PTCGL.Client-0.5.0.zip`（同一管理器内含“仅汉化 + 代理”与“汉化 + 自建私服”两种模式，
 > 均可一键安装 / 一键卸载，私服地址可在管理器中修改并保存）。
 
 > **当前状态（Phase 2 可用版，2026-12-20）**：客户端已能完整注册 / 登录并进入游戏主界面、组卡与浏览卡牌：
@@ -165,11 +165,11 @@ ports:
 
 ## 客户端安装（Windows）：一个绿色压缩包，两种模式
 
-客户端只分发一个绿色压缩包 `dist/PTCGL.Client-0.4.0.zip`（解压即用，不写注册表，设置与备份均在 exe 同目录）。
+客户端只分发一个绿色压缩包 `dist/PTCGL.Client-0.5.0.zip`（解压即用，不写注册表，设置与备份均在 exe 同目录）。
 不需要单独运行安装程序；压缩包内含统一的管理器 `PTCGL.ClientManager.exe`、BepInEx、汉化插件和私服桥接插件。
 
 ```text
-PTCGL.Client-0.4.0/
+PTCGL.Client-0.5.0/
 ├── PTCGL.ClientManager.exe      # 图形界面 + 命令行
 ├── 启动客户端管理器.cmd
 └── payload/
@@ -181,7 +181,7 @@ PTCGL.Client-0.4.0/
 
 ### 使用管理器（推荐）
 
-1. 解压 `PTCGL.Client-0.4.0.zip` 到任意目录，关闭 Pokemon TCG Live；
+1. 解压 `PTCGL.Client-0.5.0.zip` 到任意目录，关闭 Pokemon TCG Live；
 2. 双击 `PTCGL.ClientManager.exe`（或 `启动客户端管理器.cmd`）。管理器会自动定位游戏目录，找不到时点“选择目录”；
 3. 按需选择下面两种模式之一，点对应的 **一键安装**：
    - **模式一：仅汉化 + 代理**：填写代理地址 / 绕过域名，点“一键安装：汉化 + 代理”。游戏连接**官方服务器**并可走代理，
@@ -459,17 +459,25 @@ ptcgl-offline-pack/
    ```bash
    docker compose up -d --force-recreate
    ```
-4. 在每台 Windows 客户端设置离线中文卡图镜像：编辑
-   `<游戏目录>\BepInEx\config\ptcgl.zh-cn.mod.cfg`，把 `[CardImages]` 改为：
-   ```ini
-   [CardImages]
-   EnableCardImageLocalization = true
-   CardImageManifestUrl = https://172.25.5.156:19240/cdn/ptcgl-locale/windows/manifest.json
-   ```
-   如果服务端使用其他局域网地址，把域名/IP 换成实际地址（例如
-   `https://192.168.100.107:19240/cdn/ptcgl-locale/windows/manifest.json`）。保存后重启游戏。
-   离线包的中文卡图覆盖全部 31,696 个卡图包；请保持 `EnableCardImageLocalization = true` 并指向本机
-   NAS 清单，否则客户端会回退请求官方英文卡包，而离线包不含官方英文卡包，可能出现卡面缺失。
+4. 在每台 Windows 客户端设置卡图资源来源：
+   - **新版客户端管理器 0.5.0（推荐）**：解压 `dist/PTCGL.Client-0.5.0.zip`，在模式二下方把“卡图资源”选为
+     `离线（局域网）`（写入 `<服务器地址>/cdn/ptcgl-locale/windows/manifest.json`）或 `在线（互联网）`
+     （使用之前的 `https://p-locale.mivm.cn/windows/manifest.json`），点击后保存到
+     `BepInEx\config\ptcgl.zh-cn.mod.cfg`，重启游戏生效。命令行等价：
+     `PTCGL.ClientManager.exe --set-card-source offline` / `--set-card-source online`，或
+     `--install-private <servicesUrl> offline|online`。切换前请先关闭游戏。
+   - **旧版客户端或手动设置**：编辑 `<游戏目录>\BepInEx\config\ptcgl.zh-cn.mod.cfg`，把 `[CardImages]` 改为：
+     ```ini
+     [CardImages]
+     EnableCardImageLocalization = true
+     CardImageManifestUrl = https://172.25.5.156:19240/cdn/ptcgl-locale/windows/manifest.json
+     ```
+     如果服务端使用其他局域网地址，把域名/IP 换成实际地址（例如
+     `https://192.168.100.107:19240/cdn/ptcgl-locale/windows/manifest.json`）。保存后重启游戏。
+
+   离线包的中文卡图覆盖全部 31,696 个卡图包；使用离线模式时请保持 `EnableCardImageLocalization = true`
+   并指向本机 NAS 清单，否则客户端会回退请求官方英文卡包，而离线包不含官方英文卡包，可能出现卡面缺失。
+   “在线（互联网）”模式适合电脑能联网时沿用之前的 p-locale 中文卡图源。
 5. 断开 NAS 和客户端的外网后验证：
    - 客户端能注册 / 登录、进入主菜单、组卡、进入测试卡组与好友对战；
    - `docker compose logs -f` 中不应再出现 `content mirror fetched ...` 或 `from upstream`；

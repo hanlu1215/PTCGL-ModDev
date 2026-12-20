@@ -29,6 +29,8 @@ namespace Ptcgl.ModManager
         public string NoProxy;
         public string ServerUrl;
         public string ActiveServerUrl;
+        public string CardImageSource;
+        public string ActiveCardImageManifestUrl;
         public string TranslationVersion;
         public string StateText;
         public string CertPath;
@@ -48,7 +50,7 @@ namespace Ptcgl.ModManager
     /// </summary>
     public sealed class ModManagerCore
     {
-        public const string ClientVersion = "0.4.0";
+        public const string ClientVersion = "0.5.0";
         public const string GameProcessName = "Pokemon TCG Live";
         public const string PluginFolderName = "PTCGL.ChineseMod";
         public const string BridgeFolderName = "LanBridge";
@@ -63,6 +65,13 @@ namespace Ptcgl.ModManager
         public const string DefaultNoProxy = "cdn.studio-prod.pokemon.com";
         public const string DefaultServerUrl = "https://172.25.5.156:19240/services.json";
         public const string LegacyDefaultServerUrl = "http://127.0.0.1:18080/services.json";
+        public const string CardImageSourceOffline = "offline";
+        public const string CardImageSourceOnline = "online";
+        public const string DefaultOnlineCardImageManifestUrl = "https://p-locale.mivm.cn/windows/manifest.json";
+        public const string OfflineCardImageManifestPath = "/cdn/ptcgl-locale/windows/manifest.json";
+        private const string CardImagesSectionHeader =
+            "## Settings file for plugin PTCGL Simplified Chinese Mod\r\n" +
+            "## Plugin GUID: ptcgl.zh-cn.mod\r\n\r\n";
 
         private const string DefaultZhConfig =
             "[General]\r\n" +
@@ -71,7 +80,7 @@ namespace Ptcgl.ModManager
             "\r\n" +
             "[CardImages]\r\n" +
             "EnableCardImageLocalization = true\r\n" +
-            "CardImageManifestUrl = https://p-locale.mivm.cn/windows/manifest.json\r\n";
+            "CardImageManifestUrl = " + DefaultOnlineCardImageManifestUrl + "\r\n";
 
         public string RepoRoot { get; private set; }
 
@@ -206,6 +215,7 @@ namespace Ptcgl.ModManager
         public string GameDirOverride = "";
         public string CertPath = "";
         public string CertThumbprint = "";
+        public string CardImageSource = CardImageSourceOffline;
 
         public ModManagerCore(string repoRoot)
         {
@@ -222,6 +232,7 @@ namespace Ptcgl.ModManager
                 ProxyUrl = DefaultProxyUrl;
                 NoProxy = DefaultNoProxy;
                 ServerUrl = DefaultServerUrl;
+                CardImageSource = CardImageSourceOffline;
                 var gameDir = FindGameDir();
                 if (gameDir != null)
                 {
@@ -229,6 +240,10 @@ namespace Ptcgl.ModManager
                     string v;
                     if (TryGetIni(cfg, "Network", "ProxyUrl", out v) && !string.IsNullOrWhiteSpace(v)) ProxyUrl = v.Trim();
                     if (TryGetIni(cfg, "Network", "NoProxy", out v) && !string.IsNullOrWhiteSpace(v)) NoProxy = v.Trim();
+                    if (TryGetIni(cfg, "CardImages", "CardImageManifestUrl", out v) && !string.IsNullOrWhiteSpace(v))
+                    {
+                        CardImageSource = InferCardImageSource(v, CardImageSourceOffline);
+                    }
                     var active = ReadIniValue(ConfigPath(gameDir), "Lan", "ServicesUrl");
                     if (!string.IsNullOrWhiteSpace(active)) ServerUrl = active.Trim();
                 }
@@ -241,12 +256,71 @@ namespace Ptcgl.ModManager
             if (CertPath == null) CertPath = "";
             if (CertThumbprint == null) CertThumbprint = "";
             if (string.IsNullOrWhiteSpace(ServerUrl)) ServerUrl = DefaultServerUrl;
+            if (!IsValidCardImageSource(CardImageSource))
+            {
+                var gameDir = FindGameDir();
+                string currentManifest = null;
+                if (gameDir != null)
+                {
+                    var cfg = ReadConfig(gameDir);
+                    TryGetIni(cfg, "CardImages", "CardImageManifestUrl", out currentManifest);
+                }
+                CardImageSource = InferCardImageSource(currentManifest, CardImageSourceOffline);
+                SaveSettings();
+            }
+            else
+            {
+                CardImageSource = NormalizeCardImageSource(CardImageSource);
+            }
             // Migrate the old built-in default saved by earlier client builds.
             if (string.Equals(ServerUrl, LegacyDefaultServerUrl, StringComparison.OrdinalIgnoreCase))
             {
                 ServerUrl = DefaultServerUrl;
                 SaveSettings();
             }
+        }
+
+        public static bool IsOfflineCardImageManifestUrl(string url)
+        {
+            return !string.IsNullOrWhiteSpace(url) &&
+                   url.IndexOf(OfflineCardImageManifestPath, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static string InferCardImageSource(string manifestUrl, string fallback)
+        {
+            if (string.IsNullOrWhiteSpace(manifestUrl)) return fallback;
+            return IsOfflineCardImageManifestUrl(manifestUrl) ? CardImageSourceOffline : CardImageSourceOnline;
+        }
+
+        public static bool IsValidCardImageSource(string source)
+        {
+            return string.Equals(source, CardImageSourceOffline, StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(source, CardImageSourceOnline, StringComparison.OrdinalIgnoreCase);
+        }
+
+        public static string NormalizeCardImageSource(string input)
+        {
+            var s = (input ?? "").Trim().ToLowerInvariant();
+            if (s == "offline" || s == "lan" || s == "local" || s == "局域网" || s == "离线") return CardImageSourceOffline;
+            if (s == "online" || s == "internet" || s == "p-locale" || s == "互联网" || s == "在线") return CardImageSourceOnline;
+            throw new InvalidOperationException("卡图资源模式只支持 offline（局域网离线镜像）或 online（p-locale 在线资源）。");
+        }
+
+        public static string GetOfflineCardImageManifestUrl(string serverUrl)
+        {
+            var url = NormalizeServerUrl(serverUrl);
+            var baseUrl = url.Substring(0, url.Length - "/services.json".Length);
+            string loopbackUrl;
+            var gameBase = GameServicesUrlFor(baseUrl, out loopbackUrl);
+            if (loopbackUrl != null) return loopbackUrl.TrimEnd('/') + OfflineCardImageManifestPath;
+            return gameBase.TrimEnd('/') + OfflineCardImageManifestPath;
+        }
+
+        private string CardImageManifestUrlForSource()
+        {
+            return string.Equals(CardImageSource, CardImageSourceOffline, StringComparison.OrdinalIgnoreCase)
+                ? GetOfflineCardImageManifestUrl(ServerUrl)
+                : DefaultOnlineCardImageManifestUrl;
         }
 
         public static string FindRepoRootFrom(string exeDir)
@@ -277,6 +351,7 @@ namespace Ptcgl.ModManager
             GameDirOverride = "";
             CertPath = "";
             CertThumbprint = "";
+            CardImageSource = "";
             try
             {
                 if (!File.Exists(SettingsFile)) return;
@@ -292,6 +367,7 @@ namespace Ptcgl.ModManager
                     else if (string.Equals(k, "GameDir", StringComparison.OrdinalIgnoreCase)) GameDirOverride = v;
                     else if (string.Equals(k, "CertPath", StringComparison.OrdinalIgnoreCase)) CertPath = v;
                     else if (string.Equals(k, "CertThumbprint", StringComparison.OrdinalIgnoreCase)) CertThumbprint = v;
+                    else if (string.Equals(k, "CardImageSource", StringComparison.OrdinalIgnoreCase)) CardImageSource = v;
                 }
             }
             catch { }
@@ -309,6 +385,7 @@ namespace Ptcgl.ModManager
                 sb.AppendLine("GameDir=" + (GameDirOverride ?? ""));
                 sb.AppendLine("CertPath=" + (CertPath ?? ""));
                 sb.AppendLine("CertThumbprint=" + (CertThumbprint ?? ""));
+                sb.AppendLine("CardImageSource=" + (CardImageSource ?? ""));
                 File.WriteAllText(SettingsFile, sb.ToString(), new UTF8Encoding(false));
             }
             catch { }
@@ -498,12 +575,23 @@ namespace Ptcgl.ModManager
 
         public void WriteConfig(string gameDir, bool uiEnabled, bool cardEnabled, string proxyUrl, string noProxy)
         {
+            WriteConfig(gameDir, uiEnabled, cardEnabled, proxyUrl, noProxy, null);
+        }
+
+        public void WriteConfig(string gameDir, bool uiEnabled, bool cardEnabled, string proxyUrl, string noProxy, string cardImageManifestUrl)
+        {
             var path = ConfigPath(gameDir);
             var cfg = ReadConfig(gameDir);
             if (!cfg.ContainsKey("CardImages"))
             {
                 SetIni(cfg, "CardImages", "EnableCardImageLocalization", "true");
-                SetIni(cfg, "CardImages", "CardImageManifestUrl", "https://p-locale.mivm.cn/windows/manifest.json");
+                SetIni(cfg, "CardImages", "CardImageManifestUrl",
+                    string.IsNullOrWhiteSpace(cardImageManifestUrl) ? DefaultOnlineCardImageManifestUrl : cardImageManifestUrl);
+            }
+            else if (!string.IsNullOrWhiteSpace(cardImageManifestUrl))
+            {
+                SetIni(cfg, "CardImages", "EnableCardImageLocalization", "true");
+                SetIni(cfg, "CardImages", "CardImageManifestUrl", cardImageManifestUrl);
             }
             SetIni(cfg, "General", "EnableUiLocalization", uiEnabled ? "true" : "false");
             SetIni(cfg, "General", "EnableCardLocalization", cardEnabled ? "true" : "false");
@@ -512,10 +600,17 @@ namespace Ptcgl.ModManager
             SetIni(cfg, "Network", "ProxyUrl", proxyUrl ?? "");
             SetIni(cfg, "Network", "NoProxy", noProxy ?? "");
 
-            const string header =
-                "## Settings file for plugin PTCGL Simplified Chinese Mod\r\n" +
-                "## Plugin GUID: ptcgl.zh-cn.mod\r\n\r\n";
-            WriteIniFile(path, cfg, header, new[] { "Diagnostics", "General", "Network", "CardImages" });
+            WriteIniFile(path, cfg, CardImagesSectionHeader, new[] { "Diagnostics", "General", "Network", "CardImages" });
+        }
+
+        private void WriteCardImagesConfig(string gameDir, bool offline)
+        {
+            var path = ConfigPath(gameDir);
+            var cfg = ReadConfig(gameDir);
+            SetIni(cfg, "CardImages", "EnableCardImageLocalization", "true");
+            SetIni(cfg, "CardImages", "CardImageManifestUrl",
+                offline ? GetOfflineCardImageManifestUrl(ServerUrl) : DefaultOnlineCardImageManifestUrl);
+            WriteIniFile(path, cfg, CardImagesSectionHeader, new[] { "Diagnostics", "General", "Network", "CardImages" });
         }
 
         private static void WriteLanConfig(string gameDir, string serverUrl, string partyId)
@@ -568,6 +663,9 @@ namespace Ptcgl.ModManager
             st.UiEnabled = !TryGetIni(cfg, "General", "EnableUiLocalization", out v) || !string.Equals(v, "false", StringComparison.OrdinalIgnoreCase);
             st.CardEnabled = !TryGetIni(cfg, "General", "EnableCardLocalization", out v) || !string.Equals(v, "false", StringComparison.OrdinalIgnoreCase);
             st.ActiveServerUrl = ReadIniValue(LanConfigPath(st.GameDir), "Lan", "ServicesUrl");
+            st.CardImageSource = CardImageSource;
+            TryGetIni(cfg, "CardImages", "CardImageManifestUrl", out v);
+            st.ActiveCardImageManifestUrl = v ?? "";
 
             var manifestPath = Path.Combine(PluginDir(st.GameDir), "translations", "zh-CN", "manifest.json");
             if (File.Exists(manifestPath))
@@ -1309,8 +1407,8 @@ namespace Ptcgl.ModManager
                 try { File.Delete(lanCfg); } catch { }
             }
 
-            WriteConfig(gameDir, true, true, ProxyUrl, NoProxy);
-            messages.Add("已写入汉化与代理配置。");
+            WriteConfig(gameDir, true, true, ProxyUrl, NoProxy, DefaultOnlineCardImageManifestUrl);
+            messages.Add("已写入汉化与代理配置（卡图资源：在线 p-locale）。");
             messages.Add("服务器：官方服务器（通过游戏内代理设置）");
             messages.Add("游戏目录：" + gameDir);
             return string.Join("\r\n", messages.ToArray()) +
@@ -1339,14 +1437,23 @@ namespace Ptcgl.ModManager
 
         public string InstallPrivateServer()
         {
-            return InstallPrivateServer(ServerUrl);
+            return InstallPrivateServer(ServerUrl, null);
         }
 
         public string InstallPrivateServer(string serverUrl)
         {
+            return InstallPrivateServer(serverUrl, null);
+        }
+
+        public string InstallPrivateServer(string serverUrl, string cardImageSource)
+        {
             RequireNotRunning();
             var gameDir = RequireGameDir();
             var url = NormalizeServerUrl(serverUrl);
+            if (!string.IsNullOrWhiteSpace(cardImageSource))
+            {
+                CardImageSource = NormalizeCardImageSource(cardImageSource);
+            }
             ServerUrl = url;
             SaveSettings();
 
@@ -1364,6 +1471,9 @@ namespace Ptcgl.ModManager
 
             messages.Add("服务器地址：" + url);
             if (gameUrl != url) messages.Add("游戏内地址：" + gameUrl + "（已自动转发到 " + new Uri(url).Host + "）");
+            messages.Add(string.Equals(CardImageSource, CardImageSourceOffline, StringComparison.OrdinalIgnoreCase)
+                ? "卡图资源：离线（局域网镜像 " + CardImageManifestUrlForSource() + "）"
+                : "卡图资源：在线（" + DefaultOnlineCardImageManifestUrl + "）");
             messages.Add("游戏目录：" + gameDir);
             return string.Join("\r\n", messages.ToArray()) +
                    "\r\n\r\n安装完成。请先启动服务端（Docker），再启动 Pokemon TCG Live.exe（或点击“启动游戏”）。";
@@ -1373,7 +1483,7 @@ namespace Ptcgl.ModManager
         {
             // Mode 2 is localization + private server; the HTTP proxy is intentionally
             // disabled here so private LAN traffic is never sent through a local proxy.
-            WriteConfig(gameDir, true, true, "", "");
+            WriteConfig(gameDir, true, true, "", "", CardImageManifestUrlForSource());
         }
 
         public string UninstallPrivateServer()
@@ -1405,7 +1515,7 @@ namespace Ptcgl.ModManager
                 // mode deliberately runs without a proxy.
                 if (!File.Exists(Path.Combine(BridgeDir(gameDir), "PTCGL.LanBridge.dll")))
                 {
-                    WriteConfig(gameDir, ui, cards, ProxyUrl, NoProxy);
+                    WriteConfig(gameDir, ui, cards, ProxyUrl, NoProxy, DefaultOnlineCardImageManifestUrl);
                     return "代理设置已保存并写入 BepInEx 配置（重启游戏后生效）。";
                 }
                 return "代理设置已保存；当前为私服模式，代理将在切换到“汉化 + 代理”模式安装时写入。";
@@ -1425,10 +1535,44 @@ namespace Ptcgl.ModManager
                 var gameUrl = PrepareGameServicesUrl(url, messages);
                 var existingParty = ReadIniValue(LanConfigPath(gameDir), "Lan", "PartyId");
                 WriteLanConfig(gameDir, gameUrl, string.IsNullOrWhiteSpace(existingParty) ? "lan" : existingParty.Trim());
+                var imageNote = "";
+                if (string.Equals(CardImageSource, CardImageSourceOffline, StringComparison.OrdinalIgnoreCase))
+                {
+                    WriteCardImagesConfig(gameDir, true);
+                    imageNote = "\r\n卡图资源：离线（" + CardImageManifestUrlForSource() + "）";
+                }
                 var detail = messages.Count > 0 ? "\r\n" + string.Join("\r\n", messages.ToArray()) : "";
-                return "服务器地址已保存：\r\n" + url + detail + "\r\n已写入 BepInEx 配置，重启游戏后生效。";
+                return "服务器地址已保存：\r\n" + url + detail + imageNote + "\r\n已写入 BepInEx 配置，重启游戏后生效。";
             }
             return "服务器地址已保存：\r\n" + url + "\r\n安装“汉化 + 私服”时会写入 BepInEx 配置。";
+        }
+
+        public string SaveCardImageSource(bool offline)
+        {
+            return SaveCardImageSource(offline ? CardImageSourceOffline : CardImageSourceOnline);
+        }
+
+        public string SaveCardImageSource(string source)
+        {
+            var normalized = NormalizeCardImageSource(source);
+            if (IsGameRunning())
+            {
+                throw new InvalidOperationException("游戏正在运行，请先关闭游戏再切换卡图资源模式。");
+            }
+            var offline = string.Equals(normalized, CardImageSourceOffline, StringComparison.OrdinalIgnoreCase);
+            CardImageSource = normalized;
+            SaveSettings();
+            var manifestUrl = offline ? GetOfflineCardImageManifestUrl(ServerUrl) : DefaultOnlineCardImageManifestUrl;
+            var gameDir = FindGameDir();
+            var written = false;
+            if (gameDir != null && (File.Exists(ConfigPath(gameDir)) || Directory.Exists(Path.Combine(gameDir, "BepInEx"))))
+            {
+                WriteCardImagesConfig(gameDir, offline);
+                written = true;
+            }
+            var label = offline ? "离线（局域网镜像）" : "在线（互联网 p-locale）";
+            return "卡图资源模式已切换为：" + label + "\r\n清单地址：" + manifestUrl +
+                   (written ? "\r\n已写入 BepInEx 配置，重启游戏后生效。" : "\r\n已保存；安装“汉化 + 私服”时会写入配置。");
         }
 
         public string RestoreOfficialClean()
