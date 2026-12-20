@@ -797,3 +797,94 @@ test('legacy corrupted outfit collections are repaired once and empty client sav
     fs.rmSync(dataDir, { recursive: true, force: true });
   }
 });
+
+test('account management requires superuser admin login and protects all mutations', async () => {
+  const app = await startTestServer({ adminPassword: 'test-admin-secret-123' });
+  try {
+    const created = app.store.createUser('alice', 'alice-original', 'Alice');
+    assert.equal(created.ok, true);
+    const aliceId = created.user.id;
+
+    // Unauthenticated page access redirects to admin login with a safe next URL.
+    let res = await fetch(app.url + '/accounts?requestId=req123', { redirect: 'manual' });
+    assert.equal(res.status, 302);
+    assert.match(res.headers.get('location'), /^\/admin\/login\?next=/);
+    assert.ok(decodeURIComponent(res.headers.get('location')).includes('/accounts?requestId=req123'));
+
+    // Every account mutation must be rejected without an admin session.
+    const postForm = (path, fields, headers = {}) => fetch(app.url + path, {
+      method: 'POST',
+      headers: Object.assign({ 'Content-Type': 'application/x-www-form-urlencoded' }, headers),
+      body: new URLSearchParams(fields).toString(),
+      redirect: 'manual'
+    });
+
+    res = await postForm('/accounts/password', { userId: aliceId, password: 'hacked-password' });
+    assert.equal(res.status, 401);
+    assert.equal(app.store.authenticate('alice', 'hacked-password').error, 'bad_credentials');
+    assert.equal(app.store.authenticate('alice', 'alice-original').ok, true);
+
+    res = await postForm('/accounts/update', { userId: aliceId, username: 'hacked', displayName: 'Hacked' });
+    assert.equal(res.status, 401);
+    assert.equal(app.store.findUserById(aliceId).username, 'alice');
+
+    res = await postForm('/accounts/register', { username: 'intruder', password: 'intruder-pass' });
+    assert.equal(res.status, 401);
+    assert.equal(app.store.findUserByUsername('intruder'), null);
+
+    // Admin login page is public, but wrong credentials are rejected without a session cookie.
+    res = await fetch(app.url + '/admin/login?next=' + encodeURIComponent('/accounts?requestId=req123'));
+    assert.equal(res.status, 200);
+    assert.match(await res.text(), /超级管理员登录/);
+
+    res = await postForm('/admin/login', { username: 'admin', password: 'wrong-password', next: '/accounts' });
+    assert.equal(res.status, 401);
+    assert.equal(res.headers.get('set-cookie'), null);
+    assert.match(await res.text(), /管理员用户名或密码不正确/);
+
+    // Correct admin credentials create an HttpOnly SameSite=Strict session cookie.
+    res = await postForm('/admin/login', { username: 'admin', password: 'test-admin-secret-123', next: '/accounts?requestId=req123' });
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.get('location'), '/accounts?requestId=req123');
+    const setCookie = res.headers.get('set-cookie') || '';
+    assert.match(setCookie, /^ptcgl_admin_session=/);
+    assert.match(setCookie, /HttpOnly/);
+    assert.match(setCookie, /SameSite=Strict/);
+    const cookie = setCookie.split(';')[0];
+
+    // Authenticated admin can view and mutate accounts.
+    res = await fetch(app.url + '/accounts?requestId=req123', { headers: { Cookie: cookie } });
+    assert.equal(res.status, 200);
+    const page = await res.text();
+    assert.ok(page.includes('alice'));
+    assert.ok(page.includes('已登录管理员：admin'));
+    assert.ok(page.includes('退出管理员登录'));
+
+    res = await postForm('/accounts/password', { userId: aliceId, password: 'new-admin-set-password' }, { Cookie: cookie });
+    assert.equal(res.status, 200);
+    assert.equal(app.store.authenticate('alice', 'new-admin-set-password').ok, true);
+    assert.equal(app.store.authenticate('alice', 'alice-original').error, 'bad_credentials');
+
+    res = await postForm('/accounts/update', { userId: aliceId, username: 'alice2', displayName: 'Alice Two' }, { Cookie: cookie });
+    assert.equal(res.status, 200);
+    assert.equal(app.store.findUserById(aliceId).username, 'alice2');
+
+    res = await postForm('/accounts/register', { username: 'bob', password: 'bob-password' }, { Cookie: cookie });
+    assert.equal(res.status, 200);
+    assert.ok(app.store.findUserByUsername('bob'));
+
+    // Logout destroys the session; the old cookie can no longer access admin pages.
+    res = await postForm('/admin/logout', {}, { Cookie: cookie });
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.get('location'), '/admin/login');
+    assert.match(res.headers.get('set-cookie') || '', /Max-Age=0/);
+
+    res = await fetch(app.url + '/accounts', { headers: { Cookie: cookie }, redirect: 'manual' });
+    assert.equal(res.status, 302);
+    res = await postForm('/accounts/password', { userId: aliceId, password: 'after-logout' }, { Cookie: cookie });
+    assert.equal(res.status, 401);
+    assert.equal(app.store.authenticate('alice', 'after-logout').error, 'bad_credentials');
+  } finally {
+    await app.close();
+  }
+});

@@ -1,6 +1,22 @@
 'use strict';
 
 const { readBody, readJson, sendJson, sendText, sendEmpty, getBearer, escapeHtml } = require('./http-util');
+const { AdminAuth } = require('./admin-auth');
+
+function sendRedirect(res, location, status = 302) {
+  res.writeHead(status, {
+    Location: location,
+    'Content-Length': 0,
+    'Cache-Control': 'no-store'
+  });
+  res.end();
+}
+
+function safeAdminNext(value) {
+  const next = String(value || '');
+  if (next.startsWith('/accounts') && !next.startsWith('//')) return next;
+  return '/accounts';
+}
 
 function loginPage({ requestId, platform, error, mode }) {
   const isRegister = mode === 'register';
@@ -43,8 +59,61 @@ ${error ? `<div class="err">${escapeHtml(error)}</div>` : ''}
 <button type="submit" class="secondary">注册并登录</button>
 </form>
 <p class="hint">新注册账号按新账号数据开始（1 级、0 经验、真实排位初始分），并赠送初始热门卡组与默认装扮；超级账号 hanlu1215 保持满级满资源。每次登出后都会回到此页面，可输入其他账号登录或注册新账号。</p>
-<p><a href="/accounts${requestId ? '?requestId=' + encodeURIComponent(requestId) : ''}">账号管理 / 修改用户名与密码</a></p>
+<p><a href="/accounts${requestId ? '?requestId=' + encodeURIComponent(requestId) : ''}">管理员登录 / 账号管理（仅超级管理员）</a></p>
 <p class="meta">requestId: ${escapeHtml(requestId)}${platform ? ' · platform: ' + escapeHtml(platform) : ''}</p>
+</div></body></html>`;
+}
+
+function adminLoginPage({ next, error }) {
+  const backRequestId = (() => {
+    const idx = String(next || '').indexOf('requestId=');
+    if (idx < 0) return '';
+    const raw = String(next).slice(idx + 'requestId='.length).split('&')[0];
+    try { return decodeURIComponent(raw); } catch { return ''; }
+  })();
+  return `<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PTCGL LAN Server · 管理员登录</title>
+<style>
+body{font-family:system-ui,"Microsoft YaHei",sans-serif;background:#f2f4f8;margin:0;padding:32px;color:#1f2937}
+.card{max-width:440px;margin:0 auto;background:#fff;border-radius:14px;padding:28px;box-shadow:0 8px 28px rgba(0,0,0,.08)}
+h1{font-size:20px;margin:0 0 8px}p{color:#4b5563;line-height:1.6}
+label{display:block;font-size:13px;color:#374151;margin-top:10px}
+input[type=text],input[type=password]{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin:6px 0 10px}
+button{background:#2563eb;color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:15px;cursor:pointer;margin-top:6px}
+button:hover{background:#1d4ed8}
+.err{color:#b91c1c;margin-bottom:12px}.hint{font-size:12px;color:#6b7280;line-height:1.5}
+.meta{font-size:12px;color:#6b7280;margin-top:16px}a{color:#2563eb}
+</style></head><body><div class="card">
+<h1>超级管理员登录</h1>
+<p>账号管理页面仅对超级管理员开放，可查看账号、修改用户名/昵称、设置或重置密码以及注册新账号。</p>
+${error ? `<div class="err">${escapeHtml(error)}</div>` : ''}
+<form method="post" action="/admin/login">
+<input type="hidden" name="next" value="${escapeHtml(next)}">
+<label for="admin-user">管理员用户名</label>
+<input id="admin-user" type="text" name="username" maxlength="64" autocomplete="username" autofocus>
+<label for="admin-pass">管理员密码</label>
+<input id="admin-pass" type="password" name="password" maxlength="128" autocomplete="current-password">
+<button type="submit">登录管理</button>
+</form>
+<p class="hint">管理员凭据随机生成并保存在部署服务器上；请勿在公共设备上保持登录。</p>
+<p>${backRequestId ? `<a href="/login?requestId=${encodeURIComponent(backRequestId)}">返回游戏登录页</a>` : '<a href="/login">游戏登录页</a>'}</p>
+</div></body></html>`;
+}
+
+function adminUnauthorizedPage() {
+  return `<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>需要超级管理员登录</title>
+<style>
+body{font-family:system-ui,"Microsoft YaHei",sans-serif;background:#f2f4f8;margin:0;padding:32px;color:#1f2937}
+.card{max-width:440px;margin:0 auto;background:#fff;border-radius:14px;padding:28px;box-shadow:0 8px 28px rgba(0,0,0,.08)}
+h1{font-size:20px;margin:0 0 8px}p{color:#4b5563;line-height:1.6}a{color:#2563eb}
+button{background:#2563eb;color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:15px;cursor:pointer;margin-top:6px}
+</style></head><body><div class="card">
+<h1>需要超级管理员登录</h1>
+<p>此操作仅超级管理员可以执行，未登录或登录已过期。</p>
+<p><a href="/admin/login">前往超级管理员登录</a></p>
 </div></body></html>`;
 }
 
@@ -57,7 +126,7 @@ const LOGIN_ERRORS = {
   bad_credentials: '用户名或密码不正确。'
 };
 
-function accountsPage({ users, requestId, message, error, platform }) {
+function accountsPage({ users, requestId, message, error, platform, adminUser }) {
   const rows = users.map((u) => {
     const created = u.createdAt ? new Date(u.createdAt).toISOString().slice(0, 19).replace('T', ' ') : '';
     return `<div class="user">
@@ -93,9 +162,10 @@ button:hover{background:#1d4ed8}button.secondary{background:#64748b}button.secon
 .msg{background:#ecfdf5;color:#065f46;padding:8px 12px;border-radius:8px;margin-bottom:12px}.err{background:#fef2f2;color:#b91c1c;padding:8px 12px;border-radius:8px;margin-bottom:12px}
 .hint{font-size:12px;color:#6b7280}.meta{font-size:12px;color:#6b7280;word-break:break-all;margin-top:16px}
 a{color:#2563eb}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.admin-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 </style></head><body><div class="card">
-<div class="bar"><h1>账号管理</h1><div>${requestId ? `<a href="/login?requestId=${encodeURIComponent(requestId)}">返回游戏登录页</a>` : ''}</div></div>
-<p>此页面管理局域网服务器上的账号：可修改用户名/昵称、设置或重置密码，也可以直接注册新账号。每个账号的卡组、资料与排位按账号 ID 独立保存；除超级账号 hanlu1215 外均按新账号规则开始。</p>
+<div class="bar"><h1>账号管理</h1><div class="admin-bar"><span class="hint">已登录管理员：${escapeHtml(adminUser || 'admin')}</span><form method="post" action="/admin/logout" style="display:inline"><button type="submit" class="secondary">退出管理员登录</button></form>${requestId ? `<a href="/login?requestId=${encodeURIComponent(requestId)}">返回游戏登录页</a>` : ''}</div></div>
+<p>此页面仅超级管理员可访问：可修改用户名/昵称、设置或重置密码，也可以直接注册新账号。每个账号的卡组、资料与排位按账号 ID 独立保存；除超级账号 hanlu1215 外均按新账号规则开始。</p>
 ${message ? `<div class="msg">${escapeHtml(message)}</div>` : ''}
 ${error ? `<div class="err">${escapeHtml(error)}</div>` : ''}
 <form method="post" action="/accounts/register" class="inline">
@@ -117,7 +187,8 @@ function approvedPage(user) {
 <h2>登录已确认</h2><p>训练家：${escapeHtml(user.name)}</p><p>可以关闭此页面，返回游戏客户端。</p></body></html>`;
 }
 
-function createAccountHandler(store, config, log) {
+function createAccountHandler(store, config, log, options = {}) {
+  const adminAuth = options.adminAuth || new AdminAuth({ config, log });
   return async function handleAccount(req, res, url) {
     const path = url.pathname;
 
@@ -210,27 +281,81 @@ function createAccountHandler(store, config, log) {
       return true;
     }
 
+    if (path === '/admin/login' && req.method === 'GET') {
+      const next = safeAdminNext(url.searchParams.get('next'));
+      if (adminAuth.isAuthenticated(req)) {
+        sendRedirect(res, next);
+        return true;
+      }
+      sendText(res, 200, adminLoginPage({ next }), 'text/html; charset=utf-8');
+      return true;
+    }
+
+    if (path === '/admin/login' && req.method === 'POST') {
+      const params = new URLSearchParams((await readBody(req, 16 * 1024)).toString('utf8'));
+      const next = safeAdminNext(params.get('next'));
+      const username = params.get('username') || '';
+      const password = params.get('password') || '';
+      if (!adminAuth.verify(username, password)) {
+        if (log) log.warn(`admin login failed from ${req.socket && req.socket.remoteAddress ? req.socket.remoteAddress : 'unknown'}`);
+        await new Promise((resolve) => setTimeout(resolve, 250));
+        sendText(res, 401, adminLoginPage({ next, error: '管理员用户名或密码不正确。' }), 'text/html; charset=utf-8');
+        return true;
+      }
+      const token = adminAuth.createSession();
+      adminAuth.setSessionCookie(req, res, token);
+      if (log) log.info('admin login succeeded');
+      sendRedirect(res, next);
+      return true;
+    }
+
+    if (path === '/admin/logout' && req.method === 'POST') {
+      adminAuth.destroySession(req);
+      adminAuth.clearSessionCookie(req, res);
+      sendRedirect(res, '/admin/login');
+      return true;
+    }
+
+    if (path === '/admin/logout' && req.method === 'GET') {
+      sendRedirect(res, '/admin/login');
+      return true;
+    }
+
     if (path === '/accounts' && req.method === 'GET') {
+      if (!adminAuth.isAuthenticated(req)) {
+        sendRedirect(res, '/admin/login?next=' + encodeURIComponent(safeAdminNext(url.pathname + url.search)));
+        return true;
+      }
       const requestId = url.searchParams.get('requestId') || '';
       const platform = url.searchParams.get('platform') || '';
-      sendText(res, 200, accountsPage({ users: store.listUsers(), requestId, platform }), 'text/html; charset=utf-8');
+      sendText(res, 200, accountsPage({
+        users: store.listUsers(), requestId, platform, adminUser: adminAuth.username
+      }), 'text/html; charset=utf-8');
       return true;
     }
 
     if (path === '/accounts/register' && req.method === 'POST') {
+      if (!adminAuth.isAuthenticated(req)) {
+        sendText(res, 401, adminUnauthorizedPage(), 'text/html; charset=utf-8');
+        return true;
+      }
       const params = new URLSearchParams((await readBody(req, 16 * 1024)).toString('utf8'));
       const requestId = params.get('requestId') || '';
       const result = store.createUser(params.get('username') || '', params.get('password') || '', params.get('displayName') || '');
       if (result.error) {
-        sendText(res, 400, accountsPage({ users: store.listUsers(), requestId, error: LOGIN_ERRORS[result.error] || '注册失败，请重试。' }), 'text/html; charset=utf-8');
+        sendText(res, 400, accountsPage({ users: store.listUsers(), requestId, adminUser: adminAuth.username, error: LOGIN_ERRORS[result.error] || '注册失败，请重试。' }), 'text/html; charset=utf-8');
       } else {
         if (log) log.info(`account created via /accounts as "${result.user.username}" (${result.user.id})`);
-        sendText(res, 200, accountsPage({ users: store.listUsers(), requestId, message: `已注册账号 ${result.user.username}，现在可以返回登录页登录。` }), 'text/html; charset=utf-8');
+        sendText(res, 200, accountsPage({ users: store.listUsers(), requestId, adminUser: adminAuth.username, message: `已注册账号 ${result.user.username}，现在可以返回登录页登录。` }), 'text/html; charset=utf-8');
       }
       return true;
     }
 
     if (path === '/accounts/update' && req.method === 'POST') {
+      if (!adminAuth.isAuthenticated(req)) {
+        sendText(res, 401, adminUnauthorizedPage(), 'text/html; charset=utf-8');
+        return true;
+      }
       const params = new URLSearchParams((await readBody(req, 16 * 1024)).toString('utf8'));
       const requestId = params.get('requestId') || '';
       const result = store.updateUser(params.get('userId') || '', {
@@ -238,23 +363,27 @@ function createAccountHandler(store, config, log) {
         displayName: params.get('displayName') || ''
       });
       if (result.error) {
-        sendText(res, 400, accountsPage({ users: store.listUsers(), requestId, error: LOGIN_ERRORS[result.error] || '修改失败，请重试。' }), 'text/html; charset=utf-8');
+        sendText(res, 400, accountsPage({ users: store.listUsers(), requestId, adminUser: adminAuth.username, error: LOGIN_ERRORS[result.error] || '修改失败，请重试。' }), 'text/html; charset=utf-8');
       } else {
         if (log) log.info(`account updated: ${result.user.id} username="${result.user.username}" name="${result.user.name}"`);
-        sendText(res, 200, accountsPage({ users: store.listUsers(), requestId, message: `已保存账号 ${result.user.username} 的修改。` }), 'text/html; charset=utf-8');
+        sendText(res, 200, accountsPage({ users: store.listUsers(), requestId, adminUser: adminAuth.username, message: `已保存账号 ${result.user.username} 的修改。` }), 'text/html; charset=utf-8');
       }
       return true;
     }
 
     if (path === '/accounts/password' && req.method === 'POST') {
+      if (!adminAuth.isAuthenticated(req)) {
+        sendText(res, 401, adminUnauthorizedPage(), 'text/html; charset=utf-8');
+        return true;
+      }
       const params = new URLSearchParams((await readBody(req, 16 * 1024)).toString('utf8'));
       const requestId = params.get('requestId') || '';
       const result = store.setPassword(params.get('userId') || '', params.get('password') || '');
       if (result.error) {
-        sendText(res, 400, accountsPage({ users: store.listUsers(), requestId, error: LOGIN_ERRORS[result.error] || '保存密码失败，请重试。' }), 'text/html; charset=utf-8');
+        sendText(res, 400, accountsPage({ users: store.listUsers(), requestId, adminUser: adminAuth.username, error: LOGIN_ERRORS[result.error] || '保存密码失败，请重试。' }), 'text/html; charset=utf-8');
       } else {
         if (log) log.info(`account password updated: ${result.user.id}`);
-        sendText(res, 200, accountsPage({ users: store.listUsers(), requestId, message: `已为账号 ${result.user.username} 保存密码。` }), 'text/html; charset=utf-8');
+        sendText(res, 200, accountsPage({ users: store.listUsers(), requestId, adminUser: adminAuth.username, message: `已为账号 ${result.user.username} 保存密码。` }), 'text/html; charset=utf-8');
       }
       return true;
     }

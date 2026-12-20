@@ -35,7 +35,8 @@ ptcgl-lan-server/
 │   ├── src/
 │   │   ├── index.js         # 入口（HTTP/HTTPS + WebSocket + UDP 发现 + 配置缓存自解压）
 │   │   ├── app.js           # 可测试的 createApp()
-│   │   ├── account.js       # /api/game/login、/login 注册/登录页、/api/user/*
+│   │   ├── account.js       # /api/game/login、/login 注册/登录页、/admin/* 管理员登录、/accounts、/api/user/*
+│   │   ├── admin-auth.js    # 管理员会话（Cookie）与 scrypt 凭据校验（仅管理员可管理账号）
 │   │   ├── services.js      # services.json、路由、配置文档、GameSettings、收藏/资料/钱包/查询等 API
 │   │   ├── content.js       # /cdn/* 本地种子 + 上游官方 CDN 镜像缓存
 │   │   ├── player-store.js  # 分账号持久化（profile、userData、collections）
@@ -48,7 +49,7 @@ ptcgl-lan-server/
 │   │   ├── lan.js           # UDP 47820 发现应答与广播
 │   │   └── config.js / logger.js / http-util.js
 │   ├── seed/                # 内置种子：config-cache.tar.gz、本地化 gzip 表、game-data-base.json（基础规则/动作）
-│   ├── test/server.test.js  # node:test 自动测试（12 项）
+│   ├── test/server.test.js  # node:test 自动测试（17 项）
 │   └── config.example.json
 ├── client/                  # 私服桥接插件源码与构建脚本
 │   ├── PTCGL.LanBridge/     # BepInEx 桥接插件（Quaxly PartyConnector + 国服 G 标 + 测试卡组离线 CardSource 补丁）
@@ -310,18 +311,25 @@ rainier-data/
 | `superAccounts` | `["hanlu1215"]` | 满级满资源超级账号用户名列表 |
 | `partyDir` | 空 | Quaxly.Party 对局引擎目录（Docker 为 `/app/party`） |
 | `partyPort` / `internalPort` | `5279` / `19242` | 对局引擎 loopback 端口 / 内部 Account 与 Console 端口 |
+| `PTCGL_LAN_ADMIN_PASSWORD`（环境变量） | 空 | 可选：覆盖管理员登录密码（明文仅存在于容器环境；默认使用 `seed/admin-credentials.json` 中的随机密码哈希） |
 | `managedDir` | 空 | 游戏 `Managed` 程序集目录（Docker 为 `/opt/rainier.assembly`） |
 | `captureEnabled` | `true` | 未实现接口 / STOMP 抓包日志 |
 
 环境变量：`PTCGL_LAN_PORT`、`PTCGL_LAN_BIND`、`PTCGL_LAN_PUBLIC_URL`、`PTCGL_LAN_CONFIG`、`PTCGL_LAN_DATA_DIR`、
 `PTCGL_LAN_CONTENT_DIR`、`PTCGL_LAN_UPSTREAM_CDN`、`PTCGL_LAN_CONFIG_CACHE_DIR`、`PTCGL_LAN_TLS_CERT`、
 `PTCGL_LAN_TLS_KEY`、`PTCGL_LAN_DISCOVERY=0`、`PTCGL_LAN_AUTO_APPROVE=1`、`PTCGL_LAN_CAPTURE=0`、
-`PTCGL_LAN_RAINIER_DATA_DIR`、`PTCGL_LAN_SUPER_ACCOUNTS`、`PTCGL_LAN_PARTY_DIR`、`PTCGL_LAN_INTERNAL_PORT`、`RAINIER_ASSEMBLY_PATH`。
+`PTCGL_LAN_RAINIER_DATA_DIR`、`PTCGL_LAN_SUPER_ACCOUNTS`、`PTCGL_LAN_PARTY_DIR`、`PTCGL_LAN_INTERNAL_PORT`、`RAINIER_ASSEMBLY_PATH`、
+`PTCGL_LAN_ADMIN_PASSWORD`（可选，覆盖管理员密码）。
 
 ## 账号与数据
 
 - 登录页 `/login` 提供“登录已有账号”和“注册新账号”；密码使用 scrypt 加盐哈希保存；
-- 账号管理页 `/accounts`（登录页底部有入口）可查看所有账号、修改用户名 / 昵称、设置或重置密码、直接注册新账号；
+- 账号管理页 `/accounts` 仅超级管理员可访问：未登录会跳转到 `/admin/login`，登录后使用 12 小时有效的
+  HttpOnly、SameSite=Strict 会话 Cookie，退出登录会立即销毁会话；可查看所有账号、修改用户名 / 昵称、
+  设置或重置密码、直接注册新账号；
+- 管理员用户名固定为 `admin`，随机密码只在部署者本地保存明文，仓库/镜像仅包含 `server/seed/admin-credentials.json`
+  中的 scrypt 加盐哈希（请勿提交明文密码）；也可用环境变量 `PTCGL_LAN_ADMIN_PASSWORD` 覆盖，或在
+  `data/admin-credentials.json` 放置同格式的 `{username,passwordSalt,passwordHash}` 覆盖种子凭据；
 - 登出游戏后浏览器会回到 `/login`，输入其他用户名和密码即可切换账号，不会自动进入默认账号；
 - 账号文件 `data/accounts.json`、SDK 安装映射 `data/sdk-accounts.json`、玩家数据 `data/players/<账号GUID>.json`；
 - 每个账号的卡组、外观收藏、头像设置、玩家资料、排位数据均按账号 GUID 独立保存，服务器重启不丢失；
@@ -342,7 +350,8 @@ rainier-data/
 
 - `GET /services.json` → `{ cdn, api, account }`
 - 账号：`POST /api/game/login`、`GET/POST /login`、`POST /api/game/login/poll`、`POST /api/user/token`、`GET /api/user/profile`、`DELETE /api/user/session`；
-  账号管理：`GET /accounts`、`POST /accounts/register`、`POST /accounts/update`、`POST /accounts/password`
+  管理员登录：`GET/POST /admin/login`、`POST /admin/logout`（成功后下发 `ptcgl_admin_session` Cookie）；
+  账号管理（均需管理员登录，未登录返回 302/401）：`GET /accounts`、`POST /accounts/register`、`POST /accounts/update`、`POST /accounts/password`
 - SDK：`POST /api/account/v1/external/token/{register,auth,refresh,login}` → FlatBuffers `TokenResponse`
 - 路由与配置：`POST /api/user/v1/external/routing/route`、`POST /api/config/v1/external/configdocument/get` / `getMultiple`、
   `GET /cdn/rainier/GameSettings/<version>/GameSettings.json`
@@ -366,13 +375,14 @@ rainier-data/
 cd server
 node src/index.js          # 默认 http://<LAN-IP>:8080
 PTCGL_LAN_PORT=18080 PTCGL_LAN_DISCOVERY=0 node src/index.js
-node --test                # 16 项自动测试（Node 22+）
+node --test                # 17 项自动测试（Node 22+）
 ```
 
 测试覆盖：服务目录、账号登录流程、路由、STOMP 广播、SDK token/JWT、未知 API 抓包、STOMP 二进制帧解析、
 STOMP 心跳服务器时间回包、好友挑战 `SignedMatchContext` 回包与取消、账号与会话跨重启持久化、
 玩家收藏/设置跨重启持久化、超级账号与新账号差异、旧非超级账号数据一次性重置、初始卡组/装扮/排位持久化、
-对战卡组选择持久化、全卡牌/头像库存与旧损坏装扮修复。
+对战卡组选择持久化、全卡牌/头像库存与旧损坏装扮修复、管理员账号管理鉴权（未登录拒绝修改、错误密码拒绝、
+Cookie 登录、退出后会话失效）。
 
 ## 后续路线
 
