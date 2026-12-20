@@ -522,23 +522,25 @@ async function registerAndGetAccessToken(app, username, displayName = username) 
   return (await tokenRes.json()).accessToken;
 }
 
-function encodeQueryRequest(queryId) {
+function encodeQueryRequest(queryId, context) {
   const { FlatBufferBuilder } = require('../src/flatbuffer-builder');
-  const b = new FlatBufferBuilder(256);
+  const b = new FlatBufferBuilder(512);
+  const contextOff = context ? b.createByteVector(Buffer.from(JSON.stringify(context), 'utf8')) : 0;
   const queryOff = b.createString(queryId);
   b.startObject(2);
   b.addFieldOffset(0, queryOff);
+  if (contextOff) b.addFieldOffset(1, contextOff);
   return b.finish(b.endObject());
 }
 
-async function gameserverQuery(app, accessToken, queryId) {
+async function gameserverQuery(app, accessToken, queryId, context) {
   const res = await fetch(app.url + '/api/gameserver/v1/external/query', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/octet-stream',
       Authorization: 'Bearer ' + accessToken
     },
-    body: encodeQueryRequest(queryId)
+    body: encodeQueryRequest(queryId, context)
   });
   assert.equal(res.status, 200);
   const body = await res.json();
@@ -546,7 +548,10 @@ async function gameserverQuery(app, accessToken, queryId) {
 }
 
 test('standard accounts start fresh while hanlu1215 is a maxed super account', async () => {
-  const app = await startTestServer();
+  const { ensureSeedData } = require('../src/seed-data');
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ptcgl-lan-accounts-'));
+  ensureSeedData({ dataDir }, silentLog());
+  const app = await startTestServer({ dataDir });
   try {
     const superToken = await registerAndGetAccessToken(app, 'hanlu1215');
     const freshToken = await registerAndGetAccessToken(app, 'SYSU_LYC', 'SYSU_LYC');
@@ -590,8 +595,27 @@ test('standard accounts start fresh while hanlu1215 is a maxed super account', a
     const freshPass = await gameserverQuery(app, freshToken, 'get-expansion-challenge-profile');
     assert.equal(freshPass.profileData.currentLevel, 1);
     assert.equal(freshPass.profileData.expansionChallengeTotalXP, 0);
+    // Non-empty so the seasonal starter gift popup never appears for new accounts.
+    assert.ok(freshPass.profileData.tierProgressByExpansionId['me6-expansionchallenge_0.0'].claimedStarterGiftId);
+
+    // All cards and avatar / deck customization items are unlocked in the inventory.
+    const invRes = await fetch(app.url + '/api/commerce/v1/external/inventory/get', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream', Authorization: 'Bearer ' + freshToken },
+      body: Buffer.alloc(0)
+    });
+    assert.equal(invRes.status, 200);
+    const invText = await invRes.text();
+    assert.ok(invText.length > 500000, 'inventory includes all cards and cosmetics');
+    assert.ok(invText.includes('"hi":4902876612377640436'), 'avatar eyes item present');
+    assert.ok(invText.includes('"lo":-2155897904507974481'), 'avatar eyes lo present');
+    const freshInv = JSON.parse(invText);
+    assert.ok(freshInv.items.length > 20000);
+    assert.ok(freshInv.items.some((it) => it.count === 4));
+    assert.ok(freshInv.version > 0);
   } finally {
     await app.close();
+    fs.rmSync(dataDir, { recursive: true, force: true });
   }
 });
 
@@ -637,6 +661,53 @@ test('legacy standard player data is reset once while super data is kept', async
   }
 });
 
+test('active deck selection persists across requests and restart', async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ptcgl-lan-deck-'));
+  try {
+    let app = await startTestServer({ dataDir });
+    const token = await registerAndGetAccessToken(app, 'DeckUser', 'DeckUser');
+    const deckId = '12345678-1234-4234-8234-123456789abc';
+    const set = await gameserverQuery(app, token, 'player-setup-set-active-deck', {
+      gameModeForDeck: 2, deckToSetActive: deckId
+    });
+    assert.equal(set.activeDeckIDs.Standard, deckId);
+    assert.equal(set.activeDeckIDs.Expanded, undefined);
+
+    const profileRes = await fetch(app.url + '/api/user/v1/external/profile/get', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify({ keys: ['player'] })
+    });
+    assert.equal(profileRes.status, 200);
+    const profileJson = await profileRes.json();
+    const playerData = JSON.parse(profileJson.profile[0].data);
+    assert.equal(playerData.activeDeckIDs.Standard, deckId);
+
+    const unset = await gameserverQuery(app, token, 'player-unset-active-deck', { gameModeForDeck: 0 });
+    assert.deepEqual(unset.activeDeckIDs, {});
+    const setAll = await gameserverQuery(app, token, 'player-setup-set-active-deck', {
+      gameModeForDeck: 0, deckToSetActive: deckId
+    });
+    assert.equal(setAll.activeDeckIDs.Standard, deckId);
+    assert.equal(setAll.activeDeckIDs.Expanded, deckId);
+    assert.equal(setAll.activeDeckIDs.TrainerTrials, deckId);
+    assert.equal(setAll.activeDeckIDs.BuildAndBattle, deckId);
+    await app.close();
+
+    // Restart against the same data directory.
+    app = await startTestServer({ dataDir });
+    const profileAgain = await (await fetch(app.url + '/api/user/v1/external/profile/get', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify({ keys: ['player'] })
+    })).json();
+    assert.equal(JSON.parse(profileAgain.profile[0].data).activeDeckIDs.Standard, deckId);
+    await app.close();
+  } finally {
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  }
+});
+
 test('starter decks, starter outfits and ranked stats are granted and persisted', async () => {
   const { PlayerStore } = require('../src/player-store');
   const { loadStarterDecks, buildStarterOutfits } = require('../src/starter-content');
@@ -671,6 +742,52 @@ test('starter decks, starter outfits and ranked stats are granted and persisted'
     const ps2 = new PlayerStore({ dataDir });
     assert.equal(ps2.listCollections(owner).length, 8);
     assert.equal(ps2.getRankedStats(owner).exp, ranked.exp);
+    const male = ps2.getCollection(owner, '00000000-0000-4000-8000-000000000003');
+    assert.equal(male.items.length, 6, 'starter outfit keeps all 6 avatar parts (incl. eyes)');
+    assert.equal(male.serverAuthoritativeMetadata, '{}');
+  } finally {
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  }
+});
+
+test('legacy corrupted outfit collections are repaired once and empty client saves are ignored', async () => {
+  const { PlayerStore } = require('../src/player-store');
+  const { loadStarterDecks, buildStarterOutfits } = require('../src/starter-content');
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ptcgl-lan-outfit-'));
+  try {
+    const avatarKeys = [
+      'avatar_m_003-002', 'eyes_m_001-008', 'hair_m_007-001', 'upper_m_001-015', 'lower_m_003-005', 'shoe_m_004-005',
+      'avatar_f_004-002', 'eyes_f_001-001', 'hair_f_007-001', 'upper_f_001-007', 'lower_f_013-010', 'shoe_f_010-006'
+    ];
+    const compendium = Object.fromEntries(avatarKeys.map((k, i) => [k, '00000000-0000-4000-8000-' + String(i + 1).padStart(12, '0')]));
+    const outfits = buildStarterOutfits(compendium);
+    const decks = loadStarterDecks();
+    const owner = '33333333-4444-4555-8666-777777777777';
+    fs.mkdirSync(path.join(dataDir, 'players'), { recursive: true });
+    const oldId = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+    const legacy = {
+      owner, policyVersion: 2, starterOutfitsGranted: true, starterOutfitsVersion: 0,
+      profiles: {}, userData: {}, starterDecksGranted: [],
+      collections: {
+        [oldId]: {
+          id: oldId, name: 'outfit Male', items: [],
+          metadata: JSON.stringify({ tag: 'outfit', version: 4, look: 0, animIntro: 'none', animVictory: 'none', catchphraseIntro: 'none', catchphraseVictory: 'none' }),
+          serverAuthoritativeMetadata: '', version: 12
+        }
+      }
+    };
+    fs.writeFileSync(path.join(dataDir, 'players', owner + '.json'), JSON.stringify(legacy));
+    const ps = new PlayerStore({ dataDir });
+    ps.ensureStarterContent(owner, decks, outfits);
+    assert.equal(ps.getCollection(owner, oldId), null);
+    const male = ps.getCollection(owner, '00000000-0000-4000-8000-000000000003');
+    assert.ok(male);
+    assert.equal(male.items.length, 6);
+    assert.equal(ps.load(owner).starterOutfitsVersion, 2);
+    // Client bug saving an empty outfit collection must not wipe the outfit.
+    const ignored = ps.updateCollection(owner, { collectionId: male.id, name: 'outfit Male', items: [], metadata: male.metadata });
+    assert.equal(ignored.items.length, 6);
+    assert.equal(ps.getCollection(owner, male.id).items.length, 6);
   } finally {
     fs.rmSync(dataDir, { recursive: true, force: true });
   }

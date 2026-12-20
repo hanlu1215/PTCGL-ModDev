@@ -273,8 +273,19 @@ rainier-data/
 3. 同时需要上文的 `./rainier-data`（`card-carddefinitions` + `game-data`），两者缺一时服务仍会启动，但好友对战会退回旧版提示；
 4. 重启：`docker compose up -d --force-recreate`，日志出现
    `[party] match host ready (friend battles and online matchmaking enabled)` 即就绪；
+   也可直接访问 `https://<服务器>:19240/api/lan/info`，确认 `"friendBattleAvailable": true`
+   （`/api/lan/debug/party` 会显示 `available` 及实际 `managedDir` / `rainierDataDir`）。
    首次启动需建立卡牌索引（约十几秒到一分钟），之后复用 `./data/party/card-index.bin`。
-5. 账号规则：`hanlu1215` 为超级账号；其他账号按新账号（等级 1 / 0 经验 / 真实排位初值）；旧非超级账号数据会一次性重置。
+   如果 `/ws` 连接仍出现在 `/api/lan/debug/stomp` 的 recent 中，说明请求没有进入对局引擎，
+   通常是 `./managed/MatchLogic.dll` 或 `./rainier-data` 缺失，请检查容器日志里的 `[party] match host skipped` 行。
+5. 账号规则：`hanlu1215` 为超级账号；其他账号按新账号（等级 1 / 0 经验 / 真实排位初值），
+   但库存接口仍返回全部卡牌与头像/卡套等装扮物品（所有账号卡牌与装扮解锁）；
+   旧非超级账号数据会一次性重置。旧版本损坏的 `outfit Male/Female` 收藏会在首次加载时自动修复，
+   客户端误发空的装扮更新会被服务器忽略；`/collections/update` 不会保存在线牌组以外的空装扮。
+6. 牌组设为“对战卡组”会通过 `player-setup-set-active-deck` / `player-unset-active-deck` 持久化到
+   `data/players/<账号GUID>.json` 的 `profiles.player.activeDeckIDs`，重开游戏不再丢失。
+7. 活动关闭：新闻、赠礼、收件箱定时消息均为空；新账号的 `me6-expansionchallenge` 标记欢迎已读且
+   初始赠礼已领取，不再弹出“接受礼物”活动窗口。
 
 ## 配置项（`config.json`）
 
@@ -353,12 +364,13 @@ rainier-data/
 cd server
 node src/index.js          # 默认 http://<LAN-IP>:8080
 PTCGL_LAN_PORT=18080 PTCGL_LAN_DISCOVERY=0 node src/index.js
-node --test                # 14 项自动测试（Node 22+）
+node --test                # 16 项自动测试（Node 22+）
 ```
 
 测试覆盖：服务目录、账号登录流程、路由、STOMP 广播、SDK token/JWT、未知 API 抓包、STOMP 二进制帧解析、
 STOMP 心跳服务器时间回包、好友挑战 `SignedMatchContext` 回包与取消、账号与会话跨重启持久化、
-玩家收藏/设置跨重启持久化、超级账号与新账号差异、旧非超级账号数据一次性重置、初始卡组/装扮/排位持久化。
+玩家收藏/设置跨重启持久化、超级账号与新账号差异、旧非超级账号数据一次性重置、初始卡组/装扮/排位持久化、
+对战卡组选择持久化、全卡牌/头像库存与旧损坏装扮修复。
 
 ## 后续路线
 

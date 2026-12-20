@@ -1,6 +1,7 @@
 'use strict';
 
 const fs = require('fs');
+const crypto = require('crypto');
 const nodePath = require('path');
 const { readBody, sendJson, sendJsonExact, sendText, getBearer } = require('./http-util');
 const {
@@ -14,7 +15,7 @@ const {
 } = require('./flatbuffer-util');
 const { decodeJwtPayload } = require('./sdk-auth');
 const { PlayerStore, MAX_CURRENCY } = require('./player-store');
-const { loadStarterDecks, buildStarterOutfits } = require('./starter-content');
+const { countedGuid, loadStarterDecks, buildStarterOutfits } = require('./starter-content');
 
 const MAX_CURRENCY_STACKS = ['SoftCurrency', 'HardCurrency', 'TradeCurrency', 'IAP', 'Item', 'Key', 'TokenCurrency']
   .map((name) => ({ currencyId: 0, name, version: 0, quantity: MAX_CURRENCY }));
@@ -36,7 +37,7 @@ const MAX_PLAYER_LEVEL = 100;
  *    apiEndpoint same-origin with the services.json api base.
  *  - GameSettings: {cdn}/rainier/GameSettings/<version>/GameSettings.json -> {"data":{...}}.
  */
-function createServicesHandler(store, config, log, capture, sdkAuth, social) {
+function createServicesHandler(store, config, log, capture, sdkAuth, social, party) {
   const rainierDataDir = config.rainierDataDir ? nodePath.resolve(config.rainierDataDir) : '';
   const cardDefinitionsDir = rainierDataDir ? nodePath.join(rainierDataDir, 'card-carddefinitions') : '';
   function cardDefinitionsAvailable() {
@@ -193,6 +194,59 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social) {
       if (log) log.warn('starter content grant failed for ' + owner + ': ' + (err && err.message ? err.message : err));
     }
   }
+  let cachedInventory = null;
+  function inventoryPayload() {
+    if (cachedInventory) return cachedInventory;
+    const dir = config.configCacheDir || nodePath.join(config.dataDir, 'config-cache');
+    const items = [];
+    const seen = new Set();
+    const addCompendium = (docId, count) => {
+      try {
+        const doc = readCachedDoc(docId);
+        const raw = doc && doc.keys && doc.keys.compendium && doc.keys.compendium.contentString;
+        if (!raw) return;
+        const map = JSON.parse(raw);
+        if (!map || typeof map !== 'object') return;
+        for (const guid of Object.values(map)) {
+          if (typeof guid !== 'string') continue;
+          let item;
+          try { item = countedGuid(guid, count); } catch { continue; }
+          const key = item.hi.toString() + ':' + item.lo.toString();
+          if (seen.has(key)) continue;
+          seen.add(key);
+          items.push({ hi: item.hi, lo: item.lo, count });
+        }
+      } catch (err) {
+        if (log) log.warn('inventory compendium ' + docId + ' failed: ' + (err && err.message ? err.message : err));
+      }
+    };
+    const manifestDoc = readCachedDoc('set-manifest_0.0');
+    let sets = [];
+    try {
+      const raw = manifestDoc && manifestDoc.keys && manifestDoc.keys.manifest && manifestDoc.keys.manifest.contentString;
+      if (raw) sets = JSON.parse(raw).sets || [];
+    } catch { /* ignore */ }
+    if (!Array.isArray(sets) || sets.length === 0) {
+      try {
+        sets = fs.readdirSync(dir)
+          .filter((f) => f.endsWith('-compendium_0.0.json'))
+          .map((f) => f.slice(0, -'-compendium_0.0.json'.length))
+          .filter((s) => !['avatar', 'booster', 'deck-customization', 'battle-box'].includes(s));
+      } catch { sets = []; }
+    }
+    // Every card in every set (4 copies for deck building) plus all avatar / deck
+    // customization / booster / battle-box items. This keeps all cards and cosmetics
+    // unlocked for every account, including fresh non-super accounts.
+    for (const set of sets) addCompendium(set + '-compendium_0.0', 4);
+    addCompendium('avatar-compendium_0.0', 1);
+    addCompendium('deck-customization-compendium_0.0', 1);
+    addCompendium('booster-compendium_0.0', 1);
+    addCompendium('battle-box-compendium_0.0', 1);
+    const version = crypto.createHash('sha256').update(jsonStringifyExact(items)).digest().readUIntBE(0, 6);
+    cachedInventory = { items, version };
+    if (log) log.info('inventory built: ' + items.length + ' items, version=' + version);
+    return cachedInventory;
+  }
   function ownerFor(req) {
     let owner = 'default';
     const tok = getBearer(req);
@@ -208,6 +262,66 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social) {
     }
     ensureStarterContent(owner);
     return owner;
+  }
+  const GAME_MODE_NAMES = {
+    0: 'NONE',
+    1: 'Base',
+    2: 'Standard',
+    3: 'Speed',
+    4: 'Debug',
+    6: 'Expanded',
+    7: 'TrainerTrials',
+    8: 'BuildAndBattle'
+  };
+  const ALL_DECK_MODES = ['Standard', 'Expanded', 'TrainerTrials', 'BuildAndBattle'];
+  function profileResponseFields(owner) {
+    const { data } = players.getPlayerProfileData(owner);
+    return {
+      ftueVersion: typeof data.ftueVersion === 'string' && data.ftueVersion ? data.ftueVersion : 'r41',
+      ftueCheckpoint: Number.isFinite(Number(data.ftueCheckpoint)) ? Number(data.ftueCheckpoint) : 16,
+      preferredLocale: typeof data.preferredLocale === 'string' && data.preferredLocale ? data.preferredLocale : 'en',
+      hasRandomizedAvatar: !!data.hasRandomizedAvatar,
+      activeDeckIDs: Object.assign({}, data.activeDeckIDs || {})
+    };
+  }
+  function setActiveDeck(owner, modeRaw, deckId) {
+    const mode = GAME_MODE_NAMES[Number(modeRaw)] || (typeof modeRaw === 'string' ? modeRaw : '');
+    const current = Object.assign({}, players.getPlayerProfileData(owner).data.activeDeckIDs || {});
+    if (deckId) {
+      if (mode === 'NONE') {
+        for (const m of ALL_DECK_MODES) current[m] = deckId;
+      } else if (mode) {
+        current[mode] = deckId;
+      }
+    } else if (mode === 'NONE') {
+      for (const key of Object.keys(current)) delete current[key];
+    } else if (mode) {
+      delete current[mode];
+    }
+    players.updatePlayerProfileData(owner, { activeDeckIDs: current });
+    return Object.assign({ error: 0, message: null }, profileResponseFields(owner));
+  }
+  function parseQueryRequest(raw) {
+    let queryId = '';
+    let context = null;
+    if (Buffer.isBuffer(raw) && raw.length) {
+      const fields = readTableStrings(raw);
+      queryId = fields[0] || '';
+      if (fields[1]) {
+        try { context = JSON.parse(fields[1]); } catch { /* not JSON */ }
+      }
+      const text = raw.toString('utf8').trimStart();
+      if (text.startsWith('{')) {
+        try {
+          const j = JSON.parse(text);
+          if (typeof j.queryId === 'string') queryId = j.queryId;
+          if (j.gameContext !== undefined) {
+            context = typeof j.gameContext === 'string' ? JSON.parse(j.gameContext) : j.gameContext;
+          }
+        } catch { /* ignore */ }
+      }
+    }
+    return { queryId, context };
   }
   function collectionResponse(c) {
     return {
@@ -247,7 +361,9 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social) {
             claimedFreeTier: 0,
             hasProExpansion: false,
             claimedPaidTier: 0,
-            claimedStarterGiftId: ''
+            // Non-empty so ExpansionChallengeSeasonalStarterGiftOverlay never pops up
+            // "accept gift" for new accounts.
+            claimedStarterGiftId: 'bp_me6_deck_megarayquaza_basic'
           }
         }
       };
@@ -417,6 +533,15 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social) {
       };
       revision = revision.replace(/(?:-lan1)+$/, '') + '-lan1';
     }
+    // Disable all scheduled inbox / event messages.
+    if (docId === 'inbox-messages-schedule_0.0') {
+      data.schedule = {
+        contentType: 'application/json',
+        contentString: JSON.stringify({ AMode: [], BMode: [] }),
+        contentBinary: null
+      };
+      revision = revision.replace(/(?:-lan1)+$/, '') + '-lan1';
+    }
     // Mainland-China (简中) Standard format regulation marks: G/H/I/J (as of 2026-11-16).
     // The official international rules doc only allows H/I/J; add G while keeping the
     // base energy / special-exception allowlist intact.
@@ -472,7 +597,8 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social) {
         servicesUrl: config.publicUrl + '/services.json',
         websocketUrl: config.wsPublicUrl + '/ws',
         httpBase: config.publicUrl,
-        cardDefinitionsAvailable: cardDefinitionsAvailable()
+        cardDefinitionsAvailable: cardDefinitionsAvailable(),
+        friendBattleAvailable: !!(party && typeof party.isAvailable === 'function' && party.isAvailable())
       });
       return true;
     }
@@ -727,7 +853,12 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social) {
 
     if (path.includes('/commerce/v1/external/inventory/get') && req.method === 'POST') {
       await readBody(req, 64 * 1024).catch(() => Buffer.alloc(0));
-      sendJson(res, 200, { items: [], version: 1, currencies: currencyStacksFor(ownerFor(req)) });
+      const inv = inventoryPayload();
+      sendJsonExact(res, 200, jsonStringifyExact({
+        items: inv.items,
+        version: inv.version,
+        currencies: currencyStacksFor(ownerFor(req))
+      }));
       return true;
     }
 
@@ -814,13 +945,17 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social) {
 
     if (path.includes('/gameserver/v1/external/query') && req.method === 'POST') {
       const raw = await readBody(req, 512 * 1024).catch(() => Buffer.alloc(0));
-      const fields = raw.length ? readTableStrings(raw) : [];
-      const queryId = fields[0] || '';
+      const { queryId, context: queryContext } = parseQueryRequest(raw);
       const queryOwner = ownerFor(req);
       let result = {};
       if (queryId === 'get-active-match-id') result = { matchID: '' };
-      else if (queryId === 'set-preferred-locale') result = { success: true, locale: 'en' };
-      else if (queryId === 'player-setup-get-ftue-version') result = { ftueVersion: 'r41', ftueCheckpoint: 16 };
+      else if (queryId === 'set-preferred-locale') {
+        const locale = queryContext && typeof queryContext.localeToSet === 'string' && queryContext.localeToSet
+          ? queryContext.localeToSet
+          : 'en';
+        players.updatePlayerProfileData(queryOwner, { preferredLocale: locale });
+        result = Object.assign({ success: true, locale }, profileResponseFields(queryOwner));
+      } else if (queryId === 'player-setup-get-ftue-version') result = { ftueVersion: 'r41', ftueCheckpoint: 16 };
       else if (queryId === 'reset-ftue') result = { didPerformReset: false };
       else if (queryId === 'prestige-setup-get-info' || queryId === 'prestige-calculate-experience-and-rewards' || queryId === 'prestige-finalize-prestige-update') {
         result = prestigeQueryResult(queryOwner);
@@ -871,6 +1006,10 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social) {
         result = { error: 0, message: null };
       } else if (queryId === 'get-card-dex-status' || queryId === 'get-lesson-progress') {
         result = { error: 0, message: null };
+      } else if (queryId === 'inventory-setup-repair-item-guids') {
+        result = { error: 0, message: null, remappedItems: {}, failedItems: {} };
+      } else if (queryId === 'inventory-setup-convert-softcurrency') {
+        result = 0;
       } else if (queryId === 'gift-setup-claim-v-1-0') {
         result = {
           error: 0,
@@ -898,8 +1037,12 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social) {
           const got = result && typeof result.cardData === 'string' && result.cardData !== '[]' ? result.cardData.split('"cardSourceID"').length - 1 : 0;
           log.info('card-get-carddata real definitions -> ' + got + (result && result.error ? ' error=' + result.error : ''));
         }
-      } else if (queryId === 'player-setup-set-active-deck') {
-        result = { error: 0, message: null };
+      } else if (queryId === 'player-setup-set-active-deck' || queryId === 'player-unset-active-deck') {
+        const ctx = queryContext || {};
+        const deckId = queryId === 'player-setup-set-active-deck'
+          ? String(ctx.deckToSetActive || '')
+          : '';
+        result = setActiveDeck(queryOwner, ctx.gameModeForDeck, deckId);
       } else if (queryId === 'get-expansion-challenge-profile' || queryId === 'set-expansion-challenge-welcome-seen' || queryId === 'award-xp-from-match' || queryId === 'grant-previous-pending-rewards') {
         result = {
           error: 0,

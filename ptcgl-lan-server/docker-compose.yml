@@ -23,6 +23,7 @@
 #   （由 dist/rainier-managed.zip 提供，包含 MatchLogic.dll 等），容器内挂载为
 #   /opt/rainier.assembly 供 Quaxly.Party 对局引擎加载；首次启动建立卡牌索引需要十几秒到一分钟。
 #   没有 ./managed 时服务仍可启动，但好友对战会退回旧版“暂未支持”提示。
+#   部署后可访问 https://<服务器>:19240/api/lan/info 确认 "friendBattleAvailable": true。
 
 services:
   ptcgl-lan-server:

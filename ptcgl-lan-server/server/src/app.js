@@ -43,7 +43,7 @@ async function createApp(options = {}) {
 
   const handleAccount = createAccountHandler(store, config, log);
   const handleContent = createContentHandler(config, log);
-  const handleServices = createServicesHandler(store, config, log, capture, sdkAuth, social);
+  const handleServices = createServicesHandler(store, config, log, capture, sdkAuth, social, partySidecar);
 
   server.on('request', async (req, res) => {
     try {
@@ -56,6 +56,16 @@ async function createApp(options = {}) {
       }
       if (url.pathname === '/api/lan/debug/capture' && req.method === 'GET') {
         sendJson(res, 200, { dir: capture.dir, enabled: capture.enabled, recent: capture.recent() });
+        return;
+      }
+      if (url.pathname === '/api/lan/debug/party' && req.method === 'GET') {
+        sendJson(res, 200, {
+          available: partySidecar.isAvailable(),
+          partyPort: partySidecar.partyPort,
+          internalPort: partySidecar.internalPort,
+          managedDir: config.managedDir || '',
+          rainierDataDir: config.rainierDataDir || ''
+        });
         return;
       }
       if (await handleServices(req, res, url)) return;

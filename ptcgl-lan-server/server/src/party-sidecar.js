@@ -185,7 +185,10 @@ function createPartySidecar({ config, store, social, log }) {
     const partyDir = config.partyDir ? path.resolve(config.partyDir) : '';
     const dll = partyDir ? path.join(partyDir, 'Quaxly.Party.dll') : '';
     if (!dll || !fs.existsSync(dll)) return false;
-    const managed = config.managedDir ? path.resolve(config.managedDir) : '';
+    let managed = config.managedDir ? path.resolve(config.managedDir) : '';
+    if (managed && !fs.existsSync(path.join(managed, 'MatchLogic.dll')) && fs.existsSync(path.join(managed, 'Managed', 'MatchLogic.dll'))) {
+      managed = path.join(managed, 'Managed');
+    }
     if (!managed || !fs.existsSync(path.join(managed, 'MatchLogic.dll'))) {
       if (log) log.warn('[party] match host skipped: game Managed assemblies not found (set RAINIER_ASSEMBLY_PATH / mount ./managed -> /opt/rainier.assembly)');
       return false;
