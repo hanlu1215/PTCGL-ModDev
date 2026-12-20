@@ -9,9 +9,22 @@ dist/
 .tools/
 reference/
 
-# 由 scripts/build.ps1 生成的根目录管理器可执行文件
+# 由 scripts/build.ps1 生成的根目录客户端管理器可执行文件
+PTCGL.ClientManager.exe
 PTCGL.ModManager.exe
+PTCGL.LanLauncher.exe
+
+# 绿色客户端本地运行状态
+settings.ini
+backups/
 
 # 系统文件
 Thumbs.db
 desktop.ini
+
+# 本地管理员凭据（不提交）
+admin-credentials.txt
+
+# Docker Compose 本地环境变量（含管理员密码，不提交）
+.env
+PokemonTCGLiveInstaller_1.45.1.msi

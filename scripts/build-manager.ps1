@@ -2,7 +2,7 @@ param(
     [string]$Csc = ''
 )
 
-# Builds the Windows Forms management UI (PTCGL.ModManager.exe) with Roslyn csc against
+# Builds the unified green client manager UI (PTCGL.ClientManager.exe) with Roslyn csc against
 # the .NET Framework 4.x assemblies that ship with Windows (no .NET SDK required).
 # ASCII-only for Windows PowerShell 5.1.
 
@@ -34,10 +34,10 @@ $outDir = Join-Path $root 'build\out'
 New-Item -ItemType Directory -Path $outDir -Force | Out-Null
 $objDir = Join-Path $root 'build\obj'
 New-Item -ItemType Directory -Path $objDir -Force | Out-Null
-$outExe = Join-Path $outDir 'PTCGL.ModManager.exe'
+$outExe = Join-Path $outDir 'PTCGL.ClientManager.exe'
 
 $sources = Get-ChildItem -LiteralPath $srcDir -Filter '*.cs' | ForEach-Object { $_.FullName }
-$rsp = Join-Path $objDir 'PTCGL.ModManager.rsp'
+$rsp = Join-Path $objDir 'PTCGL.ClientManager.rsp'
 $lines = New-Object System.Collections.Generic.List[string]
 $lines.Add('-nologo')
 $lines.Add('-target:winexe')
@@ -61,13 +61,13 @@ foreach ($a in @('mscorlib.dll', 'System.dll', 'System.Core.dll', 'System.Drawin
 foreach ($s in $sources) { $lines.Add(('"' + $s + '"')) }
 [System.IO.File]::WriteAllLines($rsp, $lines)
 
-Write-Host ("Compiling PTCGL.ModManager.exe ({0} source files)..." -f $sources.Count)
+Write-Host ("Compiling PTCGL.ClientManager.exe ({0} source files)..." -f $sources.Count)
 & $Csc ('@' + $rsp)
-if ($LASTEXITCODE -ne 0) { throw "csc failed for PTCGL.ModManager (exit $LASTEXITCODE)" }
+if ($LASTEXITCODE -ne 0) { throw "csc failed for PTCGL.ClientManager (exit $LASTEXITCODE)" }
 
 try {
-    Copy-Item -LiteralPath $outExe -Destination (Join-Path $root 'PTCGL.ModManager.exe') -Force
-    Write-Host ("Manager built -> " + (Join-Path $root 'PTCGL.ModManager.exe'))
+    Copy-Item -LiteralPath $outExe -Destination (Join-Path $root 'PTCGL.ClientManager.exe') -Force
+    Write-Host ("Manager built -> " + (Join-Path $root 'PTCGL.ClientManager.exe'))
 } catch {
     Write-Warning ("Manager built -> " + $outExe + " (root copy skipped: " + $_.Exception.Message + ")")
 }

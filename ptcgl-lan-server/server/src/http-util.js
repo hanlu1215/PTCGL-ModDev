@@ -69,4 +69,14 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
-module.exports = { readBody, readJson, sendJson, sendText, sendEmpty, getBearer, escapeHtml };
+function sendJsonExact(res, status, bodyText) {
+  const body = Buffer.from(bodyText);
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Content-Length': body.length,
+    'Cache-Control': 'no-store'
+  });
+  res.end(body);
+}
+
+module.exports = { readBody, readJson, sendJson, sendJsonExact, sendText, sendEmpty, getBearer, escapeHtml };

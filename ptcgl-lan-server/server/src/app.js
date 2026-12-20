@@ -8,9 +8,13 @@ const { createLogger } = require('./logger');
 const { finalizeConfig } = require('./config');
 const { createAccountHandler } = require('./account');
 const { createServicesHandler } = require('./services');
+const { createContentHandler } = require('./content');
 const { createStompHub } = require('./stomp');
 const { createCapture } = require('./capture');
+const { createSdkAuth } = require('./sdk-auth');
+const { SocialStore } = require('./social-store');
 const { createLanDiscovery, listLocalIPv4 } = require('./lan');
+const { createPartySidecar } = require('./party-sidecar');
 const { sendJson } = require('./http-util');
 
 async function createApp(options = {}) {
@@ -18,9 +22,12 @@ async function createApp(options = {}) {
   const rawConfig = Object.assign({}, options.config || {});
   const explicitPublicUrl = String(rawConfig.publicUrl || '').replace(/\/+$/, '');
   const config = finalizeConfig(rawConfig, rawConfig.port);
-  const store = options.store || new Store();
+  const store = options.store || new Store({ dataDir: config.dataDir, log });
+  const social = options.social || new SocialStore({ dataDir: config.dataDir, store, log });
   const capture = createCapture(config, log);
-  const hub = createStompHub(config, log, capture);
+  const sdkAuth = createSdkAuth(store, config, log, capture);
+  const hub = createStompHub(config, log, capture, { store, social });
+  const partySidecar = createPartySidecar({ config, store, social, log });
 
   let server;
   if (config.useTls) {
@@ -31,21 +38,34 @@ async function createApp(options = {}) {
   } else {
     server = http.createServer();
   }
-  hub.attach(server);
+  hub.attach(server, { shouldHandle: (req) => !partySidecar.canProxy(req.url) });
+  partySidecar.attachProxy(server);
 
   const handleAccount = createAccountHandler(store, config, log);
-  const handleServices = createServicesHandler(store, config, log, capture);
+  const handleContent = createContentHandler(config, log);
+  const handleServices = createServicesHandler(store, config, log, capture, sdkAuth, social, partySidecar);
 
   server.on('request', async (req, res) => {
     try {
       const url = new URL(req.url, 'http://localhost');
       if (await handleAccount(req, res, url)) return;
+      if (await handleContent.handle(req, res, url)) return;
       if (url.pathname === '/api/lan/debug/stomp' && req.method === 'GET') {
         sendJson(res, 200, { hub: hub.stats(), recent: hub.recent(), captureDir: capture.dir, captureEnabled: capture.enabled });
         return;
       }
       if (url.pathname === '/api/lan/debug/capture' && req.method === 'GET') {
         sendJson(res, 200, { dir: capture.dir, enabled: capture.enabled, recent: capture.recent() });
+        return;
+      }
+      if (url.pathname === '/api/lan/debug/party' && req.method === 'GET') {
+        sendJson(res, 200, {
+          available: partySidecar.isAvailable(),
+          partyPort: partySidecar.partyPort,
+          internalPort: partySidecar.internalPort,
+          managedDir: config.managedDir || '',
+          rainierDataDir: config.rainierDataDir || ''
+        });
         return;
       }
       if (await handleServices(req, res, url)) return;
@@ -56,6 +76,8 @@ async function createApp(options = {}) {
       else res.end();
     }
   });
+
+  await partySidecar.start();
 
   const requestedPort = config.port;
   await new Promise((resolve, reject) => {
@@ -84,8 +106,10 @@ async function createApp(options = {}) {
     url: config.publicUrl,
     wsUrl: config.wsPublicUrl,
     capture,
+    partySidecar,
     async close() {
       discovery.stop();
+      await partySidecar.stop();
       await new Promise((resolve) => server.close(() => resolve()));
       // Close leftover keep-alive/WebSocket sockets so tests exit promptly.
       if (typeof server.closeAllConnections === 'function') server.closeAllConnections();

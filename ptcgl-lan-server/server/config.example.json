@@ -13,6 +13,15 @@
   "discoveryEnabled": true,
   "discoveryPort": 47820,
   "dataDir": "./data",
+  "contentDir": "",
+  "upstreamCdn": "https://cdn.studio-prod.pokemon.com/",
+  "configCacheDir": "",
   "captureEnabled": true,
-  "captureDir": ""
+  "captureDir": "",
+  "rainierDataDir": "",
+  "superAccounts": ["hanlu1215"],
+  "partyDir": "",
+  "partyPort": 5279,
+  "internalPort": 19242,
+  "managedDir": ""
 }

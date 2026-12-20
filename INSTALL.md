@@ -7,26 +7,42 @@
 - 默认安装目录：`%USERPROFILE%\The Pokémon Company International\Pokémon Trading Card Game Live`
   （如路径不同，脚本均支持 `-GameDir "..."` 参数）。
 
-## 2. 图形化管理器（推荐日常使用）
+## 2. 客户端管理器（推荐日常使用）
 
-直接双击项目根目录的 `启动汉化管理器.cmd` 或 `PTCGL.ModManager.exe`，无需再手改文件：
+解压唯一的绿色客户端 `dist\PTCGL.Client-0.5.1.zip` 后，双击 `PTCGL.ClientManager.exe` 或 `启动客户端管理器.cmd`，无需手改文件。
+完整的客户端使用说明（两种模式、卡图资源切换、测试卡组 AI、命令行、故障排查）见 [docs/CLIENT_USAGE.md](docs/CLIENT_USAGE.md)。
+客户端有两种互斥模式，均可一键安装、一键卸载：
 
-| 按钮 | 效果 |
-| --- | --- |
-| 安装汉化（含 BepInEx） | 确保 BepInEx 与插件已安装（缺失时自动从项目/发布包内资源安装），插件版本变化时覆盖更新，移除 `disabled` 标记并启用配置 |
-| 卸载汉化（含 BepInEx） | 删除插件及由本工具安装的 BepInEx（`winhttp.dll`、`doorstop_config.ini`、`.doorstop_version`、`BepInEx\`），游戏目录恢复安装前状态。若 BepInEx 是自行安装的（无安装标记），则只删插件、保留 BepInEx |
-| 保存代理设置 | 保存 `ProxyUrl` / `NoProxy` 到管理器设置与游戏插件配置（重启游戏生效）；全新电脑首次运行默认预填 `http://127.0.0.1:7890` / `cdn.studio-prod.pokemon.com`，已有插件配置则自动继承 |
+| 模式 | 一键安装 | 一键卸载 |
+| --- | --- | --- |
+| 模式一：仅汉化 + 代理（官方服务器） | 安装 / 更新 BepInEx 与汉化插件，写入代理配置，移除私服桥接 | 删除汉化插件与配置；若没有其他 BepInEx 插件，同时移除管理器安装的 BepInEx，恢复官方原版 |
+| 模式二：汉化 + 自建私服（Docker 服务端） | 安装 / 更新 BepInEx、汉化插件与 LanBridge，写入服务器地址并关闭代理 | 删除私服桥接、汉化插件与配置；若没有其他 BepInEx 插件，同时移除管理器安装的 BepInEx |
 
-命令行也可调用（便于自动化/脚本）：
+- 代理设置：模式一中填写代理地址 / 绕过直连（首次默认 `http://127.0.0.1:7890` / `cdn.studio-prod.pokemon.com`）；可点“仅保存代理设置”。
+- 私服地址：模式二中填写并点“保存地址”，保存在 exe 同目录 `settings.ini`，并同步写入 `BepInEx/config/ptcgl.lan.bridge.cfg`（重启游戏生效）。
+  默认服务器 `http://192.168.100.107:19240/services.json`；NAS 私服 `https://<NAS-IP>:8443/services.json`。
+- 卡图资源（模式二）：选择“离线（局域网）”使用私服镜像中文卡图（配合离线资源包可完全断网），选择“在线（互联网）”使用
+  `https://p-locale.mivm.cn/windows/manifest.json`；切换后重启游戏生效。
+- 测试卡组 AI（v0.5.1）：服务端每次从 43 套当前强势 / 官方 60 张卡组中随机选取 AI 卡组；客户端 `LanBridge` 会优化 AI
+  的手牌顺序、首发选择、招式选择与每回合操作次数，目标方法不匹配时自动回退原始 AI。
+- 底部“彻底恢复官方原版”删除游戏根目录全部 BepInEx 注入文件与插件，不删除游戏本体文件。
+- 设置与备份全部保存在 exe 同目录，绿色便携，不写注册表。
+
+命令行也可调用（便于自动化 / 脚本）：
 
 ```powershell
-.\PTCGL.ModManager.exe --status
-.\PTCGL.ModManager.exe --install        # 安装/启用汉化（必要时自动安装 BepInEx 与插件）
-.\PTCGL.ModManager.exe --uninstall      # 卸载汉化（含由本工具安装的 BepInEx）
-.\PTCGL.ModManager.exe --set-proxy http://127.0.0.1:7890 cdn.studio-prod.pokemon.com
+.\PTCGL.ClientManager.exe --status
+.\PTCGL.ClientManager.exe --install-localization http://127.0.0.1:7890 cdn.studio-prod.pokemon.com
+.\PTCGL.ClientManager.exe --uninstall-localization
+.\PTCGL.ClientManager.exe --install-private https://192.168.1.10:8443/services.json [offline|online]
+.\PTCGL.ClientManager.exe --uninstall-private
+.\PTCGL.ClientManager.exe --set-server https://192.168.1.10:8443/services.json
+.\PTCGL.ClientManager.exe --set-card-source offline
+.\PTCGL.ClientManager.exe --install-cert
+.\PTCGL.ClientManager.exe --restore-official
 ```
 
-游戏运行时管理器会拒绝修改（请先完全关闭游戏）。使用 Quaxly 前请先执行“卸载汉化（含 BepInEx）”，避免两套注入宿主冲突。
+旧别名 `--install` / `--uninstall` 等价于模式一的安装 / 卸载。游戏运行时管理器会拒绝安装 / 卸载（请先完全关闭游戏）。
 
 ## 3. 手动安装（脚本）
 

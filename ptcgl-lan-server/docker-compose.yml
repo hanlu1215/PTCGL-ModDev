@@ -1,0 +1,63 @@
+# PTCGL LAN Server - 一键部署（拉取 GitHub Container Registry 镜像）
+#
+# 1. 把本文件保存到 NAS/服务器的一个目录，例如 /srv/ptcgl-lan-server/docker-compose.yml
+# 2. 首次部署：把客户端 payload\certs\lan-cert.pem 与 lan-key.pem 复制到本目录 ./certs/
+#    （证书 SAN 同时覆盖 https://172.25.5.156:19240 与 https://192.168.100.107:19240）
+# 3. 启动：  docker compose up -d
+#    更新：  docker compose pull && docker compose up -d
+#    日志：  docker compose logs -f
+#    停止：  docker compose stop
+#    卸载：  docker compose down        （./data 保留，确认不要后再手动删除）
+#
+# 说明：
+# - 本文件使用已发布镜像 ghcr.io/hanlu1215/ptcgl-lan-server:latest，无需源码即可 docker pull。
+# - 服务端数据（账号、玩家存档、配置缓存等）保存在同目录 ./data。
+# - 默认 HTTPS 入口：https://172.25.5.156:19240
+#   路由器/端口转发需把校园网入口端口转发到 NAS 的 192.168.100.107:19240。
+# - Windows 客户端管理器“HTTPS 证书”区点击“安装证书（信任）”（可一键卸载），
+#   模式二服务器地址填 https://172.25.5.156:19240/services.json（同一台电脑也可填
+#   https://192.168.100.107:19240/services.json，证书同样覆盖该地址）。
+# - 不想用证书时：把 PTCGL_LAN_PUBLIC_URL 改为 "http://127.0.0.1:19240"，
+#   PTCGL_LAN_TLS_CERT/KEY 置空；管理器保存/安装时会自动配置 127.0.0.1 转发。
+# - 好友对战 / 匹配对局需要额外把客户端游戏目录里的 Managed DLL 压缩包解压到同目录 ./managed
+#   （由 dist/rainier-managed.zip 提供，包含 MatchLogic.dll 等），容器内挂载为
+#   /opt/rainier.assembly 供 Quaxly.Party 对局引擎加载；首次启动建立卡牌索引需要十几秒到一分钟。
+#   没有 ./managed 时服务仍可启动，但好友对战会退回旧版“暂未支持”提示。
+#   部署后可访问 https://<服务器>:19240/api/lan/info 确认 "friendBattleAvailable": true。
+
+services:
+  ptcgl-lan-server:
+    image: ghcr.io/hanlu1215/ptcgl-lan-server:${PTCGL_LAN_IMAGE_TAG:-latest}
+    container_name: ptcgl-lan-server
+    restart: unless-stopped
+    stop_grace_period: 40s
+    environment:
+      PTCGL_LAN_CONFIG: /app/config.json
+      PTCGL_LAN_DATA_DIR: /app/data
+      PTCGL_LAN_PORT: "19240"
+      PTCGL_LAN_PUBLIC_URL: "https://172.25.5.156:19240"
+      PTCGL_LAN_DISCOVERY: ${PTCGL_LAN_DISCOVERY:-0}
+      PTCGL_LAN_CAPTURE: ${PTCGL_LAN_CAPTURE:-0}
+      PTCGL_LAN_AUTO_APPROVE: ${PTCGL_LAN_AUTO_APPROVE:-0}
+      PTCGL_LAN_TLS_CERT: "/app/certs/lan-cert.pem"
+      PTCGL_LAN_TLS_KEY: "/app/certs/lan-key.pem"
+      PTCGL_LAN_RAINIER_DATA_DIR: /app/rainier-data
+      RAINIER_ASSEMBLY_PATH: /opt/rainier.assembly
+      # CDN 上游补齐：默认从官方 CDN 拉取本地缺少的 /cdn/ 资源并缓存到 ./data/content。
+      # 设为空字符串（PTCGL_LAN_UPSTREAM_CDN: ""）后完全离线，只使用本地种子与缓存。
+      PTCGL_LAN_UPSTREAM_CDN: "${PTCGL_LAN_UPSTREAM_CDN-https://cdn.studio-prod.pokemon.com/}"
+      # 超级管理员（/admin/login 与 /accounts 账号管理页）登录凭据。
+      # 可直接把下面的值改成自己的用户名/密码，或在同目录 .env 中设置同名变量；
+      # 密码留空时回退到镜像内置随机密码（seed/admin-credentials.json 中的哈希）。
+      PTCGL_LAN_ADMIN_USERNAME: "${PTCGL_LAN_ADMIN_USERNAME:-admin}"
+      PTCGL_LAN_ADMIN_PASSWORD: "${PTCGL_LAN_ADMIN_PASSWORD:-}"
+    ports:
+      - "19240:19240/tcp"
+      - "19241:47820/udp"
+    volumes:
+      - ./data:/app/data
+      - ./rainier-data:/app/rainier-data:ro
+      - ./managed:/opt/rainier.assembly:ro
+      - ./certs:/app/certs:ro
+      # 如需完整 JSON 配置，先创建 ./config.json 后再取消下一行注释：
+      # - ./config.json:/app/config.json:ro

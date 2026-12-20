@@ -1,20 +1,28 @@
+# 开发/源码构建用 Compose（在 ptcgl-lan-server 仓库内构建镜像）。
+# 纯部署（docker pull）请使用上一级目录的 docker-compose.yml。
 services:
-  ptcgl-lan:
+  ptcgl-lan-server:
     build:
       context: ..
       dockerfile: deploy/Dockerfile
-    image: ptcgl-lan-server:0.1.0
+    image: ghcr.io/hanlu1215/ptcgl-lan-server:${PTCGL_LAN_IMAGE_TAG:-latest}
     container_name: ptcgl-lan-server
     restart: unless-stopped
+    stop_grace_period: 15s
+    environment:
+      PTCGL_LAN_CONFIG: /app/config.json
+      PTCGL_LAN_DATA_DIR: /app/data
+      PTCGL_LAN_PORT: ${PTCGL_LAN_PORT:-8080}
+      PTCGL_LAN_PUBLIC_URL: ${PTCGL_LAN_PUBLIC_URL:-}
+      PTCGL_LAN_DISCOVERY: ${PTCGL_LAN_DISCOVERY:-0}
+      PTCGL_LAN_CAPTURE: ${PTCGL_LAN_CAPTURE:-0}
+      PTCGL_LAN_AUTO_APPROVE: ${PTCGL_LAN_AUTO_APPROVE:-0}
+      PTCGL_LAN_TLS_CERT: ${PTCGL_LAN_TLS_CERT:-}
+      PTCGL_LAN_TLS_KEY: ${PTCGL_LAN_TLS_KEY:-}
     ports:
       - "${PTCGL_LAN_PORT:-8080}:${PTCGL_LAN_PORT:-8080}/tcp"
-      - "${PTCGL_LAN_DISCOVERY_PORT:-47820}:47820/udp"
-    environment:
-      - PTCGL_LAN_CONFIG=/app/config.json
-      - PTCGL_LAN_DATA_DIR=/app/data
-      - PTCGL_LAN_PORT=${PTCGL_LAN_PORT:-8080}
-      - PTCGL_LAN_DEBUG=1
+      - "47820:47820/udp"
     volumes:
-      - ./config.json:/app/config.json:ro
-      - ./certs:/app/certs:ro
       - ./data:/app/data
+      - ./certs:/app/certs:ro
+      - ./config.json:/app/config.json:ro
