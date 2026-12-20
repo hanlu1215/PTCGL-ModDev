@@ -503,6 +503,7 @@ namespace Ptcgl.LanBridge
                 if (rows == null) return;
 
                 var allG = new HashSet<int>();
+                var nonBasicG = new HashSet<int>();
                 var basicG = new HashSet<int>();
                 var aceG = new HashSet<int>();
                 foreach (var row in rows)
@@ -519,6 +520,18 @@ namespace Ptcgl.LanBridge
                     // CardCategory.Pokemon = 1; format char '0' = Basic Stage, '=' = ACE SPEC.
                     if (cat == 1 && fmtStr.IndexOf('0') >= 0) basicG.Add(arch);
                     if (fmtStr.IndexOf('=') >= 0) aceG.Add(arch);
+                    // Basic Energy is exempt from the 4-copy-per-name rule (format char 'R').
+                    bool isBasicEnergy = fmtStr.IndexOf('R') >= 0;
+                    try
+                    {
+                        var isBasicEnergyMethod = rt.GetMethod("IsBasicEnergy", BindingFlags.Instance | BindingFlags.Public | BindingFlags.IgnoreCase, null, Type.EmptyTypes, null);
+                        if (isBasicEnergyMethod != null && isBasicEnergyMethod.ReturnType == typeof(bool))
+                        {
+                            isBasicEnergy = (bool)isBasicEnergyMethod.Invoke(row, null);
+                        }
+                    }
+                    catch { }
+                    if (!isBasicEnergy) nonBasicG.Add(arch);
                 }
                 if (allG.Count == 0) return;
 
@@ -537,7 +550,12 @@ namespace Ptcgl.LanBridge
                         var failReason = deckRule.GetType().GetField("failReason", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.GetValue(deckRule);
                         var fr = failReason != null ? failReason.ToString() : "";
                         var ruleSet = rwt.GetField("_validArchetypes", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.GetValue(rw);
-                        if (fr == "MoreThanFourOfSameCard" || fr == "IncorrectDeckSize")
+                        if (fr == "MoreThanFourOfSameCard")
+                        {
+                            // Only non-basic-energy G-mark cards are subject to the 4-copy limit.
+                            AddIntsToSet(ruleSet, nonBasicG);
+                        }
+                        else if (fr == "IncorrectDeckSize")
                         {
                             AddIntsToSet(ruleSet, allG);
                         }
@@ -555,7 +573,7 @@ namespace Ptcgl.LanBridge
                 {
                     BepInEx.Logging.Logger.CreateLogSource("lan-bridge-diag").LogInfo(
                         "[lan-bridge] Added domestic G-mark archetypes to Standard validation: all=" + allG.Count +
-                        ", basic=" + basicG.Count + ", aceSpec=" + aceG.Count);
+                        ", nonBasic=" + nonBasicG.Count + ", basic=" + basicG.Count + ", aceSpec=" + aceG.Count);
                 }
             }
             catch (Exception ex)

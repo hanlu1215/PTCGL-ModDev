@@ -4,13 +4,15 @@ param(
     [switch]$SkipBuild
 )
 
-# Packages the single green/portable client zip:
+# Packages the single green/portable client zip (end-user package only):
 #   dist/PTCGL.Client-<version>/
 #     PTCGL.ClientManager.exe
+#     用户指引.txt                              (concise end-user guide)
 #     payload/bepinex/                         (BepInEx 5.4.23.6 runtime)
 #     payload/plugins/PTCGL.ChineseMod/        (Simplified Chinese localization plugin)
 #     payload/plugins/LanBridge/               (LAN Bridge + Quaxly PartyConnector runtime)
-#     docs/, licenses/, README/INSTALL/CHANGELOG/THIRD-PARTY-NOTICES
+#     LICENSE, THIRD-PARTY-NOTICES.md, licenses/ (license compliance)
+#   Development docs (README/INSTALL/CHANGELOG/CLIENT_USAGE/RELEASE_NOTES) are NOT packaged.
 #   dist/PTCGL.Client-<version>.zip
 #   dist/PTCGL.Client-<version>.zip.sha256
 #
@@ -94,6 +96,10 @@ Copy-Item -Path (Join-Path $bepInExSrc '*') -Destination $bepDst -Recurse -Force
 $changelog = Join-Path $bepDst 'changelog.txt'
 if (Test-Path -LiteralPath $changelog) { Remove-Item -LiteralPath $changelog -Force }
 Copy-Item -Path (Join-Path $pluginOut '*') -Destination $zhDst -Recurse -Force
+# Strip development/readme docs from the plugin payload; keep licenses only.
+Get-ChildItem -LiteralPath $zhDst -Recurse -File -Filter 'README.md' | Remove-Item -Force
+$pluginNotice = Join-Path $zhDst 'THIRD-PARTY-NOTICES.md'
+if (Test-Path -LiteralPath $pluginNotice) { Remove-Item -LiteralPath $pluginNotice -Force }
 Copy-Item -LiteralPath $bridgeDll -Destination $lanDst -Force
 Copy-Item -LiteralPath $connectorDll -Destination $lanDst -Force
 Copy-Item -LiteralPath $runtimeDll -Destination $lanDst -Force
@@ -108,14 +114,13 @@ if (Test-Path -LiteralPath (Join-Path $certSrc 'lan-cert.cer')) {
     }
 }
 
-# Documents
-$docsDir = Join-Path $stageDir 'docs'
-New-Item -ItemType Directory -Path $docsDir -Force | Out-Null
-$repoDocsDir = Join-Path $root 'docs'
-if (Test-Path -LiteralPath $repoDocsDir) {
-    Get-ChildItem -LiteralPath $repoDocsDir -File | Copy-Item -Destination $docsDir -Force
-}
-foreach ($f in @('README.md', 'INSTALL.md', 'CHANGELOG.md', 'LICENSE', 'THIRD-PARTY-NOTICES.md')) {
+# End-user guide and legal notices only (no development docs)
+# Guide filename in Unicode escapes: docs/<U+7528 U+6237 U+6307 U+5F15>.txt
+$guideName = ([char]0x7528).ToString() + [char]0x6237 + [char]0x6307 + [char]0x5F15 + '.txt'
+$guide = Join-Path (Join-Path $root 'docs') $guideName
+if (-not (Test-Path -LiteralPath $guide)) { throw "Missing release user guide: docs/$guideName" }
+Copy-Item -LiteralPath $guide -Destination (Join-Path $stageDir $guideName) -Force
+foreach ($f in @('LICENSE', 'THIRD-PARTY-NOTICES.md')) {
     $p = Join-Path $root $f
     if (Test-Path -LiteralPath $p) { Copy-Item -LiteralPath $p -Destination (Join-Path $stageDir $f) -Force }
 }

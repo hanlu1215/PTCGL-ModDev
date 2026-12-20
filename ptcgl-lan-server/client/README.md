@@ -5,7 +5,7 @@
 
 ```text
 dist/PTCGL.Client-<版本>.zip
-└── PTCGL.Client-0.5.1/
+└── PTCGL.Client-0.5.2/
     ├── PTCGL.ClientManager.exe       # 客户端管理器（图形界面 + 命令行）
     ├── 启动客户端管理器.cmd
     ├── payload/

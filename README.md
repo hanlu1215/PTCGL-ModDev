@@ -4,10 +4,12 @@
 不修改 `Pokemon TCG Live.exe` 与任何原始游戏文件；BepInEx 插件、翻译数据、字体包全部位于游戏目录下独立的
 `BepInEx/plugins/PTCGL.ChineseMod/` 中，可一键卸载。
 
-> 当前版本：**v0.5.1**（2026-12-20 构建）。已完成：界面 / 启动页 / 卡牌文本汉化、中文字体与字体门控、可选代理、
+> 当前版本：**v0.5.2**（2026-12-20 构建）。已完成：界面 / 启动页 / 卡牌文本汉化、中文字体与字体门控、可选代理、
 > **统一绿色客户端管理器 `PTCGL.ClientManager.exe`（两种模式：仅汉化 + 代理 / 汉化 + 自建私服，均可一键安装 / 一键卸载）**、
 > **中文卡图（卡面图片）离线 / 在线双来源切换**、**局域网 Docker 私服（含离线资源包，可完全断网对战）**、
 > **测试卡组 AI 随机使用 43 套当前版本强势 / 官方卡组，并由客户端增强出牌难度**。
+> v0.5.2 修复了国服 G 标基本能量被误计入“同名卡最多 4 张”规则的问题（基本能量不限数量），并将客户端发布包精简为
+> 仅含运行文件、精简《用户指引》与许可文件。
 > 尚未实现：完整 Updater 差异报告、文本溢出微调；招式名与部分效果文本仍缺译，缺译内容保留英文。
 
 ## 功能概览
@@ -46,9 +48,9 @@ PTCGL-ModDev/
 │   └── fonts/               # TMP 中文字体包 + OFL 许可
 ├── tools-extract/           # 开发期 Node 原型脚本（卡表解码、词典生成、缺口提取、补充词典合并、代理诊断）
 ├── tools/PTCGL.ModManager/  # WinForms 统一客户端管理器源码（编译为 PTCGL.ClientManager.exe）
-├── docs/使用说明.txt        # 发布包用户快速上手说明（随压缩包分发）
-├── docs/CLIENT_USAGE.md     # 客户端管理器完整使用说明（随压缩包分发）
-├── docs/RELEASE_NOTES.md    # 发行说明与产物校验值
+├── docs/用户指引.txt        # 客户端压缩包内附的精简用户指引
+├── docs/CLIENT_USAGE.md     # 客户端管理器完整说明（仓库文档，不打入客户端压缩包）
+├── docs/RELEASE_NOTES.md    # 发行说明与产物校验值（仓库文档，不打入客户端压缩包）
 ├── scripts/
 │   ├── build.ps1            # Roslyn csc 构建插件与管理器（无需 .NET SDK）
 │   ├── build-manager.ps1    # 单独编译 WinForms 管理器
@@ -67,7 +69,8 @@ PTCGL-ModDev/
 
 ## 统一客户端管理器（两种模式，均可一键安装 / 卸载）
 
-客户端只分发一个绿色压缩包 `dist/PTCGL.Client-0.5.1.zip`（解压即用，不写注册表，设置与备份都在 exe 同目录）。
+客户端只分发一个绿色压缩包 `dist/PTCGL.Client-0.5.2.zip`（解压即用，不写注册表，设置与备份都在 exe 同目录）。
+压缩包只包含运行所需文件、精简《用户指引.txt》和许可文件，不包含开发文档。
 双击解压目录中的 `PTCGL.ClientManager.exe`（或 `启动客户端管理器.cmd`）打开管理器：
 
 - **状态区**：游戏目录、游戏进程、已安装组件（BepInEx / 汉化 / 私服桥接）、当前模式、已保存代理与服务器地址；可“选择目录”手动指定游戏。
@@ -146,20 +149,25 @@ CardImageManifestUrl = https://p-locale.mivm.cn/windows/manifest.json
 powershell -ExecutionPolicy Bypass -File scripts\package-release.ps1
 ```
 
-生成 `dist\PTCGL.Client-<版本>\` 与 `dist\PTCGL.Client-<版本>.zip`（含 `.sha256`），当前为 `dist\PTCGL.Client-0.5.1.zip`：
+生成 `dist\PTCGL.Client-<版本>\` 与 `dist\PTCGL.Client-<版本>.zip`（含 `.sha256`），当前为 `dist\PTCGL.Client-0.5.2.zip`：
 
 ```text
-PTCGL.Client-0.5.1/
+PTCGL.Client-0.5.2/
 ├── PTCGL.ClientManager.exe     # 无需 .NET SDK；Win10/11 自带 .NET Framework 4.x
 ├── 启动客户端管理器.cmd
+├── 用户指引.txt                # 精简操作指引（仅此用户文档）
 ├── payload/
 │   ├── bepinex/                # BepInEx 5.4.23.6
+│   ├── certs/                  # 随包 HTTPS 测试证书（如有）
 │   └── plugins/
 │       ├── PTCGL.ChineseMod/   # 汉化插件（DLL、译文、中文字体包）
 │       └── LanBridge/          # 私服桥接（PTCGL.LanBridge + Quaxly PartyConnector 运行时）
-├── docs/使用说明.txt、CLIENT_USAGE.md、RELEASE_NOTES.md 等
-└── README/INSTALL/CHANGELOG/LICENSE/licenses/THIRD-PARTY-NOTICES
+├── LICENSE
+├── THIRD-PARTY-NOTICES.md
+└── licenses/
 ```
+
+开发文档（README / INSTALL / CHANGELOG / CLIENT_USAGE / RELEASE_NOTES）保留在仓库中，不再打入客户端压缩包。
 
 便携模式下管理器从 exe 同目录的 `payload\` 读取插件与 BepInEx，设置保存在同目录 `settings.ini`，
 重装备份保存在同目录 `backups\`；开发目录模式仍沿用 `build\out`、`.tools\bepinex` 与 `build\manager\settings.ini`。

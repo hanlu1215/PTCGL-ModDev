@@ -1,6 +1,6 @@
-# PTCGL 客户端管理器使用说明（v0.5.1）
+# PTCGL 客户端管理器使用说明（v0.5.2）
 
-本文面向使用发布包 `PTCGL.Client-0.5.1.zip` 的玩家，说明如何安装、切换模式、选择卡图来源、使用离线 AI 测试卡组、使用命令行，以及如何卸载和排查问题。
+本文面向使用发布包 `PTCGL.Client-0.5.2.zip` 的玩家，说明如何安装、切换模式、选择卡图来源、使用离线 AI 测试卡组、使用命令行，以及如何卸载和排查问题。
 
 - 适用游戏：Pokémon TCG Live Windows 版 `1.45.1.1340455`（Unity `6000.3.5f2`）
 - 适用系统：Windows 10 / 11 x64，无需安装 .NET SDK（管理器使用系统自带 .NET Framework 4.x）
@@ -11,29 +11,25 @@
 
 ## 1. 解压与目录结构
 
-将 `PTCGL.Client-0.5.1.zip` **完整解压**到任意目录（不要只复制 exe，`payload\` 必须与 exe 同级）：
+将 `PTCGL.Client-0.5.2.zip` **完整解压**到任意目录（不要只复制 exe，`payload\` 必须与 exe 同级）：
 
 ```text
-PTCGL.Client-0.5.1/
+PTCGL.Client-0.5.2/
 ├── PTCGL.ClientManager.exe      # 图形界面 + 命令行
 ├── 启动客户端管理器.cmd          # 双击启动图形界面
+├── 用户指引.txt                  # 精简操作指引（压缩包内唯一的用户文档）
 ├── payload/
 │   ├── bepinex/                 # BepInEx 5.4.23.6
-│   ├── certs/                   # 随包 HTTPS 测试证书 lan-cert.cer（如发布包附带）
+│   ├── certs/                   # 随包 HTTPS 测试证书（如有）
 │   └── plugins/
 │       ├── PTCGL.ChineseMod/    # 简体中文汉化（界面 / 卡牌文本 / 字体 / 卡图）
 │       └── LanBridge/           # 私服桥接（PTCGL.LanBridge + Quaxly PartyConnector 运行时）
-├── docs/
-│   ├── 使用说明.txt
-│   ├── CLIENT_USAGE.md          # 本文
-│   └── RELEASE_NOTES.md
-├── README.md
-├── INSTALL.md
-├── CHANGELOG.md
 ├── LICENSE
-├── licenses/
-└── THIRD-PARTY-NOTICES.md
+├── THIRD-PARTY-NOTICES.md
+└── licenses/
 ```
+
+客户端压缩包只包含运行所需文件、精简《用户指引.txt》和许可文件；本文、README、INSTALL、CHANGELOG、发行说明等开发文档仅保留在代码仓库中。
 
 管理器是绿色便携程序：设置、备份、卡图缓存都保存在 exe 同目录（`settings.ini`、`backups\`），不写注册表。
 
@@ -121,7 +117,7 @@ PTCGL.Client-0.5.1/
 3. 账号规则由服务端决定：超级管理员账号拥有满级满资源；普通注册账号从新账号开始并获赠初始卡组与装扮。
 4. 好友对战 / 匹配需要服务端挂载 `rainier-data` 与 `managed`；仅单人“测试卡组”不依赖其他玩家。
 
-### 4.6 测试卡组 AI 与难度增强（v0.5.1）
+### 4.6 测试卡组 AI 与难度增强（v0.5.1 起）
 
 在私服中进入“测试卡组”进行单机对战时：
 
@@ -216,7 +212,8 @@ CardImageManifestUrl = https://p-locale.mivm.cn/windows/manifest.json
 | 登录后卡在主菜单加载或卡图空白 | 模式二选择“离线（局域网）”并重启游戏（需服务端已解压离线资源包）；或切换“在线（互联网）”；检查 `LogOutput.log` 中卡图请求是否 404 |
 | 加载卡在 52/61 并报 10099 | 确认服务端为最新镜像（本地 `GameSettings.json` 的 `contentpath` 已指向 `/cdn/rainier/Content/StandaloneWindows64/1.45.1/`）；检查 NAS 上离线资源包是否解压到正确层级 |
 | 连不上私服 / 一直转圈 | 管理器点“检测连接”或浏览器访问 `/health`；确认客户端与服务端在同一局域网、代理已关闭；HTTPS 地址与证书一致 |
-| 测试卡组 AI 仍然很弱 | 确认已安装 v0.5.1 客户端并在 `LogOutput.log` 中看到 `[lan-ai] offline AI difficulty tuning installed`；更新服务端镜像后 AI 卡组才会从固定卡组变为 43 套随机强势卡组 |
+| 测试卡组 AI 仍然很弱 | 确认已安装 v0.5.1 及以上客户端并在 `LogOutput.log` 中看到 `[lan-ai] offline AI difficulty tuning installed`；更新服务端镜像后 AI 卡组才会从固定卡组变为 43 套随机强势卡组 |
+| 基本能量被提示超过 4 张 | 该问题已在 v0.5.2 修复（G 标基本能量不再计入“同名卡最多 4 张”规则）；请换用最新客户端 |
 | 日志出现 `Font gate: no usable Chinese font` | 中文字体包加载失败，汉化整体停用；重新安装客户端并确认 `payload\plugins\PTCGL.ChineseMod\translations\zh-CN\fonts\quaxly-localization-fonts.bundle` 存在 |
 | 回到官方后活动 / 公告 / 规则缓存异常 | 先备份，再删除 `%USERPROFILE%\AppData\LocalLow\pokemon\Pokemon TCG Live\config-cache` 与 `config-cache-local`，让官方重新下载 |
 

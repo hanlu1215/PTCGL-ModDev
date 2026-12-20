@@ -1,5 +1,23 @@
 # 更新日志
 
+## v0.5.2 — 2026-12-20
+
+### 修复
+
+- **基本能量被限制 4 张**：`LanBridge` 的 G 标标准赛制校验补丁此前把全部 G 标卡都加入
+  `MoreThanFourOfSameCard` 同名卡 4 张限制规则，导致 G 标基本能量也被限制为 4 张。现改为调用
+  `CardDataRow.IsBasicEnergy()`（并以卡牌格式字符 `R` 兜底）排除基本能量，基本能量不再受 4 张限制，
+  但仍正常计入卡组 60 张、赛制合法性与基础宝可梦校验；特殊能量继续按规则限制 4 张。
+
+### 变更
+
+- **客户端压缩包精简**：新增精简版 `docs/用户指引.txt`，打包时放到压缩包根目录 `用户指引.txt`；
+  压缩包不再包含 README / INSTALL / CHANGELOG / CLIENT_USAGE / RELEASE_NOTES 等开发文档，
+  仅保留运行文件、用户指引与 LICENSE / THIRD-PARTY-NOTICES / licenses 许可文件。
+- 客户端管理器版本更新为 `0.5.2`，重新编译 `PTCGL.LanBridge.dll` 与 `PTCGL.ClientManager.exe` 并打包
+  `dist/PTCGL.Client-0.5.2.zip`。
+- 文档同步更新：README、INSTALL、CLIENT_USAGE、RELEASE_NOTES、服务端 README 与 DEPLOY.md。
+
 ## v0.5.1 — 2026-12-20
 
 ### 变更

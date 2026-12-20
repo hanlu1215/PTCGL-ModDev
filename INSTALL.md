@@ -9,7 +9,8 @@
 
 ## 2. 客户端管理器（推荐日常使用）
 
-解压唯一的绿色客户端 `dist\PTCGL.Client-0.5.1.zip` 后，双击 `PTCGL.ClientManager.exe` 或 `启动客户端管理器.cmd`，无需手改文件。
+解压唯一的绿色客户端 `dist\PTCGL.Client-0.5.2.zip` 后，双击 `PTCGL.ClientManager.exe` 或 `启动客户端管理器.cmd`，无需手改文件。
+压缩包内附精简版 `用户指引.txt`；完整说明见仓库文档 `docs\CLIENT_USAGE.md`。
 完整的客户端使用说明（两种模式、卡图资源切换、测试卡组 AI、命令行、故障排查）见 [docs/CLIENT_USAGE.md](docs/CLIENT_USAGE.md)。
 客户端有两种互斥模式，均可一键安装、一键卸载：
 
