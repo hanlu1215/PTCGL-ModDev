@@ -19,7 +19,7 @@ button:hover{background:#1d4ed8}button.secondary{background:#64748b}button.secon
 hr{border:0;border-top:1px solid #e5e7eb;margin:20px 0}
 </style></head><body><div class="card">
 <h1>PTCGL 局域网服务器 · 账号</h1>
-<p>游戏客户端正在请求登录局域网服务器。首次使用请先注册账号；之后用同一账号登录即可继续使用已保存的数据。账号数据保存在服务器上（满级、全卡牌解锁）。</p>
+<p>游戏客户端正在请求登录局域网服务器。首次使用请先注册账号；之后用同一账号登录即可继续使用已保存的数据。账号数据保存在服务器上。</p>
 ${error ? `<div class="err">${escapeHtml(error)}</div>` : ''}
 <form method="post" action="/login">
 <input type="hidden" name="requestId" value="${escapeHtml(requestId)}">
@@ -42,7 +42,7 @@ ${error ? `<div class="err">${escapeHtml(error)}</div>` : ''}
 <input id="reg-pass" type="password" name="password" maxlength="64" placeholder="至少 3 个字符" autocomplete="new-password">
 <button type="submit" class="secondary">注册并登录</button>
 </form>
-<p class="hint">注册后账号立即满级，卡牌、卡组与个性化资源全部解锁。每次登出后都会回到此页面，可输入其他账号登录或注册新账号。</p>
+<p class="hint">新注册账号按新账号数据开始（1 级、0 经验、真实排位初始分），并赠送初始热门卡组与默认装扮；超级账号 hanlu1215 保持满级满资源。每次登出后都会回到此页面，可输入其他账号登录或注册新账号。</p>
 <p><a href="/accounts${requestId ? '?requestId=' + encodeURIComponent(requestId) : ''}">账号管理 / 修改用户名与密码</a></p>
 <p class="meta">requestId: ${escapeHtml(requestId)}${platform ? ' · platform: ' + escapeHtml(platform) : ''}</p>
 </div></body></html>`;
@@ -95,7 +95,7 @@ button:hover{background:#1d4ed8}button.secondary{background:#64748b}button.secon
 a{color:#2563eb}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 </style></head><body><div class="card">
 <div class="bar"><h1>账号管理</h1><div>${requestId ? `<a href="/login?requestId=${encodeURIComponent(requestId)}">返回游戏登录页</a>` : ''}</div></div>
-<p>此页面管理局域网服务器上的账号：可修改用户名/昵称、设置或重置密码，也可以直接注册新账号。每个账号的卡组与资料按账号 ID 独立保存。</p>
+<p>此页面管理局域网服务器上的账号：可修改用户名/昵称、设置或重置密码，也可以直接注册新账号。每个账号的卡组、资料与排位按账号 ID 独立保存；除超级账号 hanlu1215 外均按新账号规则开始。</p>
 ${message ? `<div class="msg">${escapeHtml(message)}</div>` : ''}
 ${error ? `<div class="err">${escapeHtml(error)}</div>` : ''}
 <form method="post" action="/accounts/register" class="inline">

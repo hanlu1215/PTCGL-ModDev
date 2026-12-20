@@ -16,8 +16,11 @@ const { decodeJwtPayload } = require('./sdk-auth');
 const { PlayerStore, MAX_CURRENCY } = require('./player-store');
 const { loadStarterDecks, buildStarterOutfits } = require('./starter-content');
 
-const CURRENCY_STACKS = ['SoftCurrency', 'HardCurrency', 'TradeCurrency', 'IAP', 'Item', 'Key', 'TokenCurrency']
+const MAX_CURRENCY_STACKS = ['SoftCurrency', 'HardCurrency', 'TradeCurrency', 'IAP', 'Item', 'Key', 'TokenCurrency']
   .map((name) => ({ currencyId: 0, name, version: 0, quantity: MAX_CURRENCY }));
+const NEW_ACCOUNT_CURRENCY_STACKS = MAX_CURRENCY_STACKS
+  .map((stack) => Object.assign({}, stack, { quantity: 0 }));
+const DEFAULT_SUPER_ACCOUNTS = ['hanlu1215'];
 
 // Max trainer level: PrestigeLevelData has tiers 0..9 (MaxPrestigeTier = 9), LevelCap = 100.
 const MAX_PRESTIGE_TIER = 9;
@@ -101,7 +104,64 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social) {
     return cachedGameDataBase;
   }
 
-  const players = new PlayerStore({ dataDir: config.dataDir, log });
+  const superAccountNames = new Set(
+    (Array.isArray(config.superAccounts) && config.superAccounts.length ? config.superAccounts : DEFAULT_SUPER_ACCOUNTS)
+      .map((name) => String(name || '').trim().toLowerCase())
+      .filter(Boolean)
+  );
+  function isSuperAccount(owner) {
+    const id = String(owner || '').trim();
+    if (!id) return false;
+    if (superAccountNames.has(id.toLowerCase())) return true;
+    const user = store && store.findUserById ? store.findUserById(id) : null;
+    if (!user) return false;
+    const username = String(user.username || '').trim().toLowerCase();
+    return superAccountNames.has(username);
+  }
+  function currencyStacksFor(owner) {
+    return isSuperAccount(owner) ? MAX_CURRENCY_STACKS : NEW_ACCOUNT_CURRENCY_STACKS;
+  }
+  function prestigeQueryResult(owner) {
+    if (isSuperAccount(owner)) {
+      return {
+        error: 0,
+        message: null,
+        CurrentPrestigeTier: MAX_PRESTIGE_TIER,
+        PendingPrestigeTier: 0,
+        CurrentLevel: MAX_PLAYER_LEVEL,
+        PendingLevel: 0,
+        CurrentPrestigeExperience: 0,
+        PendingPrestigeExperience: 0,
+        CurrentLevelExperience: 0,
+        PendingLevelExperience: 0,
+        TotalExperience: 0,
+        CurrentMatchExperience: 0,
+        PendingMatchExperience: 0,
+        PreviousMatchExperience: 0,
+        NewRewards: {},
+        currencyGranted: {}
+      };
+    }
+    return {
+      error: 0,
+      message: null,
+      CurrentPrestigeTier: 0,
+      PendingPrestigeTier: 0,
+      CurrentLevel: 1,
+      PendingLevel: 0,
+      CurrentPrestigeExperience: 0,
+      PendingPrestigeExperience: 0,
+      CurrentLevelExperience: 0,
+      PendingLevelExperience: 0,
+      TotalExperience: 0,
+      CurrentMatchExperience: 0,
+      PendingMatchExperience: 0,
+      PreviousMatchExperience: 0,
+      NewRewards: {},
+      currencyGranted: {}
+    };
+  }
+  const players = new PlayerStore({ dataDir: config.dataDir, log, isSuperAccount });
   let cachedStarterDecks = null;
   let cachedStarterOutfits = null;
   function starterDecks() {
@@ -168,10 +228,30 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social) {
     return null;
   }
 
-  // Current official Battle Pass ("ME6 Battle Pass"), but fully maxed and with all welcome /
-  // starter-gift popups already marked seen/claimed so nothing pops up on the main menu.
+  // Current official Battle Pass ("ME6 Battle Pass"). Super accounts get it fully maxed with
+  // all welcome / starter-gift popups suppressed; standard accounts start fresh at level 1.
   const ACTIVE_EXPANSION_CHALLENGE_ID = 'me6-expansionchallenge_0.0';
-  function expansionProfileData() {
+  function expansionProfileData(owner) {
+    if (!isSuperAccount(owner)) {
+      return {
+        currentExpansionChallengeId: ACTIVE_EXPANSION_CHALLENGE_ID,
+        welcomeSeen: true,
+        expansionChallengeTotalXP: 0,
+        expansionChallengePendingMatchXP: 0,
+        expansionChallengePreviousMatchXP: 0,
+        xpPerLevel: 1000,
+        currentLevel: 1,
+        tierProgressByExpansionId: {
+          [ACTIVE_EXPANSION_CHALLENGE_ID]: {
+            currentUnlockedTier: 0,
+            claimedFreeTier: 0,
+            hasProExpansion: false,
+            claimedPaidTier: 0,
+            claimedStarterGiftId: ''
+          }
+        }
+      };
+    }
     return {
       currentExpansionChallengeId: ACTIVE_EXPANSION_CHALLENGE_ID,
       welcomeSeen: true,
@@ -647,7 +727,7 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social) {
 
     if (path.includes('/commerce/v1/external/inventory/get') && req.method === 'POST') {
       await readBody(req, 64 * 1024).catch(() => Buffer.alloc(0));
-      sendJson(res, 200, { items: [], version: 1, currencies: CURRENCY_STACKS });
+      sendJson(res, 200, { items: [], version: 1, currencies: currencyStacksFor(ownerFor(req)) });
       return true;
     }
 
@@ -722,7 +802,7 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social) {
 
     if (path.includes('/commerce/v1/external/wallet/get') && req.method === 'POST') {
       await readBody(req, 64 * 1024).catch(() => Buffer.alloc(0));
-      sendJson(res, 200, { currencyStacks: CURRENCY_STACKS, version: 1 });
+      sendJson(res, 200, { currencyStacks: currencyStacksFor(ownerFor(req)), version: 1 });
       return true;
     }
 
@@ -736,52 +816,17 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social) {
       const raw = await readBody(req, 512 * 1024).catch(() => Buffer.alloc(0));
       const fields = raw.length ? readTableStrings(raw) : [];
       const queryId = fields[0] || '';
+      const queryOwner = ownerFor(req);
       let result = {};
       if (queryId === 'get-active-match-id') result = { matchID: '' };
       else if (queryId === 'set-preferred-locale') result = { success: true, locale: 'en' };
       else if (queryId === 'player-setup-get-ftue-version') result = { ftueVersion: 'r41', ftueCheckpoint: 16 };
       else if (queryId === 'reset-ftue') result = { didPerformReset: false };
-      else if (queryId === 'prestige-setup-get-info' || queryId === 'prestige-calculate-experience-and-rewards') {
-        result = {
-          error: 0,
-          message: null,
-          CurrentPrestigeTier: MAX_PRESTIGE_TIER,
-          PendingPrestigeTier: 0,
-          CurrentLevel: MAX_PLAYER_LEVEL,
-          PendingLevel: 0,
-          CurrentPrestigeExperience: 0,
-          PendingPrestigeExperience: 0,
-          CurrentLevelExperience: 0,
-          PendingLevelExperience: 0,
-          TotalExperience: 0,
-          CurrentMatchExperience: 0,
-          PendingMatchExperience: 0,
-          PreviousMatchExperience: 0,
-          NewRewards: {},
-          currencyGranted: {}
-        };
-      } else if (queryId === 'prestige-finalize-prestige-update') {
-        result = {
-          error: 0,
-          message: null,
-          CurrentPrestigeTier: MAX_PRESTIGE_TIER,
-          PendingPrestigeTier: 0,
-          CurrentLevel: MAX_PLAYER_LEVEL,
-          PendingLevel: 0,
-          CurrentPrestigeExperience: 0,
-          PendingPrestigeExperience: 0,
-          CurrentLevelExperience: 0,
-          PendingLevelExperience: 0,
-          TotalExperience: 0,
-          CurrentMatchExperience: 0,
-          PendingMatchExperience: 0,
-          PreviousMatchExperience: 0,
-          NewRewards: {},
-          currencyGranted: {}
-        };
+      else if (queryId === 'prestige-setup-get-info' || queryId === 'prestige-calculate-experience-and-rewards' || queryId === 'prestige-finalize-prestige-update') {
+        result = prestigeQueryResult(queryOwner);
       } else if (queryId === 'season-rank-get-season-rank-info' || queryId === 'season-rank-clear-previous-match-exp-delta') {
         const prizeIds = currentSeasonPrizeIds();
-        const ranked = players.getRankedStats(ownerFor(req));
+        const ranked = players.getRankedStats(queryOwner);
         result = {
           error: 0,
           message: null,
@@ -810,7 +855,7 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social) {
           claimedPrizes_V_1_0: currentSeasonPrizeIds()
         };
       } else if (queryId === 'season-rewards-get-v-1-0') {
-        const ranked = players.getRankedStats(ownerFor(req));
+        const ranked = players.getRankedStats(queryOwner);
         result = {
           error: 0,
           message: null,
@@ -859,7 +904,7 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social) {
         result = {
           error: 0,
           message: null,
-          profileData: expansionProfileData(),
+          profileData: expansionProfileData(queryOwner),
           grantedData: {}
         };
       } else if (queryId === 'get-updated-expansion-challenge-archive-and-profile') {
@@ -868,7 +913,7 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social) {
           message: null,
           activeConfig: ACTIVE_EXPANSION_CHALLENGE_ID,
           archivedConfigs: [],
-          profileData: expansionProfileData()
+          profileData: expansionProfileData(queryOwner)
         };
       }
       if (log) log.info(`gameserver query ${queryId} -> ${JSON.stringify(result).slice(0, 200)}`);

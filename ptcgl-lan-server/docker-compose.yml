@@ -19,13 +19,17 @@
 #   https://192.168.100.107:19240/services.json，证书同样覆盖该地址）。
 # - 不想用证书时：把 PTCGL_LAN_PUBLIC_URL 改为 "http://127.0.0.1:19240"，
 #   PTCGL_LAN_TLS_CERT/KEY 置空；管理器保存/安装时会自动配置 127.0.0.1 转发。
+# - 好友对战 / 匹配对局需要额外把客户端游戏目录里的 Managed DLL 压缩包解压到同目录 ./managed
+#   （由 dist/rainier-managed.zip 提供，包含 MatchLogic.dll 等），容器内挂载为
+#   /opt/rainier.assembly 供 Quaxly.Party 对局引擎加载；首次启动建立卡牌索引需要十几秒到一分钟。
+#   没有 ./managed 时服务仍可启动，但好友对战会退回旧版“暂未支持”提示。
 
 services:
   ptcgl-lan-server:
     image: ghcr.io/hanlu1215/ptcgl-lan-server:${PTCGL_LAN_IMAGE_TAG:-latest}
     container_name: ptcgl-lan-server
     restart: unless-stopped
-    stop_grace_period: 15s
+    stop_grace_period: 40s
     environment:
       PTCGL_LAN_CONFIG: /app/config.json
       PTCGL_LAN_DATA_DIR: /app/data
@@ -37,12 +41,14 @@ services:
       PTCGL_LAN_TLS_CERT: "/app/certs/lan-cert.pem"
       PTCGL_LAN_TLS_KEY: "/app/certs/lan-key.pem"
       PTCGL_LAN_RAINIER_DATA_DIR: /app/rainier-data
+      RAINIER_ASSEMBLY_PATH: /opt/rainier.assembly
     ports:
       - "19240:19240/tcp"
       - "19241:47820/udp"
     volumes:
       - ./data:/app/data
       - ./rainier-data:/app/rainier-data:ro
+      - ./managed:/opt/rainier.assembly:ro
       - ./certs:/app/certs:ro
       # 如需完整 JSON 配置，先创建 ./config.json 后再取消下一行注释：
       # - ./config.json:/app/config.json:ro

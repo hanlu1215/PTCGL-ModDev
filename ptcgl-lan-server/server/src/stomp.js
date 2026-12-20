@@ -1,7 +1,7 @@
 'use strict';
 
 const crypto = require('crypto');
-const { attachWebSocket } = require('./websocket');
+const { createWebSocketUpgradeHandler } = require('./websocket');
 const { encodeHeartbeatPayload } = require('./flatbuffer-writer');
 const {
   encodeGetAllFriendsResponse,
@@ -460,13 +460,15 @@ function createStompHub(config, log, capture, deps = {}) {
     conn.on('error', () => {});
   }
 
-  const upgradeHandlers = [];
-  attachWebSocket({ on: (ev, fn) => { if (ev === 'upgrade') upgradeHandlers.push(fn); } }, { paths: config.wsPaths, log }, onConnection);
-  // The line above collects handlers; app attaches them to the real HTTP server.
-
   return {
-    attach(server) {
-      for (const fn of upgradeHandlers) server.on('upgrade', fn);
+    attach(server, attachOptions = {}) {
+      const handler = createWebSocketUpgradeHandler({
+        paths: config.wsPaths,
+        log,
+        shouldHandle: attachOptions.shouldHandle
+      }, onConnection);
+      server.on('upgrade', handler);
+      return handler;
     },
     broadcast,
     recent: () => recent.slice(),

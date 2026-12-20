@@ -157,12 +157,12 @@ class WebSocketConnection extends EventEmitter {
 }
 
 /**
- * Attach an HTTP(s) server 'upgrade' handler for the given WebSocket path.
+ * Create an HTTP(s) server 'upgrade' handler for the given WebSocket paths.
  */
-function attachWebSocket(server, options, onConnection) {
+function createWebSocketUpgradeHandler(options, onConnection) {
   const paths = Array.isArray(options.paths) ? options.paths : [options.path || '/ws'];
   const log = options.log;
-  server.on('upgrade', (req, socket, head) => {
+  return function handleUpgrade(req, socket, head) {
     let url;
     try {
       url = new URL(req.url, 'http://localhost');
@@ -170,6 +170,7 @@ function attachWebSocket(server, options, onConnection) {
       socket.destroy();
       return;
     }
+    if (options.shouldHandle && !options.shouldHandle(req, url)) return;
     if (log) log.info('WS upgrade request ' + url.pathname + ' from ' + socket.remoteAddress);
     if (!paths.includes(url.pathname)) {
       if (log) log.warn('WS upgrade rejected path: ' + url.pathname);
@@ -195,7 +196,16 @@ function attachWebSocket(server, options, onConnection) {
     conn.requestPath = url.pathname;
     if (head && head.length) conn.onData(head);
     onConnection(conn, req, url);
-  });
+  };
 }
 
-module.exports = { WebSocketConnection, attachWebSocket, encodeFrame };
+/**
+ * Attach an HTTP(s) server 'upgrade' handler for the given WebSocket path.
+ */
+function attachWebSocket(server, options, onConnection) {
+  const handler = createWebSocketUpgradeHandler(options, onConnection);
+  server.on('upgrade', handler);
+  return handler;
+}
+
+module.exports = { WebSocketConnection, attachWebSocket, createWebSocketUpgradeHandler, encodeFrame };

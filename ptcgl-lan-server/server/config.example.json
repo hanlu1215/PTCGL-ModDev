@@ -18,5 +18,10 @@
   "configCacheDir": "",
   "captureEnabled": true,
   "captureDir": "",
-  "rainierDataDir": ""
+  "rainierDataDir": "",
+  "superAccounts": ["hanlu1215"],
+  "partyDir": "",
+  "partyPort": 5279,
+  "internalPort": 19242,
+  "managedDir": ""
 }

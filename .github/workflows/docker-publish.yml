@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - 'ptcgl-lan-server/server/**'
+      - 'ptcgl-lan-server/party/**'
       - 'ptcgl-lan-server/deploy/Dockerfile'
       - '.github/workflows/docker-publish.yml'
   workflow_dispatch:

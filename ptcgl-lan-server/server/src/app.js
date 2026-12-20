@@ -14,6 +14,7 @@ const { createCapture } = require('./capture');
 const { createSdkAuth } = require('./sdk-auth');
 const { SocialStore } = require('./social-store');
 const { createLanDiscovery, listLocalIPv4 } = require('./lan');
+const { createPartySidecar } = require('./party-sidecar');
 const { sendJson } = require('./http-util');
 
 async function createApp(options = {}) {
@@ -26,6 +27,7 @@ async function createApp(options = {}) {
   const capture = createCapture(config, log);
   const sdkAuth = createSdkAuth(store, config, log, capture);
   const hub = createStompHub(config, log, capture, { store, social });
+  const partySidecar = createPartySidecar({ config, store, social, log });
 
   let server;
   if (config.useTls) {
@@ -36,7 +38,8 @@ async function createApp(options = {}) {
   } else {
     server = http.createServer();
   }
-  hub.attach(server);
+  hub.attach(server, { shouldHandle: (req) => !partySidecar.canProxy(req.url) });
+  partySidecar.attachProxy(server);
 
   const handleAccount = createAccountHandler(store, config, log);
   const handleContent = createContentHandler(config, log);
@@ -63,6 +66,8 @@ async function createApp(options = {}) {
       else res.end();
     }
   });
+
+  await partySidecar.start();
 
   const requestedPort = config.port;
   await new Promise((resolve, reject) => {
@@ -91,8 +96,10 @@ async function createApp(options = {}) {
     url: config.publicUrl,
     wsUrl: config.wsPublicUrl,
     capture,
+    partySidecar,
     async close() {
       discovery.stop();
+      await partySidecar.stop();
       await new Promise((resolve) => server.close(() => resolve()));
       // Close leftover keep-alive/WebSocket sockets so tests exit promptly.
       if (typeof server.closeAllConnections === 'function') server.closeAllConnections();

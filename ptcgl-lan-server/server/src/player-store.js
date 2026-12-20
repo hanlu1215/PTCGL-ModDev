@@ -13,12 +13,27 @@ const DEFAULT_PLAYER_PROFILE = {
   preferredLocale: 'en'
 };
 
-// Fresh accounts start at max trainer prestige/level and with unlimited currencies.
+// Super accounts get unlimited currencies; standard accounts start at zero.
 const MAX_CURRENCY = 999999999;
 
-// Initial ranked profile: Master/Arceus league with a normal competitive rating.
+// Bump when the default account policy changes so old standard accounts are reset once.
+const POLICY_VERSION = 2;
+
 const SEASON_ID = 55;
-const DEFAULT_RANKED_STATS = {
+// Brand-new account: no games played yet, normal starting hidden rating.
+const NEW_RANKED_STATS = {
+  season: SEASON_ID,
+  exp: 0,
+  highestExp: 0,
+  wins: 0,
+  losses: 0,
+  seasonMatches: 0,
+  consecutiveWins: 0,
+  previousMatchExpDelta: 0,
+  competitiveEloDefault: 1500
+};
+// Super account keeps the boosted ranked profile it had before the policy split.
+const SUPER_RANKED_STATS = {
   season: SEASON_ID,
   exp: 640,
   highestExp: 640,
@@ -29,13 +44,15 @@ const DEFAULT_RANKED_STATS = {
   previousMatchExpDelta: 0,
   competitiveEloDefault: 1500
 };
+const DEFAULT_RANKED_STATS = NEW_RANKED_STATS;
 
-function normalizeRankedStats(raw) {
-  const out = Object.assign({}, DEFAULT_RANKED_STATS, raw && typeof raw === 'object' ? raw : {});
+function normalizeRankedStats(raw, defaults = NEW_RANKED_STATS) {
+  const base = defaults || NEW_RANKED_STATS;
+  const out = Object.assign({}, base, raw && typeof raw === 'object' ? raw : {});
   out.season = Number(out.season) || SEASON_ID;
   for (const key of ['exp', 'highestExp', 'wins', 'losses', 'seasonMatches', 'consecutiveWins', 'previousMatchExpDelta', 'competitiveEloDefault']) {
     out[key] = Number(out[key]);
-    if (!Number.isFinite(out[key]) || out[key] < 0) out[key] = DEFAULT_RANKED_STATS[key];
+    if (!Number.isFinite(out[key]) || out[key] < 0) out[key] = base[key];
   }
   out.competitiveElo = raw && raw.competitiveElo && typeof raw.competitiveElo === 'object' ? raw.competitiveElo : {};
   return out;
@@ -64,7 +81,12 @@ class PlayerStore {
     this.dataDir = options.dataDir || '';
     this.playersDir = this.dataDir ? path.join(this.dataDir, 'players') : '';
     this.log = options.log || null;
+    this.isSuperAccount = typeof options.isSuperAccount === 'function' ? options.isSuperAccount : () => false;
     this.cache = new Map();
+  }
+
+  isSuper(owner) {
+    try { return !!this.isSuperAccount(safeOwner(owner)); } catch { return false; }
   }
 
   fileFor(owner) {
@@ -72,8 +94,10 @@ class PlayerStore {
   }
 
   emptyPlayer(owner) {
+    const superAccount = this.isSuper(owner);
     return {
       owner: safeOwner(owner),
+      policyVersion: POLICY_VERSION,
       profiles: {
         player: { key: 'player', data: JSON.stringify(DEFAULT_PLAYER_PROFILE), version: 1 }
       },
@@ -81,7 +105,7 @@ class PlayerStore {
       collections: {},
       starterDecksGranted: [],
       starterOutfitsGranted: false,
-      ranked: Object.assign({}, DEFAULT_RANKED_STATS, { competitiveElo: {} }),
+      ranked: Object.assign({}, superAccount ? SUPER_RANKED_STATS : NEW_RANKED_STATS, { competitiveElo: {} }),
       createdAt: Date.now(),
       updatedAt: Date.now()
     };
@@ -91,20 +115,30 @@ class PlayerStore {
     const id = safeOwner(owner);
     if (this.cache.has(id)) return this.cache.get(id);
     let player = null;
+    let resetOrMigrated = false;
     if (this.playersDir) {
       const file = this.fileFor(id);
       try {
         if (fs.existsSync(file)) {
           const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
-          player = this.emptyPlayer(id);
-          if (raw && typeof raw === 'object') {
-            Object.assign(player, raw, { owner: id });
-            if (!player.profiles || typeof player.profiles !== 'object') player.profiles = {};
-            if (!player.userData || typeof player.userData !== 'object') player.userData = {};
-            if (!player.collections || typeof player.collections !== 'object') player.collections = {};
-            if (!Array.isArray(player.starterDecksGranted)) player.starterDecksGranted = [];
-            player.starterOutfitsGranted = !!player.starterOutfitsGranted;
-            player.ranked = normalizeRankedStats(raw.ranked);
+          const legacy = !raw || typeof raw !== 'object' || Number(raw.policyVersion) !== POLICY_VERSION;
+          if (legacy && !this.isSuper(id)) {
+            // Standard accounts created under the old "everything maxed" policy are reset to
+            // a fresh new-account profile (for example SYSU_LYC).
+            resetOrMigrated = true;
+          } else {
+            player = this.emptyPlayer(id);
+            if (raw && typeof raw === 'object') {
+              Object.assign(player, raw, { owner: id });
+              if (!player.profiles || typeof player.profiles !== 'object') player.profiles = {};
+              if (!player.userData || typeof player.userData !== 'object') player.userData = {};
+              if (!player.collections || typeof player.collections !== 'object') player.collections = {};
+              if (!Array.isArray(player.starterDecksGranted)) player.starterDecksGranted = [];
+              player.starterOutfitsGranted = !!player.starterOutfitsGranted;
+              player.ranked = normalizeRankedStats(raw.ranked, this.isSuper(id) ? SUPER_RANKED_STATS : NEW_RANKED_STATS);
+              player.policyVersion = POLICY_VERSION;
+              if (legacy) resetOrMigrated = true;
+            }
           }
         }
       } catch (err) {
@@ -125,6 +159,7 @@ class PlayerStore {
       }
     }
     this.cache.set(id, player);
+    if (resetOrMigrated) this.save(id);
     return player;
   }
 
@@ -138,6 +173,7 @@ class PlayerStore {
       player.updatedAt = Date.now();
       const out = {
         owner: id,
+        policyVersion: POLICY_VERSION,
         profiles: player.profiles,
         userData: player.userData,
         collections: Object.fromEntries(Object.entries(player.collections).map(([cid, c]) => [cid, {
@@ -245,7 +281,8 @@ class PlayerStore {
 
   getRankedStats(owner) {
     const player = this.load(owner);
-    player.ranked = normalizeRankedStats(player.ranked);
+    const defaults = this.isSuper(owner) ? SUPER_RANKED_STATS : NEW_RANKED_STATS;
+    player.ranked = normalizeRankedStats(player.ranked, defaults);
     return player.ranked;
   }
 
@@ -304,4 +341,13 @@ class PlayerStore {
   }
 }
 
-module.exports = { PlayerStore, DEFAULT_PLAYER_PROFILE, DEFAULT_RANKED_STATS, MAX_CURRENCY, safeOwner };
+module.exports = {
+  PlayerStore,
+  DEFAULT_PLAYER_PROFILE,
+  DEFAULT_RANKED_STATS,
+  NEW_RANKED_STATS,
+  SUPER_RANKED_STATS,
+  MAX_CURRENCY,
+  POLICY_VERSION,
+  safeOwner
+};

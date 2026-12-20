@@ -501,26 +501,139 @@ test('player profile/collections persist per account across restarts', async () 
   }
 });
 
-test('new accounts get max prestige level and unlimited currency', async () => {
+async function registerAndGetAccessToken(app, username, displayName = username) {
+  const start = await (await fetch(app.url + '/api/game/login', { method: 'POST' })).json();
+  const reg = await fetch(app.url + '/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      requestId: start.requestId, mode: 'register', username, password: 'secret123', displayName
+    }).toString()
+  });
+  assert.equal(reg.status, 200);
+  const poll = await fetch(app.url + '/api/game/login/poll', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ requestId: start.requestId, pollSecret: start.pollSecret })
+  });
+  const refreshToken = (await poll.json()).refreshToken;
+  const tokenRes = await fetch(app.url + '/api/user/token', {
+    method: 'POST', headers: { Authorization: 'Bearer ' + refreshToken }
+  });
+  return (await tokenRes.json()).accessToken;
+}
+
+function encodeQueryRequest(queryId) {
+  const { FlatBufferBuilder } = require('../src/flatbuffer-builder');
+  const b = new FlatBufferBuilder(256);
+  const queryOff = b.createString(queryId);
+  b.startObject(2);
+  b.addFieldOffset(0, queryOff);
+  return b.finish(b.endObject());
+}
+
+async function gameserverQuery(app, accessToken, queryId) {
+  const res = await fetch(app.url + '/api/gameserver/v1/external/query', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/octet-stream',
+      Authorization: 'Bearer ' + accessToken
+    },
+    body: encodeQueryRequest(queryId)
+  });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  return JSON.parse(Buffer.from(body.result, 'base64').toString('utf8'));
+}
+
+test('standard accounts start fresh while hanlu1215 is a maxed super account', async () => {
   const app = await startTestServer();
   try {
-    const wallet = await (await fetch(app.url + '/api/commerce/v1/external/wallet/get', {
-      method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: Buffer.alloc(0)
-    })).json();
-    const byName = Object.fromEntries(wallet.currencyStacks.map((c) => [c.name, c.quantity]));
-    assert.ok(byName.SoftCurrency > 0);
-    assert.ok(byName.HardCurrency > 0);
+    const superToken = await registerAndGetAccessToken(app, 'hanlu1215');
+    const freshToken = await registerAndGetAccessToken(app, 'SYSU_LYC', 'SYSU_LYC');
 
-    // Minimal flatbuffer QueryRequest { queryId, context } is produced by the client; here
-    // use the JSON codec fallback which services.js also understands for query ids.
-    const res = await fetch(app.url + '/api/gameserver/v1/external/query', {
+    const superWallet = await (await fetch(app.url + '/api/commerce/v1/external/wallet/get', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ queryId: 'prestige-setup-get-info', context: '{}' })
-    });
-    assert.equal(res.status, 200);
+      headers: { 'Content-Type': 'application/octet-stream', Authorization: 'Bearer ' + superToken },
+      body: Buffer.alloc(0)
+    })).json();
+    const superCurrency = Object.fromEntries(superWallet.currencyStacks.map((c) => [c.name, c.quantity]));
+    assert.ok(superCurrency.SoftCurrency > 0);
+    assert.ok(superCurrency.HardCurrency > 0);
+
+    const freshWallet = await (await fetch(app.url + '/api/commerce/v1/external/wallet/get', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream', Authorization: 'Bearer ' + freshToken },
+      body: Buffer.alloc(0)
+    })).json();
+    for (const c of freshWallet.currencyStacks) assert.equal(c.quantity, 0, c.name);
+
+    const superPrestige = await gameserverQuery(app, superToken, 'prestige-setup-get-info');
+    assert.equal(superPrestige.CurrentPrestigeTier, 9);
+    assert.equal(superPrestige.CurrentLevel, 100);
+    const freshPrestige = await gameserverQuery(app, freshToken, 'prestige-setup-get-info');
+    assert.equal(freshPrestige.CurrentPrestigeTier, 0);
+    assert.equal(freshPrestige.CurrentLevel, 1);
+    assert.equal(freshPrestige.TotalExperience, 0);
+
+    const superRanked = await gameserverQuery(app, superToken, 'season-rank-get-season-rank-info');
+    assert.equal(superRanked.exp, 640);
+    assert.equal(superRanked.wins, 14);
+    const freshRanked = await gameserverQuery(app, freshToken, 'season-rank-get-season-rank-info');
+    assert.equal(freshRanked.exp, 0);
+    assert.equal(freshRanked.wins, 0);
+    assert.equal(freshRanked.losses, 0);
+    assert.equal(freshRanked.seasonMatches, 0);
+    assert.equal(freshRanked.competitiveEloDefault, 1500);
+
+    const superPass = await gameserverQuery(app, superToken, 'get-expansion-challenge-profile');
+    assert.equal(superPass.profileData.currentLevel, 100);
+    const freshPass = await gameserverQuery(app, freshToken, 'get-expansion-challenge-profile');
+    assert.equal(freshPass.profileData.currentLevel, 1);
+    assert.equal(freshPass.profileData.expansionChallengeTotalXP, 0);
   } finally {
     await app.close();
+  }
+});
+
+test('legacy standard player data is reset once while super data is kept', async () => {
+  const { PlayerStore, POLICY_VERSION } = require('../src/player-store');
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ptcgl-lan-policy-'));
+  const superOwner = 'aaaaaaaa-1111-4222-8333-444444444444';
+  const freshOwner = 'bbbbbbbb-1111-4222-8333-444444444444';
+  try {
+    fs.mkdirSync(path.join(dataDir, 'players'), { recursive: true });
+    const legacy = (owner) => JSON.stringify({
+      owner,
+      profiles: { player: { key: 'player', data: JSON.stringify({ ftueCheckpoint: 16, activeDeckIDs: {} }), version: 1 } },
+      userData: {},
+      collections: { old: { id: 'old', name: 'old deck', items: [], metadata: '', version: 1 } },
+      starterDecksGranted: [],
+      starterOutfitsGranted: true,
+      ranked: { season: 55, exp: 640, highestExp: 640, wins: 14, losses: 6, seasonMatches: 20, competitiveElo: {} }
+    });
+    fs.writeFileSync(path.join(dataDir, 'players', superOwner + '.json'), legacy(superOwner));
+    fs.writeFileSync(path.join(dataDir, 'players', freshOwner + '.json'), legacy(freshOwner));
+
+    const isSuperAccount = (owner) => owner === superOwner;
+    const ps = new PlayerStore({ dataDir, isSuperAccount });
+    const freshPlayer = ps.load(freshOwner);
+    assert.equal(freshPlayer.policyVersion, POLICY_VERSION);
+    assert.equal(ps.listCollections(freshOwner).length, 0);
+    assert.equal(freshPlayer.starterOutfitsGranted, false);
+    assert.equal(ps.getRankedStats(freshOwner).exp, 0);
+    assert.equal(ps.getRankedStats(freshOwner).wins, 0);
+    const reloadedFresh = new PlayerStore({ dataDir, isSuperAccount }).load(freshOwner);
+    assert.equal(reloadedFresh.policyVersion, POLICY_VERSION);
+    assert.equal(new PlayerStore({ dataDir, isSuperAccount }).listCollections(freshOwner).length, 0);
+
+    const superPlayer = ps.load(superOwner);
+    assert.equal(superPlayer.policyVersion, POLICY_VERSION);
+    assert.equal(ps.listCollections(superOwner).length, 1);
+    assert.equal(superPlayer.starterOutfitsGranted, true);
+    assert.equal(ps.getRankedStats(superOwner).exp, 640);
+    assert.equal(ps.getRankedStats(superOwner).wins, 14);
+  } finally {
+    fs.rmSync(dataDir, { recursive: true, force: true });
   }
 });
 
@@ -552,7 +665,9 @@ test('starter decks, starter outfits and ranked stats are granted and persisted'
     }
     const ranked = ps1.getRankedStats(owner);
     assert.equal(ranked.competitiveEloDefault, 1500);
-    assert.ok(ranked.exp >= 550);
+    assert.equal(ranked.exp, 0);
+    assert.equal(ranked.wins, 0);
+    assert.equal(ranked.losses, 0);
     const ps2 = new PlayerStore({ dataDir });
     assert.equal(ps2.listCollections(owner).length, 8);
     assert.equal(ps2.getRankedStats(owner).exp, ranked.exp);

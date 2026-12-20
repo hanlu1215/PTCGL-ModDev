@@ -1,0 +1,296 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "Quaxly.Party/1.0.0": {
+        "dependencies": {
+          "Quaxly.Party.Engine": "1.0.0",
+          "Quaxly.Party.Protocol": "1.0.0",
+          "dotenv.net": "4.2.0"
+        },
+        "runtime": {
+          "Quaxly.Party.dll": {}
+        }
+      },
+      "dotenv.net/4.2.0": {
+        "runtime": {
+          "lib/netstandard2.1/dotenv.net.dll": {
+            "assemblyVersion": "4.2.0.0",
+            "fileVersion": "4.2.0.0"
+          }
+        }
+      },
+      "HarmonyX/2.16.1": {
+        "dependencies": {
+          "MonoMod.RuntimeDetour": "25.3.4"
+        },
+        "runtime": {
+          "lib/netstandard2.0/0Harmony.dll": {
+            "assemblyVersion": "2.16.1.0",
+            "fileVersion": "2.16.1.0"
+          }
+        }
+      },
+      "Mono.Cecil/0.11.6": {
+        "runtime": {
+          "lib/netstandard2.0/Mono.Cecil.Mdb.dll": {
+            "assemblyVersion": "0.11.6.0",
+            "fileVersion": "0.11.6.0"
+          },
+          "lib/netstandard2.0/Mono.Cecil.Pdb.dll": {
+            "assemblyVersion": "0.11.6.0",
+            "fileVersion": "0.11.6.0"
+          },
+          "lib/netstandard2.0/Mono.Cecil.Rocks.dll": {
+            "assemblyVersion": "0.11.6.0",
+            "fileVersion": "0.11.6.0"
+          },
+          "lib/netstandard2.0/Mono.Cecil.dll": {
+            "assemblyVersion": "0.11.6.0",
+            "fileVersion": "0.11.6.0"
+          }
+        }
+      },
+      "MonoMod.Backports/1.1.2": {
+        "dependencies": {
+          "MonoMod.ILHelpers": "1.1.0"
+        },
+        "runtime": {
+          "lib/net8.0/MonoMod.Backports.dll": {
+            "assemblyVersion": "1.1.2.0",
+            "fileVersion": "1.1.2.0"
+          }
+        }
+      },
+      "MonoMod.Core/1.3.4": {
+        "dependencies": {
+          "Mono.Cecil": "0.11.6",
+          "MonoMod.Backports": "1.1.2",
+          "MonoMod.ILHelpers": "1.1.0",
+          "MonoMod.Utils": "25.0.12"
+        },
+        "runtime": {
+          "lib/net10.0/MonoMod.Core.dll": {
+            "assemblyVersion": "1.3.4.0",
+            "fileVersion": "1.3.4.0"
+          },
+          "lib/net10.0/MonoMod.Iced.dll": {
+            "assemblyVersion": "1.21.0.0",
+            "fileVersion": "1.21.0.0"
+          }
+        }
+      },
+      "MonoMod.ILHelpers/1.1.0": {
+        "runtime": {
+          "lib/net8.0/MonoMod.ILHelpers.dll": {
+            "assemblyVersion": "1.1.0.0",
+            "fileVersion": "0.0.0.0"
+          }
+        }
+      },
+      "MonoMod.RuntimeDetour/25.3.4": {
+        "dependencies": {
+          "Mono.Cecil": "0.11.6",
+          "MonoMod.Backports": "1.1.2",
+          "MonoMod.Core": "1.3.4",
+          "MonoMod.ILHelpers": "1.1.0",
+          "MonoMod.Utils": "25.0.12"
+        },
+        "runtime": {
+          "lib/net10.0/MonoMod.RuntimeDetour.dll": {
+            "assemblyVersion": "25.3.4.0",
+            "fileVersion": "25.3.4.0"
+          }
+        }
+      },
+      "MonoMod.Utils/25.0.12": {
+        "dependencies": {
+          "Mono.Cecil": "0.11.6",
+          "MonoMod.Backports": "1.1.2",
+          "MonoMod.ILHelpers": "1.1.0"
+        },
+        "runtime": {
+          "lib/net10.0/MonoMod.Utils.dll": {
+            "assemblyVersion": "25.0.12.0",
+            "fileVersion": "25.0.12.0"
+          }
+        }
+      },
+      "ZstdSharp.Port/0.9.1": {
+        "runtime": {
+          "lib/net9.0/ZstdSharp.dll": {
+            "assemblyVersion": "0.9.1.0",
+            "fileVersion": "0.9.1.0"
+          }
+        }
+      },
+      "Quaxly.Party.Engine/1.0.0": {
+        "dependencies": {
+          "Quaxly.Party.MatchEngine": "1.0.0",
+          "Quaxly.Party.MatchEngine.Core": "1.0.0",
+          "Quaxly.Party.Protocol": "1.0.0",
+          "Quaxly.WorkspaceUtils": "1.0.0",
+          "Rainier.AssemblyLoader": "1.0.0",
+          "ZstdSharp.Port": "0.9.1"
+        },
+        "runtime": {
+          "Quaxly.Party.Engine.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Quaxly.Party.MatchEngine/1.0.0": {
+        "dependencies": {
+          "HarmonyX": "2.16.1",
+          "Quaxly.Party.MatchEngine.Core": "1.0.0"
+        },
+        "runtime": {
+          "Quaxly.Party.MatchEngine.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Quaxly.Party.MatchEngine.Core/1.0.0": {
+        "runtime": {
+          "Quaxly.Party.MatchEngine.Core.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Quaxly.Party.Protocol/1.0.0": {
+        "runtime": {
+          "Quaxly.Party.Protocol.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Quaxly.WorkspaceUtils/1.0.0": {
+        "runtime": {
+          "Quaxly.WorkspaceUtils.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Rainier.AssemblyLoader/1.0.0": {
+        "dependencies": {
+          "Quaxly.WorkspaceUtils": "1.0.0"
+        },
+        "runtime": {
+          "Rainier.AssemblyLoader.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Quaxly.Party/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "dotenv.net/4.2.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-3j0Vw0f8Hn0NQyXFqbURgNifPXL9hMLrNJ/f7+uOj8LGxlUdNCU5mErPa52UqHn8RocjUvMS/UnakCr4Fk8mMQ==",
+      "path": "dotenv.net/4.2.0",
+      "hashPath": "dotenv.net.4.2.0.nupkg.sha512"
+    },
+    "HarmonyX/2.16.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-jcak87u4IqYs4rLw/zwuXr6LsmGc/ekQdEGSG6avy3A1aEK66a50BshmizpjpkSNU3uZadMutmy6ePSG5hgmtw==",
+      "path": "harmonyx/2.16.1",
+      "hashPath": "harmonyx.2.16.1.nupkg.sha512"
+    },
+    "Mono.Cecil/0.11.6": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-f33RkDtZO8VlGXCtmQIviOtxgnUdym9xx/b1p9h91CRGOsJFxCFOFK1FDbVt1OCf1aWwYejUFa2MOQyFWTFjbA==",
+      "path": "mono.cecil/0.11.6",
+      "hashPath": "mono.cecil.0.11.6.nupkg.sha512"
+    },
+    "MonoMod.Backports/1.1.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-baYlNy8n8kmaNhNvqmZ/dIPOeO1r9//dG1i2WbunMWtWZ2EKtIgmXaS+ZzphzTsikkGnoD4Jwr5g0TVdpDjgpw==",
+      "path": "monomod.backports/1.1.2",
+      "hashPath": "monomod.backports.1.1.2.nupkg.sha512"
+    },
+    "MonoMod.Core/1.3.4": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-yeLEs4Y+hfFjiShKotDYKWiwnADra2kj8pYl66QewdcM/IRPIbjG6wAIVq38Zj9Ry2me33DCwXOHWrTnR7dZ1Q==",
+      "path": "monomod.core/1.3.4",
+      "hashPath": "monomod.core.1.3.4.nupkg.sha512"
+    },
+    "MonoMod.ILHelpers/1.1.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-L2FWjhTrv7tcIxshfZ+M3OcaNr4cNw0IwiVZEgwqRnZ5QAN3+RrNJ8ZwCzwXUWyPDqooJxMcjjg8PsSYUiNBjQ==",
+      "path": "monomod.ilhelpers/1.1.0",
+      "hashPath": "monomod.ilhelpers.1.1.0.nupkg.sha512"
+    },
+    "MonoMod.RuntimeDetour/25.3.4": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-hzAogPejsFAAWUaa+dFXH2GR2LdLSEAfPfT1sz1wCPXBxHzufbcVo8NkpsrhLEYVIQ0BDb1Xsyv/MqyFShC4bA==",
+      "path": "monomod.runtimedetour/25.3.4",
+      "hashPath": "monomod.runtimedetour.25.3.4.nupkg.sha512"
+    },
+    "MonoMod.Utils/25.0.12": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-8i/uRhkl7vW2DNMmDsIz+D7VaMtv9/jH+m7f4y5Zz3FJGbm15MVSwVfOp/fVV/1Ld6YFxk6jophDNVbAZUKR1Q==",
+      "path": "monomod.utils/25.0.12",
+      "hashPath": "monomod.utils.25.0.12.nupkg.sha512"
+    },
+    "ZstdSharp.Port/0.9.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-aPp8RlT857yr/2KcUs1VxeSGnsdyJVoUwxcQWl1EWlt540GJ7C8ufR+nRwUX/4M5DQScwL3FkcJxw0cE7UKrAg==",
+      "path": "zstdsharp.port/0.9.1",
+      "hashPath": "zstdsharp.port.0.9.1.nupkg.sha512"
+    },
+    "Quaxly.Party.Engine/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Quaxly.Party.MatchEngine/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Quaxly.Party.MatchEngine.Core/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Quaxly.Party.Protocol/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Quaxly.WorkspaceUtils/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Rainier.AssemblyLoader/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

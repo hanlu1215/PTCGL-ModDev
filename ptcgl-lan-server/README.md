@@ -6,23 +6,23 @@
 > + 一个 Windows 绿色客户端压缩包 `dist/PTCGL.Client-0.4.0.zip`（同一管理器内含“仅汉化 + 代理”与“汉化 + 自建私服”两种模式，
 > 均可一键安装 / 一键卸载，私服地址可在管理器中修改并保存）。
 
-> **当前状态（Phase 2 可用版，2026-12-18）**：客户端已能完整注册 / 登录并进入游戏主界面、组卡与浏览卡牌：
+> **当前状态（Phase 2 可用版，2026-12-20）**：客户端已能完整注册 / 登录并进入游戏主界面、组卡与浏览卡牌：
 > - 服务端提供 PartyBar 兼容的账号流程（浏览器页面注册 / 登录、轮询、refresh/access token、profile、撤销）；
 > - 账号、会话、SDK 安装映射、玩家资料、卡组 / 外观收藏、用户设置全部保存到 `data/`，重启服务器后仍保留；
-> - 每个新注册账号自动满级（训练家等级 100 / 声望 9、对战通行证 100 级）、货币资源拉满；
+> - 超级账号仅 `hanlu1215`：训练家等级 100 / 声望 9、对战通行证 100 级、货币资源拉满；
+>   其他账号按新账号规则开始（等级 1、声望 0、经验 0、真实排位初始分，赠送初始热门卡组与默认装扮）；
+>   旧版本遗留的非超级账号数据会在首次加载时自动重置一次（例如 `SYSU_LYC`）；
 > - 客户端补丁（Quaxly PartyConnector 库存解锁）让所有账号全部卡牌 / 卡组 / 个性化资源解锁；
 > - 标准赛制采用国服赛制标记 **G / H / I / J**（在官方规则基础上加入 G 标）；
 > - 已屏蔽活动 / 新闻弹窗（新闻页清空、纪念赠礼与联盟奖励标记为已领取、欢迎弹窗已读）；
 > - 客户端附带简体中文汉化插件（界面、卡牌文本、中文字体与卡图汉化）；
 > - 服务端镜像官方 CDN 资源（首次访问自动下载并缓存到 `data/content/`），内置配置文档缓存种子与本地化 gzip 种子；
-> - 好友系统已接通（申请 / 同意 / 拒绝 / 拉黑、STOMP 好友列表与在线状态）；发起好友挑战会向对方发送邀请并返回
->   `SignedMatchContext`，可以正常取消、不再卡住；对方接受时会给出“对战服务器尚未接入”的提示并返回，不会卡死。
-> - “测试卡组”单机 AI 对战已可进入并完成基本回合流程：人机部署、抽牌、附着能量、出招造成伤害、结束回合与 AI 行动 / 回合切换；
->   服务端为 `game-get-gamedata` 提供内置基础规则与动作（`server/seed/game-data-base.json`），客户端 LanBridge 则根据本机卡牌数据库
->   即时生成 MatchLogic `CardSource`。当前属于简化实现：宝可梦攻击只结算伤害与弱点 / 抗性；已为测试卡组补充常见物品 / 支援者的基础效果
->   （高级球、友好宝芬、宝可平板、夜间担架、反击捕捉器、老大的指令、奇树、莉莉艾的决心、Hilda 等），特性 / 宝可梦道具 / 特殊状态 / 部分其他训练家卡仍未完整实现；
->   AI 仍只做基础操作（放置基础宝可梦、附着能量、使用已实现的训练家卡、结束回合）。
-> - 排位 / 休闲匹配、真正的好友对战服与断线重连仍在后续阶段实现；好友挑战仍以优雅提示退出。
+> - 好友系统已接通（申请 / 同意 / 拒绝 / 拉黑、STOMP 好友列表与在线状态）；
+> - 好友对战 / 匹配对局由容器内置的 Quaxly.Party 对局引擎（.NET 10 子进程）承载：挂载 `rainier-data` 与
+>   客户端 `Managed` 程序集后，STOMP `/ws` 自动代理到 Quaxly.Party `/connect`，好友挑战发出邀请、接受后创建权威对局，
+>   支持普通匹配队列、断线恢复与游戏服务查询校验；
+> - “测试卡组”单机 AI 对战已可进入并完成基本回合流程，挂载真实 `rainier-data` 后客户端自动改用官方卡牌定义与规则数据；
+>   未挂载 `rainier-data` / `managed` 时退回内置 STOMP 简易流程（好友挑战给出“尚未接入”提示）。
 
 ## 目录结构
 
@@ -40,7 +40,8 @@ ptcgl-lan-server/
 │   │   ├── store.js         # 账号 / 密码 / 会话令牌持久化（accounts.json）
 │   │   ├── sdk-auth.js      # SDK token/register|auth|refresh|login（FlatBuffers TokenResponse + JWT）
 │   │   ├── flatbuffer-util.js / flatbuffer-writer.js  # 请求解析与响应编码
-│   │   ├── websocket.js / stomp.js  # RFC6455 WebSocket + STOMP（心跳回包带服务器时间）
+│   │   ├── websocket.js / stomp.js  # RFC6455 WebSocket + STOMP（心跳回包带服务器时间；无对局引擎时回退）
+│   │   ├── party-sidecar.js # Quaxly.Party .NET 对局引擎子进程、loopback Account API 与 WebSocket 代理
 │   │   ├── seed-data.js     # 首次启动解压 config-cache 种子
 │   │   ├── lan.js           # UDP 47820 发现应答与广播
 │   │   └── config.js / logger.js / http-util.js
@@ -257,6 +258,24 @@ rainier-data/
 
 没有该目录时服务端自动回退到内置 `server/seed/game-data-base.json` 和客户端简化合成模式。
 
+### 好友对战 / 匹配（managed 程序集）
+
+真正的好友对战与匹配由 Quaxly.Party 在容器内作为 loopback 子进程运行对局引擎，需要游戏自带的 `Managed` 程序集（如 `MatchLogic.dll`）：
+
+1. 把发布包里的 `dist/rainier-managed.zip` 上传到 NAS 的 compose 同目录并解压到 `./managed/`（解压后应直接看到 `MatchLogic.dll`）；
+2. `docker-compose.yml` 已内置挂载：
+   ```yaml
+   environment:
+     RAINIER_ASSEMBLY_PATH: /opt/rainier.assembly
+   volumes:
+     - ./managed:/opt/rainier.assembly:ro
+   ```
+3. 同时需要上文的 `./rainier-data`（`card-carddefinitions` + `game-data`），两者缺一时服务仍会启动，但好友对战会退回旧版提示；
+4. 重启：`docker compose up -d --force-recreate`，日志出现
+   `[party] match host ready (friend battles and online matchmaking enabled)` 即就绪；
+   首次启动需建立卡牌索引（约十几秒到一分钟），之后复用 `./data/party/card-index.bin`。
+5. 账号规则：`hanlu1215` 为超级账号；其他账号按新账号（等级 1 / 0 经验 / 真实排位初值）；旧非超级账号数据会一次性重置。
+
 ## 配置项（`config.json`）
 
 | 键 | 默认 | 说明 |
@@ -274,11 +293,17 @@ rainier-data/
 | `autoApproveLogin` | `false` | 仅自动化测试用：访问 `/login` 时自动用默认昵称批准 |
 | `defaultPlayerName` | `LAN Trainer` | 自动化登录 / 兜底昵称 |
 | `gameVersion` | `1.45.1.1340455` | JWT 与 GameSettings 版本 |
+| `rainierDataDir` | 空 | 真实卡牌定义与规则目录（Docker 为 `/app/rainier-data`） |
+| `superAccounts` | `["hanlu1215"]` | 满级满资源超级账号用户名列表 |
+| `partyDir` | 空 | Quaxly.Party 对局引擎目录（Docker 为 `/app/party`） |
+| `partyPort` / `internalPort` | `5279` / `19242` | 对局引擎 loopback 端口 / 内部 Account 与 Console 端口 |
+| `managedDir` | 空 | 游戏 `Managed` 程序集目录（Docker 为 `/opt/rainier.assembly`） |
 | `captureEnabled` | `true` | 未实现接口 / STOMP 抓包日志 |
 
 环境变量：`PTCGL_LAN_PORT`、`PTCGL_LAN_BIND`、`PTCGL_LAN_PUBLIC_URL`、`PTCGL_LAN_CONFIG`、`PTCGL_LAN_DATA_DIR`、
 `PTCGL_LAN_CONTENT_DIR`、`PTCGL_LAN_UPSTREAM_CDN`、`PTCGL_LAN_CONFIG_CACHE_DIR`、`PTCGL_LAN_TLS_CERT`、
-`PTCGL_LAN_TLS_KEY`、`PTCGL_LAN_DISCOVERY=0`、`PTCGL_LAN_AUTO_APPROVE=1`、`PTCGL_LAN_CAPTURE=0`。
+`PTCGL_LAN_TLS_KEY`、`PTCGL_LAN_DISCOVERY=0`、`PTCGL_LAN_AUTO_APPROVE=1`、`PTCGL_LAN_CAPTURE=0`、
+`PTCGL_LAN_RAINIER_DATA_DIR`、`PTCGL_LAN_SUPER_ACCOUNTS`、`PTCGL_LAN_PARTY_DIR`、`PTCGL_LAN_INTERNAL_PORT`、`RAINIER_ASSEMBLY_PATH`。
 
 ## 账号与数据
 
@@ -286,13 +311,16 @@ rainier-data/
 - 账号管理页 `/accounts`（登录页底部有入口）可查看所有账号、修改用户名 / 昵称、设置或重置密码、直接注册新账号；
 - 登出游戏后浏览器会回到 `/login`，输入其他用户名和密码即可切换账号，不会自动进入默认账号；
 - 账号文件 `data/accounts.json`、SDK 安装映射 `data/sdk-accounts.json`、玩家数据 `data/players/<账号GUID>.json`；
-- 每个账号的卡组、外观收藏、头像设置、玩家资料均按账号 GUID 独立保存，服务器重启不丢失；
-- 新账号默认：训练家等级 100 / 声望 9、对战通行证 100 级、全部货币 999,999,999；客户端补丁同时解锁全部卡牌与个性化资源；
+- 每个账号的卡组、外观收藏、头像设置、玩家资料、排位数据均按账号 GUID 独立保存，服务器重启不丢失；
+- 超级账号 `hanlu1215`：训练家等级 100 / 声望 9、对战通行证 100 级、全部货币 999,999,999、排位加成档案；
+- 其他新账号：训练家等级 1 / 声望 0 / 经验 0、对战通行证 1 级、货币 0、排位 0 场 0 分（隐藏分默认 1500），
+  仍赠送 6 套初始热门卡组与男女默认装扮；客户端补丁解锁全部卡牌与个性化资源；旧策略创建的非超级账号
+  （如 `SYSU_LYC`）首次加载会按新账号重置一次；
 - 标准赛制规则使用国服赛制标记 G / H / I / J（兼容官方 H/I/J 与基本能量 / 特例清单）；
-- 活动弹窗屏蔽：新闻 `news_0.0` 清空、`gifts_0.0` 赠礼列表清空且玩家 profile 的 `gifts` 标记全部已领取、
-  `me6-expansionchallenge` 欢迎已读且赠礼已领取、赛季联盟奖励均被视为已领取；
+- 活动弹窗屏蔽：新闻 `news_0.0` 清空、`gifts_0.0` 赠礼列表清空且玩家 profile 的 `gifts` 标记全部已领取；
+  超级账号 `me6-expansionchallenge` 满级无弹窗，新账号从 1 级 0 经验开始；
 - 好友：好友申请 / 同意 / 拒绝 / 拉黑与好友列表已接入服务器并保存到 `data/social.json`，游戏内好友列表通过 STOMP 获取；
-  好友实时对战仍需后续的对战 / 匹配服务器（见“后续路线”）。
+  启用 Quaxly.Party 对局引擎（见“好友对战 / 匹配”）后好友挑战与匹配对局由该引擎实际开局。
 - 卡牌库：服务器提供全部 110 个系列（`set-manifest_0.0`）的 `card-database-*` 文档，客户端加载约 17,680 行卡牌数据。
   牌组编辑器里的“卡牌库”默认按当前牌组的赛制筛选（标准赛制只显示 G/H/I/J 合法卡牌），
   点击筛选（滑杆图标）把“赛制”改为“所有”即可看到全部历史卡牌；这是官方 UI 行为，不是数据库缺卡。
@@ -312,11 +340,11 @@ rainier-data/
   `tcgo/getStatus`、`carddex/getCardDexData`、`carddex/setCardDexViewed`
 - 好友：`friend/friend-requests/all|send|accept|reject|block`、`friend/friendships/remove`、`friend/blocked`、`friend/blocked/unblock`；
   STOMP `GetAllFriendsRequest` → `GetAllFriendsResponse`、`GetFriendOnlineStatusRequest` → `FriendOnlineStatusNotification`
-- 好友挑战 / 匹配协议：STOMP `ProposeDirectMatch` → `SignedMatchContext`（并转发 `DirectMatchInvitation` 给在线好友）、
-  `CancelDirectMatch` → `CancellationToken`、`AcceptDirectMatch` → `MatchmakingDenied`（对局服未接入时优雅退出）、
-  `BeginMatchmaking` / `CancelMatchmaking` 返回 `MatchmakingDenied` / `MatchmakingCancelled`，避免界面卡死
-- 游戏服务查询：`POST /api/gameserver/v1/external/query`（prestige 满级、season rank、FTUE 跳过、expansion challenge 满级无弹窗、任务/统计等）、
-  `POST /api/gameserver/v1/external/service/info`
+- 好友挑战 / 匹配协议：启用 Quaxly.Party 对局引擎时由引擎处理 STOMP `ProposeDirectMatch` / `AcceptDirectMatch` / `CancelDirectMatch`、
+  `BeginMatchmaking` / `CancelMatchmaking`、`JoinGame`、对局隧道 `PlayerMessage` 与断线恢复；Node 内部提供引擎所需的
+  `GET /api/game/session`、`GET /api/game/friends` 与 Console 配置连接。未启用时回退内置简易 STOMP 处理器
+- 游戏服务查询：`POST /api/gameserver/v1/external/query`（超级账号 prestige 满级 / expansion challenge 满级；
+  新账号等级 1 / 经验 0 / 排位 0；FTUE 跳过、任务/统计等）、`POST /api/gameserver/v1/external/service/info`
 - 调试：`GET /health`、`/api/lan/info`、`/api/lan/debug/stomp`、`/api/lan/debug/capture`
 
 ## 本地运行与测试
@@ -325,18 +353,18 @@ rainier-data/
 cd server
 node src/index.js          # 默认 http://<LAN-IP>:8080
 PTCGL_LAN_PORT=18080 PTCGL_LAN_DISCOVERY=0 node src/index.js
-node --test                # 12 项自动测试（Node 22+）
+node --test                # 14 项自动测试（Node 22+）
 ```
 
 测试覆盖：服务目录、账号登录流程、路由、STOMP 广播、SDK token/JWT、未知 API 抓包、STOMP 二进制帧解析、
 STOMP 心跳服务器时间回包、好友挑战 `SignedMatchContext` 回包与取消、账号与会话跨重启持久化、
-玩家收藏/设置跨重启持久化、满级与无限货币。
+玩家收藏/设置跨重启持久化、超级账号与新账号差异、旧非超级账号数据一次性重置、初始卡组/装扮/排位持久化。
 
 ## 后续路线
 
-1. **匹配与对战服**：实现匹配队列/房间与 `ServerMessage` / `MatchCreated` / `PlayerSelection` / `MatchOperationResult` 等 STOMP + FlatBuffers 消息；
-2. **规则引擎**：在 NAS 上承载 `MatchLogic.dll`，或由客户端复用 `OfflineClient` 本地引擎做锁定步同步；
-3. **断线重连与结算**。
+1. **排位战绩结算**：把对局上报回写 Node 玩家排位数据（当前排位读取为初始值，对局胜负暂不影响排位）；
+2. **服务器端好友通知**：把 Node 好友申请实时推送到 Quaxly.Party 的连接通知；
+3. **更多模式配置与观战**。
 
 ## 说明
 

@@ -273,6 +273,22 @@ class Store {
     return user ? { id: user.id, name: user.name } : null;
   }
 
+  sessionForAccess(accessToken) {
+    const rec = this.accessTokens.get(accessToken);
+    if (!rec || rec.expiresAt <= this.now()) {
+      if (rec) this.accessTokens.delete(accessToken);
+      return null;
+    }
+    const user = this.users.get(rec.userId);
+    if (!user) return null;
+    return {
+      userId: user.id,
+      refreshToken: rec.refreshToken,
+      sessionId: crypto.createHash('sha256').update('refresh:' + rec.refreshToken).digest('hex'),
+      expiresAt: rec.expiresAt
+    };
+  }
+
   revokeRefresh(refreshToken) {
     const rec = this.refreshTokens.get(refreshToken);
     if (!rec) return false;
