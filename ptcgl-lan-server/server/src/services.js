@@ -234,14 +234,14 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social, par
           .filter((s) => !['avatar', 'booster', 'deck-customization', 'battle-box'].includes(s));
       } catch { sets = []; }
     }
-    // Every card in every set (4 copies for deck building) plus all avatar / deck
-    // customization / booster / battle-box items. This keeps all cards and cosmetics
-    // unlocked for every account, including fresh non-super accounts.
+    // Every card in every set (4 copies for deck building) plus all avatar items and
+    // deck customization items (deck boxes / sleeves / coins). Do NOT include booster
+    // or battle-box inventory items: older master-booster entries make the client
+    // request booster-master-* config documents that are absent from the seed cache
+    // and can stall the main-menu loading screen.
     for (const set of sets) addCompendium(set + '-compendium_0.0', 4);
     addCompendium('avatar-compendium_0.0', 1);
     addCompendium('deck-customization-compendium_0.0', 1);
-    addCompendium('booster-compendium_0.0', 1);
-    addCompendium('battle-box-compendium_0.0', 1);
     const version = crypto.createHash('sha256').update(jsonStringifyExact(items)).digest().readUIntBE(0, 6);
     cachedInventory = { items, version };
     if (log) log.info('inventory built: ' + items.length + ' items, version=' + version);

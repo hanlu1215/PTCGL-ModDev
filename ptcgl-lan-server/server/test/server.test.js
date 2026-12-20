@@ -613,6 +613,11 @@ test('standard accounts start fresh while hanlu1215 is a maxed super account', a
     assert.ok(freshInv.items.length > 20000);
     assert.ok(freshInv.items.some((it) => it.count === 4));
     assert.ok(freshInv.version > 0);
+    // Booster / battle-box items must not be included: missing booster-master-* config
+    // documents would stall the client main-menu loading screen.
+    const { countedGuid } = require('../src/starter-content');
+    const masterBooster = countedGuid('eeced0c9-7d31-44c5-86d3-63480bd30529', 1);
+    assert.ok(!freshInv.items.some((it) => String(it.hi) === masterBooster.hi.toString() && String(it.lo) === masterBooster.lo.toString()));
   } finally {
     await app.close();
     fs.rmSync(dataDir, { recursive: true, force: true });
