@@ -3,8 +3,8 @@
 面向 **Pokémon TCG Live** 的局域网社区服务器项目，独立于主汉化 Mod，放在本目录中。
 
 > **交付形态**：一个 Docker 服务端（镜像 `ghcr.io/hanlu1215/ptcgl-lan-server:latest`，根目录提供 `docker-compose.yml`）
-> + 一个 Windows 绿色客户端压缩包 `dist/PTCGL.Client-0.5.0.zip`（同一管理器内含“仅汉化 + 代理”与“汉化 + 自建私服”两种模式，
-> 均可一键安装 / 一键卸载，私服地址可在管理器中修改并保存）。
+> + 一个 Windows 绿色客户端压缩包 `dist/PTCGL.Client-0.5.1.zip`（同一管理器内含“仅汉化 + 代理”与“汉化 + 自建私服”两种模式，
+> 均可一键安装 / 一键卸载，私服地址与离线 / 在线卡图来源可在管理器中修改并保存）。
 
 > **当前状态（Phase 2 可用版，2026-12-20）**：客户端已能完整注册 / 登录并进入游戏主界面、组卡与浏览卡牌：
 > - 服务端提供 PartyBar 兼容的账号流程（浏览器页面注册 / 登录、轮询、refresh/access token、profile、撤销）；
@@ -24,6 +24,8 @@
 >   客户端 `Managed` 程序集后，STOMP `/ws` 自动代理到 Quaxly.Party `/connect`，好友挑战发出邀请、接受后创建权威对局，
 >   支持普通匹配队列、断线恢复与游戏服务查询校验；
 > - “测试卡组”单机 AI 对战已可进入并完成基本回合流程，挂载真实 `rainier-data` 后客户端自动改用官方卡牌定义与规则数据；
+>   v0.5.1 起服务端每次从 43 套当前强势 / 官方 60 张卡组中随机选择 AI 卡组，客户端 `LanBridge` 会优化 AI 出牌顺序、
+>   首发选择、招式选择与每回合操作次数（补丁不兼容时自动回退原始 AI）；
 >   未挂载 `rainier-data` / `managed` 时退回内置 STOMP 简易流程（好友挑战给出“尚未接入”提示）。
 
 ## 目录结构
@@ -49,10 +51,10 @@ ptcgl-lan-server/
 │   │   ├── lan.js           # UDP 47820 发现应答与广播
 │   │   └── config.js / logger.js / http-util.js
 │   ├── seed/                # 内置种子：config-cache.tar.gz、本地化 gzip 表、game-data-base.json（基础规则/动作）
-│   ├── test/server.test.js  # node:test 自动测试（19 项）
+│   ├── test/server.test.js  # node:test 自动测试（20 项）
 │   └── config.example.json
 ├── client/                  # 私服桥接插件源码与构建脚本
-│   ├── PTCGL.LanBridge/     # BepInEx 桥接插件（Quaxly PartyConnector + 国服 G 标 + 测试卡组离线 CardSource 补丁）
+│   ├── PTCGL.LanBridge/     # BepInEx 桥接插件（Quaxly PartyConnector + 国服 G 标 + 测试卡组离线 CardSource + OfflineAI 难度增强）
 │   ├── build-lanbridge.ps1
 │   └── README.md
 ├── deploy/
@@ -69,6 +71,7 @@ ptcgl-lan-server/
 ## 部署服务端（Docker，推荐）
 
 > **从零完整部署（含离线资源包解压、TLS 证书、`.env`、启动验证、客户端设置与故障排查）请直接看 [DEPLOY.md](DEPLOY.md)。**
+> **客户端各按钮、两种模式、卡图来源、测试卡组 AI、命令行与排查请看 [../docs/CLIENT_USAGE.md](../docs/CLIENT_USAGE.md)。**
 
 ### 方式 A：直接拉取镜像 + docker compose（NAS / Debian 推荐）
 
@@ -167,11 +170,12 @@ ports:
 
 ## 客户端安装（Windows）：一个绿色压缩包，两种模式
 
-客户端只分发一个绿色压缩包 `dist/PTCGL.Client-0.5.0.zip`（解压即用，不写注册表，设置与备份均在 exe 同目录）。
+客户端只分发一个绿色压缩包 `dist/PTCGL.Client-0.5.1.zip`（解压即用，不写注册表，设置与备份均在 exe 同目录）。
 不需要单独运行安装程序；压缩包内含统一的管理器 `PTCGL.ClientManager.exe`、BepInEx、汉化插件和私服桥接插件。
+完整使用说明见 [../docs/CLIENT_USAGE.md](../docs/CLIENT_USAGE.md)。
 
 ```text
-PTCGL.Client-0.5.0/
+PTCGL.Client-0.5.1/
 ├── PTCGL.ClientManager.exe      # 图形界面 + 命令行
 ├── 启动客户端管理器.cmd
 └── payload/
@@ -183,7 +187,7 @@ PTCGL.Client-0.5.0/
 
 ### 使用管理器（推荐）
 
-1. 解压 `PTCGL.Client-0.5.0.zip` 到任意目录，关闭 Pokemon TCG Live；
+1. 解压 `PTCGL.Client-0.5.1.zip` 到任意目录，关闭 Pokemon TCG Live；
 2. 双击 `PTCGL.ClientManager.exe`（或 `启动客户端管理器.cmd`）。管理器会自动定位游戏目录，找不到时点“选择目录”；
 3. 按需选择下面两种模式之一，点对应的 **一键安装**：
    - **模式一：仅汉化 + 代理**：填写代理地址 / 绕过域名，点“一键安装：汉化 + 代理”。游戏连接**官方服务器**并可走代理，
@@ -295,6 +299,23 @@ rainier-data/
    `data/players/<账号GUID>.json` 的 `profiles.player.activeDeckIDs`，重开游戏不再丢失。
 7. 活动关闭：新闻、赠礼、收件箱定时消息均为空；新账号的 `me6-expansionchallenge` 标记欢迎已读且
    初始赠礼已领取，不再弹出“接受礼物”活动窗口。
+
+## 测试卡组 AI（v0.5.1）
+
+服务端处理 `offline-get-ai-customizations` 时，会从 `data/config-cache` 中构建强势卡组池并**每次随机选择一套**：
+
+| 来源配置文档 | 数量 | 说明 |
+| --- | --- | --- |
+| `ai-decks_0.0.json` | 14 | 官方 AI 卡组（Dragapult ex、Mega Charizard X、Mega Lucario 等） |
+| `me-battle-decks_0.0.json` | 6 | 当前版本对战卡组 |
+| `bp-decks_0.0.json` | 20 | 当前对战通行证 / 赛事卡组（ME1–ME6、Mega Rayquaza、Mega Malamar、Mew ex、Sylveon ex、Zekrom ex、Reshiram ex、WCS Jellicent ex 等） |
+| `sv-battle-decks_0.0.json` | 3 | 经典 SV 卡组（Gardevoir ex、Charizard ex、Dragapult ex） |
+
+卡组池在首次请求时构建并缓存，所有卡组都会校验合计 60 张并去重；配置缺失时回退到保底卡组。
+启动日志会出现 `AI deck pool built: 43 strong decks`，每次开局日志会出现
+`AI test-deck selected random deck: <卡组 ID> (pool=43)`。
+客户端 `LanBridge` 的 `OfflineAiTuning` 会同步增强内置 `OfflineAI` 的出牌难度（详见
+[../docs/CLIENT_USAGE.md](../docs/CLIENT_USAGE.md)），补丁不匹配新版本时自动回退原始 AI。
 
 ## 游戏本体更新后的兼容性与处理
 
@@ -462,7 +483,7 @@ ptcgl-offline-pack/
    docker compose up -d --force-recreate
    ```
 4. 在每台 Windows 客户端设置卡图资源来源：
-   - **新版客户端管理器 0.5.0（推荐）**：解压 `dist/PTCGL.Client-0.5.0.zip`，在模式二下方把“卡图资源”选为
+   - **新版客户端管理器 0.5.1（推荐）**：解压 `dist/PTCGL.Client-0.5.1.zip`，在模式二下方把“卡图资源”选为
      `离线（局域网）`（写入 `<服务器地址>/cdn/ptcgl-locale/windows/manifest.json`）或 `在线（互联网）`
      （使用 `https://p-locale.mivm.cn/windows/manifest.json` 在线卡图源），点击后保存到
      `BepInEx\config\ptcgl.zh-cn.mod.cfg`，重启游戏生效。命令行等价：
@@ -602,14 +623,15 @@ node ptcgl-lan-server/scripts/verify-offline-content.mjs dist/ptcgl-offline-pack
 cd server
 node src/index.js          # 默认 http://<LAN-IP>:8080
 PTCGL_LAN_PORT=18080 PTCGL_LAN_DISCOVERY=0 node src/index.js
-node --test                # 19 项自动测试（Node 22+）
+node --test                # 20 项自动测试（Node 22+）
 ```
 
 测试覆盖：服务目录、账号登录流程、路由、STOMP 广播、SDK token/JWT、未知 API 抓包、STOMP 二进制帧解析、
 STOMP 心跳服务器时间回包、好友挑战 `SignedMatchContext` 回包与取消、账号与会话跨重启持久化、
 玩家收藏/设置跨重启持久化、超级账号与新账号差异、旧非超级账号数据一次性重置、初始卡组/装扮/排位持久化、
 对战卡组选择持久化、全卡牌/头像库存与旧损坏装扮修复、管理员账号管理鉴权（未登录拒绝修改、错误密码拒绝、
-Cookie 登录、退出后会话失效、通过 compose/环境变量覆盖管理员用户名与密码、离线本地 GameSettings 路由）。
+Cookie 登录、退出后会话失效、通过 compose/环境变量覆盖管理员用户名与密码、离线本地 GameSettings 路由、
+测试卡组 AI 从 43 套强势 / 官方 60 张卡组中随机选择）。
 
 ## 后续路线
 

@@ -209,10 +209,11 @@ curl -sk https://172.25.5.156:19240/api/lan/debug/party
 
 ## 6. Windows 客户端安装
 
-推荐使用新版绿色客户端 `dist/PTCGL.Client-0.5.0.zip`（约 31.7 MB，SHA-256 见 `.sha256` 文件）：
+推荐使用新版绿色客户端 `dist/PTCGL.Client-0.5.1.zip`（大小与 SHA-256 见 [../docs/RELEASE_NOTES.md](../docs/RELEASE_NOTES.md) 及 `.sha256` 文件）；
+客户端完整使用说明（按钮、两种模式、卡图来源、测试卡组 AI、命令行、排查）见 [../docs/CLIENT_USAGE.md](../docs/CLIENT_USAGE.md)：
 
 1. 完全关闭 `Pokemon TCG Live` 和旧的管理器窗口。
-2. 解压 `PTCGL.Client-0.5.0.zip` 到任意目录（确保 `PTCGL.ClientManager.exe` 与 `payload\` 同级）。
+2. 解压 `PTCGL.Client-0.5.1.zip` 到任意目录（确保 `PTCGL.ClientManager.exe` 与 `payload\` 同级）。
 3. 运行 `PTCGL.ClientManager.exe`。
 4. 在“HTTPS 证书”区选择随包的 `payload\certs\lan-cert.cer`，点击 **安装证书（信任）**（需要同意 UAC）。
    - 如果服务端使用其他自签名证书，请选择对应 `.cer` 文件。
@@ -253,7 +254,8 @@ curl -sk https://172.25.5.156:19240/api/lan/debug/party
 2. 在客户端选择 **离线（局域网）**，重启游戏，验证：
    - 能打开 `/login` 并注册 / 登录；
    - 能进入主菜单、卡组编辑、卡牌库和库存；
-   - 能进入“测试卡组”并完成基本回合；
+   - 能进入“测试卡组”并完成基本回合；AI 每局随机使用 43 套强势 / 官方卡组之一，且客户端日志出现
+     `[lan-ai] offline AI difficulty tuning installed`（v0.5.1 增强生效）；
    - 两个账号能互加好友、发起挑战、接受并进入对局；
    - `BepInEx\LogOutput.log` 中出现 `Chinese card image loaded`，不出现连接 `p-locale.mivm.cn` 失败后卡住的情况。
 3. 服务端 `/api/lan/info` 仍返回 `cardDefinitionsAvailable: true`、`friendBattleAvailable: true`。
@@ -320,6 +322,8 @@ docker compose up -d --force-recreate
 | `/accounts` 自动跳转登录页 | 正常行为：未登录管理员会跳转 `/admin/login`；使用 `.env` 中 `PTCGL_LAN_ADMIN_USERNAME/PASSWORD` 登录 |
 | 上传/解压时磁盘不足 | 解压前预留至少 10 GB；可以在确认服务正常后删除两个 zip 和临时目录 |
 | 修改 `.env` 后不生效 | 需要 `docker compose up -d --force-recreate` 重建容器；确认 `docker-compose.yml` 中已透传 `PTCGL_LAN_UPSTREAM_CDN` |
-| 旧客户端 `0.4.0` 没有卡图资源单选 | 换用 `dist/PTCGL.Client-0.5.0.zip`，或用命令行 `PTCGL.ClientManager.exe --set-card-source offline`，或手动编辑 `ptcgl.zh-cn.mod.cfg` |
+| 旧客户端 `0.4.0` 没有卡图资源单选 | 换用 `dist/PTCGL.Client-0.5.1.zip`，或用命令行 `PTCGL.ClientManager.exe --set-card-source offline`，或手动编辑 `ptcgl.zh-cn.mod.cfg` |
+| 测试卡组 AI 总是同一套卡组或明显偏弱 | 更新服务端镜像到最新 `latest` 并执行 `docker compose up -d --force-recreate`（服务端日志应出现 `AI deck pool built: 43 strong decks`）；确认客户端为 `0.5.1` 且 `LogOutput.log` 有 `[lan-ai] offline AI difficulty tuning installed` |
 
-更多服务端接口、账号规则、好友/对战说明与游戏更新处理见 [README.md](README.md)。
+更多服务端接口、账号规则、好友/对战说明与游戏更新处理见 [README.md](README.md)；
+客户端使用说明见 [../docs/CLIENT_USAGE.md](../docs/CLIENT_USAGE.md)，发行清单与校验值见 [../docs/RELEASE_NOTES.md](../docs/RELEASE_NOTES.md)。

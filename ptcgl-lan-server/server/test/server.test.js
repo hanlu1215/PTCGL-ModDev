@@ -949,3 +949,31 @@ test('GameSettings is generated locally with LAN contentpath (offline-safe)', as
     fs.rmSync(dataDir, { recursive: true, force: true });
   }
 });
+
+test('test-deck AI selects random strong 60-card decks', async () => {
+  const { ensureSeedData } = require('../src/seed-data');
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ptcgl-lan-aidecks-'));
+  ensureSeedData({ dataDir }, silentLog());
+  const app = await startTestServer({ dataDir });
+  try {
+    const token = await registerAndGetAccessToken(app, 'ai_random_tester');
+    const deckNames = new Set();
+    let sawMe6Deck = false;
+    for (let i = 0; i < 200; i++) {
+      const res = await gameserverQuery(app, token, 'offline-get-ai-customizations', { gameMode: 2 });
+      assert.equal(res.error, 0);
+      const info = res.customization.deckInfo;
+      assert.ok(info && info.cards && typeof info.cards === 'object');
+      const total = Object.values(info.cards).reduce((sum, n) => sum + Number(n), 0);
+      assert.equal(total, 60, `deck ${info.deckName} should have 60 cards`);
+      assert.ok(info.deckName && info.deckName !== 'lan_ai_deck');
+      deckNames.add(info.deckName);
+      if (/^bp_me6_/.test(info.deckName)) sawMe6Deck = true;
+    }
+    assert.ok(deckNames.size >= 5, `expected randomized AI decks, got ${deckNames.size}: ${[...deckNames].join(', ')}`);
+    assert.ok(sawMe6Deck, 'expected current ME6 strong deck in AI pool selection');
+  } finally {
+    await app.close();
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  }
+});

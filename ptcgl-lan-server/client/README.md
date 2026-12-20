@@ -5,7 +5,7 @@
 
 ```text
 dist/PTCGL.Client-<版本>.zip
-└── PTCGL.Client-0.4.0/
+└── PTCGL.Client-0.5.1/
     ├── PTCGL.ClientManager.exe       # 客户端管理器（图形界面 + 命令行）
     ├── 启动客户端管理器.cmd
     ├── payload/
@@ -99,6 +99,9 @@ powershell -File scripts\package-release.ps1
   使用服务端提供的基础 `game-data-base.json` 让本地离线 AI 对局可以启动、出招与切换回合。
   已补充常见物品 / 支援者卡基础效果（高级球、友好宝芬、宝可平板、夜间担架、反击捕捉器、老大的指令、奇树、莉莉艾的决心、Hilda 等）；
   当前限制：攻击仅做简化伤害结算，特性 / 宝可梦道具 / 特殊状态 / 部分训练家卡效果尚未完整实现。
+- v0.5.1 起 `OfflineAiTuning` 通过 Harmony 增强内置 `OfflineAI`：每回合操作上限 10 → 28、优先搜索 / 抽卡训练家、
+  优先最高伤害合法招式、优先高 HP / 可进化基础宝可梦首发；全部补丁带异常保护，不兼容当前游戏版本时自动回退原始 AI。
+  完整的客户端使用说明见 [../../docs/CLIENT_USAGE.md](../../docs/CLIENT_USAGE.md)。
 
 配置项（`BepInEx/config/ptcgl.lan.bridge.cfg`）：
 

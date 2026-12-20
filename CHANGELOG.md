@@ -1,5 +1,26 @@
 # 更新日志
 
+## v0.5.1 — 2026-12-20
+
+### 变更
+
+- **测试卡组 AI 卡组随机化**：服务端不再固定使用第一套 AI 卡组，而是每次创建测试卡组 AI 对局时从 43 套
+  60 张强势 / 官方卡组中随机选择一套：
+  - 14 套官方 AI 卡组（`ai-decks_0.0`，含 Dragapult ex、Mega Charizard X、Mega Lucario 等）；
+  - 6 套当前对战卡组（`me-battle-decks_0.0`）；
+  - 20 套当前对战通行证 / 赛事卡组（ME1–ME6、Mega Rayquaza、Mega Malamar、Mew ex、Sylveon ex、Zekrom ex、Reshiram ex、WCS Jellicent ex 等）；
+  - 3 套经典 SV 卡组（Gardevoir ex、Charizard ex、Dragapult ex）。
+  服务端日志会输出 `AI deck pool built: 43 strong decks` 与每次选择的 `AI test-deck selected random deck: ...`。
+- **离线 AI 难度增强（客户端 `LanBridge`）**：新增 `OfflineAiTuning` Harmony 补丁（带异常保护与回退）：
+  - 每回合操作上限由 10 次提高到 28 次（通过 transpiler 改写 `operationMax` 读取，避免 Mono 对只读字段的限制）；
+  - 手牌优先级排序：优先使用搜索 / 抽卡 / 能量加速类物品与支援者，Boss's Orders 留作后手；
+  - 攻击选择：按实际伤害与能量消耗评分，优先执行最高收益的合法攻击；
+  - 首发选择：优先高 HP / 可进化的基础宝可梦。
+- **发布文档整理**：新增 [docs/CLIENT_USAGE.md](docs/CLIENT_USAGE.md)（客户端完整使用说明）、
+  [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md)（发行清单与校验值），更新 README、INSTALL、服务端 README 与 [DEPLOY.md](ptcgl-lan-server/DEPLOY.md)；
+  同步管理器版本至 `0.5.1` 并重新打包绿色客户端。
+- 服务端自动测试扩展到 20 项，新增“测试卡组 AI 随机选择 60 张强势卡组”覆盖。
+
 ## v0.5.0 — 2026-12-20
 
 ### 变更

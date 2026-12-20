@@ -423,6 +423,7 @@ namespace Ptcgl.LanBridge
                 InstallTestDeckValidationPatch(harmony, Logger);
                 InstallTimeTravelOffsetPatch(harmony, Logger);
                 InstallOfflineCardDataPatch(harmony, Logger);
+                OfflineAiTuning.Install(harmony, Logger);
                 var init = connector.GetTypes()
                     .SelectMany(t => t.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
                     .FirstOrDefault(m => m.GetCustomAttributes(true).Any(a => a.GetType().Name == "PatchInitAttribute"));

@@ -4,12 +4,11 @@
 不修改 `Pokemon TCG Live.exe` 与任何原始游戏文件；BepInEx 插件、翻译数据、字体包全部位于游戏目录下独立的
 `BepInEx/plugins/PTCGL.ChineseMod/` 中，可一键卸载。
 
-> 当前版本：**v0.3.9**（2026-12-17 构建）。已完成：环境/旧项目/Quaxly 方案分析、BepInEx 5 插件框架、界面文本汉化、
-> 启动页/语言选择汉化、中文字体加载与字体门控、卡牌数据库文本汉化、可选游戏进程代理配置、未翻译文本/记号不一致导出、
-> **统一绿色客户端管理器 `PTCGL.ClientManager.exe`（两种模式：仅汉化 + 代理 / 汉化 + 自建私服，均可一键安装 / 一键卸载）**、**全部 211 条缺失卡名补译**、
-> **卡牌卡图（卡面图片）中文化（从 Quaxly 兼容清单服务器下载中文卡图资源包替换英文卡图，失败自动回退英文）**。
-> 尚未实现：完整 Updater 差异报告、C# 版 ExtractText/CompareDatabase/ValidateTranslation 工具、文本溢出微调；
-> 招式名（缺 3,956 条唯一文本）与招式/卡牌效果文本（缺 3,465 条唯一文本）待分批翻译。
+> 当前版本：**v0.5.1**（2026-12-20 构建）。已完成：界面 / 启动页 / 卡牌文本汉化、中文字体与字体门控、可选代理、
+> **统一绿色客户端管理器 `PTCGL.ClientManager.exe`（两种模式：仅汉化 + 代理 / 汉化 + 自建私服，均可一键安装 / 一键卸载）**、
+> **中文卡图（卡面图片）离线 / 在线双来源切换**、**局域网 Docker 私服（含离线资源包，可完全断网对战）**、
+> **测试卡组 AI 随机使用 43 套当前版本强势 / 官方卡组，并由客户端增强出牌难度**。
+> 尚未实现：完整 Updater 差异报告、文本溢出微调；招式名与部分效果文本仍缺译，缺译内容保留英文。
 
 ## 功能概览
 
@@ -25,6 +24,7 @@
 | 未翻译导出 | 文本表覆写时把表内缺译键导出到 `untranslated/ui_untranslated.json`，记号不一致键导出到 `untranslated/ui_token_mismatch.json`，供后续更新词典 |
 | 代理配置（可选） | `BepInEx/config/ptcgl.zh-cn.mod.cfg` 的 `[Network] ProxyUrl / NoProxy`。仅对游戏进程：设置标准代理环境变量（`HTTP_PROXY/HTTPS_PROXY/ALL_PROXY/NO_PROXY` 及小写）与 Unity 的 `UNITY_PROXYSERVER/UNITY_NOPROXY`；Patch `HttpWebRequest.GetServicePoint` 使 `.NET` 请求使用实例代理；Patch Mono `WebSocketHandle.ConnectSocketAsync` 让 WebSocket 走 HTTP CONNECT 隧道；代理模式下把启动连通性探针超时从 5s 放宽到 15s（探针逻辑不变，仍发真实请求）。不修改系统代理，不改变游戏网络协议；默认关闭 |
 | 版本记录 | 启动时记录游戏/Unity/插件/词典版本到 `state/version-state.json`，游戏版本变化时输出警告日志 |
+| 私服与测试卡组 AI | 模式二连接局域网 Docker 私服；测试卡组每局随机从 43 套当前强势 / 官方卡组中选取 AI 卡组，`LanBridge` 增强 AI 出牌顺序、首发、招式选择与每回合操作次数 |
 
 ## 目录结构
 
@@ -47,6 +47,8 @@ PTCGL-ModDev/
 ├── tools-extract/           # 开发期 Node 原型脚本（卡表解码、词典生成、缺口提取、补充词典合并、代理诊断）
 ├── tools/PTCGL.ModManager/  # WinForms 统一客户端管理器源码（编译为 PTCGL.ClientManager.exe）
 ├── docs/使用说明.txt        # 发布包用户快速上手说明（随压缩包分发）
+├── docs/CLIENT_USAGE.md     # 客户端管理器完整使用说明（随压缩包分发）
+├── docs/RELEASE_NOTES.md    # 发行说明与产物校验值
 ├── scripts/
 │   ├── build.ps1            # Roslyn csc 构建插件与管理器（无需 .NET SDK）
 │   ├── build-manager.ps1    # 单独编译 WinForms 管理器
@@ -65,7 +67,7 @@ PTCGL-ModDev/
 
 ## 统一客户端管理器（两种模式，均可一键安装 / 卸载）
 
-客户端只分发一个绿色压缩包 `dist/PTCGL.Client-0.5.0.zip`（解压即用，不写注册表，设置与备份都在 exe 同目录）。
+客户端只分发一个绿色压缩包 `dist/PTCGL.Client-0.5.1.zip`（解压即用，不写注册表，设置与备份都在 exe 同目录）。
 双击解压目录中的 `PTCGL.ClientManager.exe`（或 `启动客户端管理器.cmd`）打开管理器：
 
 - **状态区**：游戏目录、游戏进程、已安装组件（BepInEx / 汉化 / 私服桥接）、当前模式、已保存代理与服务器地址；可“选择目录”手动指定游戏。
@@ -94,7 +96,13 @@ PTCGL-ModDev/
 `ghcr.io/hanlu1215/ptcgl-lan-server:latest`，根目录提供 [ptcgl-lan-server/docker-compose.yml](ptcgl-lan-server/docker-compose.yml)，
 `docker compose up -d` 即可部署；客户端模式二安装后填写该服务端地址即可注册 / 登录。
 完整从零部署（含离线资源包解压与客户端设置）见
-[ptcgl-lan-server/DEPLOY.md](ptcgl-lan-server/DEPLOY.md)。
+[ptcgl-lan-server/DEPLOY.md](ptcgl-lan-server/DEPLOY.md)；客户端各按钮、两种模式、卡图来源、测试卡组 AI 与
+命令行说明见 [docs/CLIENT_USAGE.md](docs/CLIENT_USAGE.md)。
+
+**测试卡组 AI（v0.5.1）**：服务端每次创建测试卡组 AI 对局时，从 43 套强势 / 官方 60 张卡组中随机选取一套
+（14 套官方 AI 卡组 + 6 套当前对战卡组 + 20 套 ME1–ME6 / WCS 对战通行证卡组 + 3 套经典 SV 卡组）；
+客户端 `LanBridge` 增强内置 `OfflineAI`：优化手牌使用顺序与首发宝可梦、优先选择最高伤害合法招式、每回合操作上限从 10 提高到 28。
+补丁全部带异常保护，不适合当前版本时自动回退原始 AI。
 
 > **游戏本体更新注意**：私服对战、汉化插件与 `LanBridge` 按当前 Live 版本
 > `1.45.1.1340455` / Unity `6000.3.5f2` 适配，官方更新后不保证自动兼容。更新前的备份、
@@ -138,10 +146,10 @@ CardImageManifestUrl = https://p-locale.mivm.cn/windows/manifest.json
 powershell -ExecutionPolicy Bypass -File scripts\package-release.ps1
 ```
 
-生成 `dist\PTCGL.Client-<版本>\` 与 `dist\PTCGL.Client-<版本>.zip`（含 `.sha256`），当前为 `dist\PTCGL.Client-0.5.0.zip`：
+生成 `dist\PTCGL.Client-<版本>\` 与 `dist\PTCGL.Client-<版本>.zip`（含 `.sha256`），当前为 `dist\PTCGL.Client-0.5.1.zip`：
 
 ```text
-PTCGL.Client-0.5.0/
+PTCGL.Client-0.5.1/
 ├── PTCGL.ClientManager.exe     # 无需 .NET SDK；Win10/11 自带 .NET Framework 4.x
 ├── 启动客户端管理器.cmd
 ├── payload/
@@ -149,7 +157,7 @@ PTCGL.Client-0.5.0/
 │   └── plugins/
 │       ├── PTCGL.ChineseMod/   # 汉化插件（DLL、译文、中文字体包）
 │       └── LanBridge/          # 私服桥接（PTCGL.LanBridge + Quaxly PartyConnector 运行时）
-├── docs/使用说明.txt
+├── docs/使用说明.txt、CLIENT_USAGE.md、RELEASE_NOTES.md 等
 └── README/INSTALL/CHANGELOG/LICENSE/licenses/THIRD-PARTY-NOTICES
 ```
 
@@ -162,6 +170,9 @@ PTCGL.Client-0.5.0/
 
 更多细节：
 
+- 客户端使用说明（模式 / 卡图 / AI / 命令行 / 排查）：[docs/CLIENT_USAGE.md](docs/CLIENT_USAGE.md)
+- 服务端完整部署指南：[ptcgl-lan-server/DEPLOY.md](ptcgl-lan-server/DEPLOY.md)
+- 发行说明与校验值：[docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md)
 - 安装/配置/常见问题：[INSTALL.md](INSTALL.md)
 - 版本变更：[CHANGELOG.md](CHANGELOG.md)
 - 环境检测：[reports/environment_report.md](reports/environment_report.md)

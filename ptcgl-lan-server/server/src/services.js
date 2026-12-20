@@ -414,40 +414,107 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social, par
     };
   }
 
-  let cachedAiDeck = null;
-  function getAiCustomization() {
-    if (!cachedAiDeck) {
-      let deck = null;
+  // Test-deck ("测试卡组") AI opponents: randomize among current strong meta decks
+  // instead of always using the first ai-decks entry. The pool combines the 14 official
+  // AI decks with current Battle Pass / starter strong decks (ME1..ME6 plus classic SV
+  // archetypes). Every offline test match asks for new AI customizations, so each match
+  // gets a new random deck.
+  const AI_CURRENT_BP_DECK_IDS = new Set([
+    'bp_me1_deck_megalucarioex',
+    'bp_me1_deck_megagardevoirex',
+    'bp_me2_deck_megacharizardxex_basic',
+    'bp_me2_deck_megasharpedoex_premium',
+    'bp_me2-5_deck_megadragoniteex_basic',
+    'bp_me2-5_deck_megameganiumex_premium',
+    'me2-5_deck_megalucarioex',
+    'bp_me3_deck_megazygardeex_basic',
+    'bp_me3_deck_decidueyeex_premium',
+    'bp_me4_deck_megagreninjaex_basic',
+    'bp_me4_deck_megafloetteex_premium',
+    'bp_me5_deck_megadarkraiex_basic',
+    'bp_me5_deck_megachandelureex_premium',
+    'bp_me5-5_deck_mewex_basic',
+    'bp_me5-5_deck_sylveonex_premium',
+    'bp_me6_deck_megarayquaza_basic',
+    'bp_me6_deck_megamalamar_premium',
+    'bp_sv10-5_deck_zekromex',
+    'bp_sv10-5_deck_reshiramex',
+    'wcs_sv10-5_deck_jellicentex'
+  ]);
+  const AI_CLASSIC_SV_DECK_IDS = new Set([
+    'sv_deck_gardevoirex',
+    'sv_deck_charizardex',
+    'sv_deck_dragapultex'
+  ]);
+  const AI_DECK_SOURCES = [
+    { docId: 'ai-decks_0.0', ids: null },
+    { docId: 'me-battle-decks_0.0', ids: null },
+    { docId: 'bp-decks_0.0', ids: AI_CURRENT_BP_DECK_IDS },
+    { docId: 'sv-battle-decks_0.0', ids: AI_CLASSIC_SV_DECK_IDS }
+  ];
+  const FALLBACK_AI_DECK = { id: 'lan_ai_deck', cards: { 'sve_1': 60 } };
+  let cachedAiDeckPool = null;
+
+  function buildAiDeckPool() {
+    const pool = [];
+    const seen = new Set();
+    for (const source of AI_DECK_SOURCES) {
       try {
-        const doc = readCachedDoc('ai-decks_0.0');
+        const doc = readCachedDoc(source.docId);
         const raw = doc && doc.keys && doc.keys.decks && doc.keys.decks.contentString;
-        if (raw) {
-          const decks = JSON.parse(raw);
-          if (Array.isArray(decks) && decks.length) deck = decks[0];
+        if (!raw) continue;
+        const decks = JSON.parse(raw);
+        if (!Array.isArray(decks)) continue;
+        for (const deck of decks) {
+          if (!deck || typeof deck.id !== 'string' || !deck.cards || typeof deck.cards !== 'object') continue;
+          if (source.ids && !source.ids.has(deck.id)) continue;
+          if (seen.has(deck.id)) continue;
+          const total = Object.values(deck.cards).reduce((sum, n) => sum + (Number.isFinite(Number(n)) ? Number(n) : 0), 0);
+          if (total !== 60) continue;
+          seen.add(deck.id);
+          pool.push(deck);
         }
-      } catch { /* ignore */ }
-      if (!deck) {
-        deck = { id: 'lan_ai_deck', cards: { 'sve_1': 60 } };
+      } catch (err) {
+        if (log) log.warn(`AI deck source ${source.docId} failed: ${err.message}`);
       }
-      cachedAiDeck = {
-        cards: deck.cards || {},
-        deckName: deck.id || 'LAN AI Deck',
-        deckDefinitionID: deck.id || '',
-        deckBox: deck.deckBoxId || '',
-        coin: deck.coinId || '',
-        sleeve: deck.sleeveId || '',
-        starred: false,
-        starredExpanded: false,
-        starredCustomMatch: false,
-        valid: true,
-        validExpanded: true,
-        validCustomMatch: true,
-        validBuildAndBattle: true,
-        id: ''
-      };
     }
+    if (pool.length === 0) pool.push(FALLBACK_AI_DECK);
+    return pool;
+  }
+
+  function getAiDeckPool() {
+    if (!cachedAiDeckPool || cachedAiDeckPool.length === 0) {
+      cachedAiDeckPool = buildAiDeckPool();
+      if (log) log.info(`AI deck pool built: ${cachedAiDeckPool.length} strong decks`);
+    }
+    return cachedAiDeckPool;
+  }
+
+  function aiDeckInfo(deck) {
     return {
-      deckInfo: cachedAiDeck,
+      cards: deck.cards || {},
+      deckName: deck.id || 'LAN AI Deck',
+      deckDefinitionID: deck.id || '',
+      deckBox: deck.deckBoxId || '',
+      coin: deck.coinId || '',
+      sleeve: deck.sleeveId || '',
+      starred: false,
+      starredExpanded: false,
+      starredCustomMatch: false,
+      valid: true,
+      validExpanded: true,
+      validCustomMatch: true,
+      validBuildAndBattle: true,
+      id: ''
+    };
+  }
+
+  function getAiCustomization() {
+    const pool = getAiDeckPool();
+    const deck = pool[crypto.randomInt(pool.length)];
+    if (log) log.info(`AI test-deck selected random deck: ${deck.id} (pool=${pool.length})`);
+    return {
+      deckInfo: aiDeckInfo(deck),
       outfit: { customizations: {}, id: '', look: 0 },
       name: 'AI',
       matchTime: 1500,

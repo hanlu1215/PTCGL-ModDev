@@ -9,7 +9,8 @@
 
 ## 2. 客户端管理器（推荐日常使用）
 
-解压唯一的绿色客户端 `dist\PTCGL.Client-0.5.0.zip` 后，双击 `PTCGL.ClientManager.exe` 或 `启动客户端管理器.cmd`，无需手改文件。
+解压唯一的绿色客户端 `dist\PTCGL.Client-0.5.1.zip` 后，双击 `PTCGL.ClientManager.exe` 或 `启动客户端管理器.cmd`，无需手改文件。
+完整的客户端使用说明（两种模式、卡图资源切换、测试卡组 AI、命令行、故障排查）见 [docs/CLIENT_USAGE.md](docs/CLIENT_USAGE.md)。
 客户端有两种互斥模式，均可一键安装、一键卸载：
 
 | 模式 | 一键安装 | 一键卸载 |
@@ -20,6 +21,10 @@
 - 代理设置：模式一中填写代理地址 / 绕过直连（首次默认 `http://127.0.0.1:7890` / `cdn.studio-prod.pokemon.com`）；可点“仅保存代理设置”。
 - 私服地址：模式二中填写并点“保存地址”，保存在 exe 同目录 `settings.ini`，并同步写入 `BepInEx/config/ptcgl.lan.bridge.cfg`（重启游戏生效）。
   默认服务器 `http://192.168.100.107:19240/services.json`；NAS 私服 `https://<NAS-IP>:8443/services.json`。
+- 卡图资源（模式二）：选择“离线（局域网）”使用私服镜像中文卡图（配合离线资源包可完全断网），选择“在线（互联网）”使用
+  `https://p-locale.mivm.cn/windows/manifest.json`；切换后重启游戏生效。
+- 测试卡组 AI（v0.5.1）：服务端每次从 43 套当前强势 / 官方 60 张卡组中随机选取 AI 卡组；客户端 `LanBridge` 会优化 AI
+  的手牌顺序、首发选择、招式选择与每回合操作次数，目标方法不匹配时自动回退原始 AI。
 - 底部“彻底恢复官方原版”删除游戏根目录全部 BepInEx 注入文件与插件，不删除游戏本体文件。
 - 设置与备份全部保存在 exe 同目录，绿色便携，不写注册表。
 
@@ -29,9 +34,11 @@
 .\PTCGL.ClientManager.exe --status
 .\PTCGL.ClientManager.exe --install-localization http://127.0.0.1:7890 cdn.studio-prod.pokemon.com
 .\PTCGL.ClientManager.exe --uninstall-localization
-.\PTCGL.ClientManager.exe --install-private https://192.168.1.10:8443/services.json
+.\PTCGL.ClientManager.exe --install-private https://192.168.1.10:8443/services.json [offline|online]
 .\PTCGL.ClientManager.exe --uninstall-private
 .\PTCGL.ClientManager.exe --set-server https://192.168.1.10:8443/services.json
+.\PTCGL.ClientManager.exe --set-card-source offline
+.\PTCGL.ClientManager.exe --install-cert
 .\PTCGL.ClientManager.exe --restore-official
 ```
 

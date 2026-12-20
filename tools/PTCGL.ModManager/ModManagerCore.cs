@@ -50,7 +50,7 @@ namespace Ptcgl.ModManager
     /// </summary>
     public sealed class ModManagerCore
     {
-        public const string ClientVersion = "0.5.0";
+        public const string ClientVersion = "0.5.1";
         public const string GameProcessName = "Pokemon TCG Live";
         public const string PluginFolderName = "PTCGL.ChineseMod";
         public const string BridgeFolderName = "LanBridge";
