@@ -86,6 +86,11 @@ function createContentHandler(config, log) {
 
   async function handle(req, res, url) {
     if (!url.pathname.startsWith('/cdn/')) return false;
+    // GameSettings is generated dynamically by services.js so its contentpath points at this
+    // server's public URL (important for offline deployments where no upstream CDN is used).
+    if (url.pathname.startsWith('/cdn/rainier/GameSettings/') && url.pathname.endsWith('/GameSettings.json')) {
+      return false;
+    }
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       sendText(res, 405, 'Method not allowed');
       return true;

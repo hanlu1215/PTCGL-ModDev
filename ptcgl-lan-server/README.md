@@ -49,7 +49,7 @@ ptcgl-lan-server/
 │   │   ├── lan.js           # UDP 47820 发现应答与广播
 │   │   └── config.js / logger.js / http-util.js
 │   ├── seed/                # 内置种子：config-cache.tar.gz、本地化 gzip 表、game-data-base.json（基础规则/动作）
-│   ├── test/server.test.js  # node:test 自动测试（18 项）
+│   ├── test/server.test.js  # node:test 自动测试（19 项）
 │   └── config.example.json
 ├── client/                  # 私服桥接插件源码与构建脚本
 │   ├── PTCGL.LanBridge/     # BepInEx 桥接插件（Quaxly PartyConnector + 国服 G 标 + 测试卡组离线 CardSource 补丁）
@@ -406,6 +406,82 @@ rainier-data/
 - **启动器更新检查**：官方启动器 / Steam 的自动更新属于游戏平台行为，本项目无法控制；管理器直接启动
   `Pokemon TCG Live.exe`，不走官方启动器。
 
+### 完全离线部署（本地资源包）
+
+离线资源包已生成在本机 `dist/ptcgl-offline-pack/`（压缩包 `dist/ptcgl-offline-pack.zip`），包含局域网对战所需的全部资源：
+
+```text
+ptcgl-offline-pack/
+├── data/
+│   ├── content/              # 服务端 /cdn/ 本地镜像（复制到 NAS 部署目录 data/content/）
+│   │   ├── rainier/Content/StandaloneWindows64/1.45.1/
+│   │   │   ├── <16 个日期分桶>/manifest_en_<分桶>
+│   │   │   ├── <25 个本地化分桶>/en.gzip
+│   │   │   ├── 10,494 个官方非卡牌 AssetBundle（头像/装饰/牌桌/卡套/卡盒/UI 等）
+│   │   │   └── 313 个中文清单未收录的官方卡包兜底（零星 promo/特殊卡）
+│   │   └── ptcgl-locale/windows/
+│   │       ├── manifest.json            # 中文卡图清单镜像
+│   │       └── bundles/<31,696 个卡图包> # 已按清单 hash 校验的中文卡图
+│   └── config-cache/         # 790 份配置文档（合并到 NAS 部署目录 data/config-cache/）
+├── rainier-data/             # 卡牌定义 + game-data（复制到 NAS 部署目录）
+├── managed/                  # 游戏 1.45.1 的 Managed 程序集（复制到 NAS 部署目录）
+└── README-OFFLINE.txt        # 简要部署说明与校验信息
+```
+
+#### 应用到 NAS
+
+1. 把 `dist/ptcgl-offline-pack.zip` 上传并解压到 NAS 临时目录（例如 `/tmp/ptcgl-offline-pack`），
+   同时把仓库最新的 `ptcgl-lan-server/docker-compose.yml` 和 `.env.example` 复制到 NAS 部署目录。
+2. 将资源合并到 deployment 目录（下面假设为 `/srv/ptcgl-lan-server`）。**不要删除已有的
+   `data/accounts.json`、`data/players/`、`data/social.json` 等玩家数据**：
+   ```bash
+   DEPLOY=/srv/ptcgl-lan-server
+   mkdir -p "$DEPLOY/data/content" "$DEPLOY/data/config-cache" "$DEPLOY/rainier-data" "$DEPLOY/managed"
+   cp -a /tmp/ptcgl-offline-pack/data/content/. "$DEPLOY/data/content/"
+   cp -a /tmp/ptcgl-offline-pack/data/config-cache/. "$DEPLOY/data/config-cache/"
+   cp -a /tmp/ptcgl-offline-pack/rainier-data/. "$DEPLOY/rainier-data/"
+   cp -a /tmp/ptcgl-offline-pack/managed/. "$DEPLOY/managed/"
+   ```
+   Windows / NAS 文件管理器对应把 `data/content`、`data/config-cache` 放到部署目录的 `data/` 下，
+   把 `rainier-data`、`managed` 放到与 `docker-compose.yml` 同级的目录。
+3. 关闭服务端对外部 CDN 的访问：在部署目录 `.env` 中加入（留空表示不使用官方 CDN）：
+   ```env
+   PTCGL_LAN_UPSTREAM_CDN=
+   ```
+   （或直接把 `docker-compose.yml` 中的 `PTCGL_LAN_UPSTREAM_CDN` 改成 `""`）。然后重建容器：
+   ```bash
+   docker compose up -d --force-recreate
+   ```
+4. 在每台 Windows 客户端设置离线中文卡图镜像：编辑
+   `<游戏目录>\BepInEx\config\ptcgl.zh-cn.mod.cfg`，把 `[CardImages]` 改为：
+   ```ini
+   [CardImages]
+   EnableCardImageLocalization = true
+   CardImageManifestUrl = https://172.25.5.156:19240/cdn/ptcgl-locale/windows/manifest.json
+   ```
+   如果服务端使用其他局域网地址，把域名/IP 换成实际地址（例如
+   `https://192.168.100.107:19240/cdn/ptcgl-locale/windows/manifest.json`）。保存后重启游戏。
+   离线包的中文卡图覆盖全部 31,696 个卡图包；请保持 `EnableCardImageLocalization = true` 并指向本机
+   NAS 清单，否则客户端会回退请求官方英文卡包，而离线包不含官方英文卡包，可能出现卡面缺失。
+5. 断开 NAS 和客户端的外网后验证：
+   - 客户端能注册 / 登录、进入主菜单、组卡、进入测试卡组与好友对战；
+   - `docker compose logs -f` 中不应再出现 `content mirror fetched ...` 或 `from upstream`；
+   - `GET https://<服务器>:19240/api/lan/info` 中 `cardDefinitionsAvailable` 与
+     `friendBattleAvailable` 均为 `true`；
+   - 客户端 `BepInEx\LogOutput.log` 出现 `Chinese card image loaded`，且不再访问
+     `p-locale.mivm.cn`。
+
+> 说明：离线包面向“管理器模式二：汉化 + 私服”客户端；如果单独使用未装汉化插件的原版客户端，
+> 还需额外镜像官方英文卡包，可按下方“游戏本体更新后的兼容性与处理”重新抓取。只使用本离线包时，
+> 请不要再删除 `./data/content` 中的缓存；日后游戏本体更新后需重新制作对应版本的离线包。
+
+资源完整性与中文卡图 hash 可用仓库脚本校验（在仓库根目录执行）：
+
+```bash
+node ptcgl-lan-server/scripts/verify-offline-content.mjs dist/ptcgl-offline-pack/data/content
+# 应输出：OFFLINE CONTENT OK
+```
+
 ### 官服更新客户端后，能否继续用旧客户端
 
 - **可以继续在局域网私服用旧客户端，前提是旧客户端本体没有被覆盖。** 当前服务端不会向官方校验客户端版本，
@@ -509,14 +585,14 @@ rainier-data/
 cd server
 node src/index.js          # 默认 http://<LAN-IP>:8080
 PTCGL_LAN_PORT=18080 PTCGL_LAN_DISCOVERY=0 node src/index.js
-node --test                # 18 项自动测试（Node 22+）
+node --test                # 19 项自动测试（Node 22+）
 ```
 
 测试覆盖：服务目录、账号登录流程、路由、STOMP 广播、SDK token/JWT、未知 API 抓包、STOMP 二进制帧解析、
 STOMP 心跳服务器时间回包、好友挑战 `SignedMatchContext` 回包与取消、账号与会话跨重启持久化、
 玩家收藏/设置跨重启持久化、超级账号与新账号差异、旧非超级账号数据一次性重置、初始卡组/装扮/排位持久化、
 对战卡组选择持久化、全卡牌/头像库存与旧损坏装扮修复、管理员账号管理鉴权（未登录拒绝修改、错误密码拒绝、
-Cookie 登录、退出后会话失效、通过 compose/环境变量覆盖管理员用户名与密码）。
+Cookie 登录、退出后会话失效、通过 compose/环境变量覆盖管理员用户名与密码、离线本地 GameSettings 路由）。
 
 ## 后续路线
 

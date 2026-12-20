@@ -933,3 +933,19 @@ test('admin credentials can be configured through compose environment variables'
     await app.close();
   }
 });
+
+test('GameSettings is generated locally with LAN contentpath (offline-safe)', async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ptcgl-gamesettings-'));
+  try {
+    const app = await startTestServer({ dataDir, upstreamCdn: '' });
+    const res = await fetch(app.url + '/cdn/rainier/GameSettings/1.45.1/GameSettings.json');
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.data.contentpath, app.url + '/cdn/');
+    assert.equal(body.data.windowsplayer_contentpath, app.url + '/cdn/');
+    assert.equal(body.data['localization-load-method'], 'gzip');
+    await app.close();
+  } finally {
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  }
+});
