@@ -624,7 +624,13 @@ function createServicesHandler(store, config, log, capture, sdkAuth, social, par
       // Minimal GameSettings document. contentpath must be an absolute http(s) URL:
       // Quaxly's ContentBase() throws "PartyBar GameSettings returned an invalid asset
       // base URL." (manager error 10056) when it is relative or empty.
-      const cdn = config.publicUrl + '/cdn/';
+      // The client appends "<dateBucket>/<manifest|bundle>" to this base, so it must
+      // include the full "rainier/Content/StandaloneWindows64/<appDisplayVersion>/"
+      // path (matching the official GameSettings windowsplayer_contentpath). Using
+      // just "/cdn/" makes every manifest/asset-bundle request 404 (FXManager then
+      // throws a NullReferenceException and startup fails with error 10099).
+      const displayVersion = String(config.gameVersion || '1.45.1').split('.').slice(0, 3).join('.');
+      const cdn = config.publicUrl + '/cdn/rainier/Content/StandaloneWindows64/' + displayVersion + '/';
       sendJson(res, 200, {
         data: {
           contentpath: cdn,
