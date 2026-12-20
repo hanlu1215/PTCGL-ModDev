@@ -43,6 +43,9 @@ services:
       PTCGL_LAN_TLS_KEY: "/app/certs/lan-key.pem"
       PTCGL_LAN_RAINIER_DATA_DIR: /app/rainier-data
       RAINIER_ASSEMBLY_PATH: /opt/rainier.assembly
+      # CDN 上游补齐：默认从官方 CDN 拉取本地缺少的 /cdn/ 资源并缓存到 ./data/content。
+      # 设为空字符串（PTCGL_LAN_UPSTREAM_CDN: ""）后完全离线，只使用本地种子与缓存。
+      PTCGL_LAN_UPSTREAM_CDN: "${PTCGL_LAN_UPSTREAM_CDN-https://cdn.studio-prod.pokemon.com/}"
       # 超级管理员（/admin/login 与 /accounts 账号管理页）登录凭据。
       # 可直接把下面的值改成自己的用户名/密码，或在同目录 .env 中设置同名变量；
       # 密码留空时回退到镜像内置随机密码（seed/admin-credentials.json 中的哈希）。
