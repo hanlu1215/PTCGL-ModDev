@@ -31,6 +31,8 @@ const DEFAULTS = {
   partyDataDir: '',
   internalPort: 0,
   managedDir: '',
+  adminUsername: '',        // superuser for /accounts; empty = seed/default "admin" (PTCGL_LAN_ADMIN_USERNAME)
+  adminPassword: '',        // optional plaintext override; hashed in memory (PTCGL_LAN_ADMIN_PASSWORD)
   version: '0.1.0'
 };
 
@@ -59,7 +61,9 @@ function loadConfig({ configPath, env = process.env } = {}) {
     partyPort: env.PTCGL_LAN_PARTY_PORT ? parseInt(env.PTCGL_LAN_PARTY_PORT, 10) : (fileConfig.partyPort || DEFAULTS.partyPort),
     partyDataDir: env.PTCGL_LAN_PARTY_DATA_DIR || fileConfig.partyDataDir || '',
     internalPort: env.PTCGL_LAN_INTERNAL_PORT ? parseInt(env.PTCGL_LAN_INTERNAL_PORT, 10) : (fileConfig.internalPort || 0),
-    managedDir: env.RAINIER_ASSEMBLY_PATH || env.PTCGL_LAN_MANAGED_DIR || fileConfig.managedDir || ''
+    managedDir: env.RAINIER_ASSEMBLY_PATH || env.PTCGL_LAN_MANAGED_DIR || fileConfig.managedDir || '',
+    adminUsername: env.PTCGL_LAN_ADMIN_USERNAME || fileConfig.adminUsername || DEFAULTS.adminUsername,
+    adminPassword: env.PTCGL_LAN_ADMIN_PASSWORD || fileConfig.adminPassword || DEFAULTS.adminPassword
   });
   if (env.PTCGL_LAN_TLS_CERT) cfg.tls.certFile = env.PTCGL_LAN_TLS_CERT;
   if (env.PTCGL_LAN_TLS_KEY) cfg.tls.keyFile = env.PTCGL_LAN_TLS_KEY;

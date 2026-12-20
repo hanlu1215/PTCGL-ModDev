@@ -27,7 +27,8 @@ function parseCookies(header) {
 /**
  * Browser-side superuser (admin) authentication for the account-management page.
  * Credentials are loaded from:
- *   1. config.adminPassword / PTCGL_LAN_ADMIN_PASSWORD (optional override, hashed in memory)
+ *   1. config.adminUsername + config.adminPassword / PTCGL_LAN_ADMIN_USERNAME + PTCGL_LAN_ADMIN_PASSWORD
+ *      (optional compose/env overrides; password is hashed in memory)
  *   2. <dataDir>/admin-credentials.json (persisted override)
  *   3. server/seed/admin-credentials.json (shipped with the image; salt + scrypt hash only)
  *
@@ -43,7 +44,12 @@ class AdminAuth {
     this.useSecureCookie = !!config.useTls;
     this.dataFile = config.dataDir ? path.join(config.dataDir, 'admin-credentials.json') : '';
     this.seedFile = path.join(__dirname, '..', 'seed', 'admin-credentials.json');
-    this.overridePassword = config.adminPassword ? String(config.adminPassword) : (process.env.PTCGL_LAN_ADMIN_PASSWORD || '');
+    this.overrideUsername = config.adminUsername
+      ? String(config.adminUsername).trim()
+      : String(process.env.PTCGL_LAN_ADMIN_USERNAME || '').trim();
+    this.overridePassword = config.adminPassword
+      ? String(config.adminPassword)
+      : (process.env.PTCGL_LAN_ADMIN_PASSWORD || '');
     this.username = 'admin';
     this.passwordSalt = '';
     this.passwordHash = '';
@@ -55,7 +61,7 @@ class AdminAuth {
     if (this.overridePassword) {
       const salt = crypto.randomBytes(16).toString('hex');
       record = {
-        username: 'admin',
+        username: this.overrideUsername || 'admin',
         passwordSalt: salt,
         passwordHash: hashPassword(this.overridePassword, salt)
       };
@@ -79,7 +85,7 @@ class AdminAuth {
     if (!record) {
       throw new Error('Admin credentials are not configured (missing server/seed/admin-credentials.json)');
     }
-    this.username = String(record.username || 'admin').trim() || 'admin';
+    this.username = this.overrideUsername || String(record.username || 'admin').trim() || 'admin';
     this.passwordSalt = String(record.passwordSalt);
     this.passwordHash = String(record.passwordHash);
   }

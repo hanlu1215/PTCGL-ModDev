@@ -888,3 +888,48 @@ test('account management requires superuser admin login and protects all mutatio
     await app.close();
   }
 });
+
+test('admin credentials can be configured through compose environment variables', async () => {
+  const { loadConfig } = require('../src/config');
+  const cfg = loadConfig({
+    configPath: path.join(os.tmpdir(), 'ptcgl-missing-config-' + Date.now() + '.json'),
+    env: {
+      PTCGL_LAN_ADMIN_USERNAME: 'compose-admin',
+      PTCGL_LAN_ADMIN_PASSWORD: 'compose-secret-789'
+    }
+  });
+  assert.equal(cfg.adminUsername, 'compose-admin');
+  assert.equal(cfg.adminPassword, 'compose-secret-789');
+
+  const app = await startTestServer({ adminUsername: 'compose-admin', adminPassword: 'compose-secret-789' });
+  try {
+    const postForm = (path, fields, headers = {}) => fetch(app.url + path, {
+      method: 'POST',
+      headers: Object.assign({ 'Content-Type': 'application/x-www-form-urlencoded' }, headers),
+      body: new URLSearchParams(fields).toString(),
+      redirect: 'manual'
+    });
+
+    // Old default username must not work when overridden.
+    let res = await postForm('/admin/login', { username: 'admin', password: 'compose-secret-789', next: '/accounts' });
+    assert.equal(res.status, 401);
+    // Old seed password must not work with the overridden username.
+    res = await postForm('/admin/login', { username: 'compose-admin', password: 'wrong-password', next: '/accounts' });
+    assert.equal(res.status, 401);
+
+    res = await postForm('/admin/login', { username: 'compose-admin', password: 'compose-secret-789', next: '/accounts' });
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.get('location'), '/accounts');
+    const cookie = (res.headers.get('set-cookie') || '').split(';')[0];
+    assert.match(cookie, /^ptcgl_admin_session=/);
+
+    res = await fetch(app.url + '/accounts', { headers: { Cookie: cookie } });
+    assert.equal(res.status, 200);
+    assert.ok((await res.text()).includes('已登录管理员：compose-admin'));
+
+    res = await postForm('/admin/logout', {}, { Cookie: cookie });
+    assert.equal(res.status, 302);
+  } finally {
+    await app.close();
+  }
+});

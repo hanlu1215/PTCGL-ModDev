@@ -17,8 +17,9 @@ BepInEx 与插件目录中，可随时卸载恢复原版。
      使用 HTTPS 自签证书时，先在“HTTPS 证书”区选择随包证书并点击“安装证书（信任）”，卸载时可一键移除。
    私服账号规则：仅 hanlu1215 为满级满资源超级账号，其他注册账号按新账号开始（1 级、0 经验、真实排位初始分，
    赠送初始热门卡组与默认装扮）。好友对战 / 匹配需要服务端同时挂载 ./rainier-data 与 ./managed 目录。
-   账号管理页面（修改用户名、昵称与重置其他账号密码）仅超级管理员可访问，需在 /admin/login 输入管理员账号 admin 与随机密码；
-   管理员密码保存在服务器管理方本地，不会随客户端分发。
+   账号管理页面（修改用户名、昵称与重置其他账号密码）仅超级管理员可访问，需在 /admin/login 输入管理员账号与密码；
+   管理员凭据可在服务端 docker-compose.yml 的 PTCGL_LAN_ADMIN_USERNAME / PTCGL_LAN_ADMIN_PASSWORD 中配置（留空使用镜像内置随机密码），
+   明文不会随客户端分发。
 5. 直接启动游戏 Pokemon TCG Live.exe（不要经由 Quaxly 启动器）。首次进入主菜单/卡组时会下载
    中文卡图资源包并缓存到 BepInEx\plugins\PTCGL.ChineseMod\cards-cache\，之后直接读缓存。
 
