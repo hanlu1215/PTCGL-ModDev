@@ -81,10 +81,12 @@ mkdir -p /srv/ptcgl-lan-server && cd /srv/ptcgl-lan-server
 #    environment:
 #      PTCGL_LAN_PORT: "19240"
 #      PTCGL_LAN_PUBLIC_URL: "http://192.168.100.107:19240"   # 改成 NAS/服务端实际局域网 IP
-#      PTCGL_LAN_ADMIN_USERNAME: "admin"                      # 超级管理员用户名
-#      PTCGL_LAN_ADMIN_PASSWORD: "你的随机强密码"              # 超级管理员密码（留空则用镜像内置随机密码）
 #    ports:
 #      - "19240:19240/tcp"
+#    超级管理员凭据二选一：
+#      a) 复制同目录 .env.example 为 .env，修改其中 PTCGL_LAN_ADMIN_PASSWORD；
+#      b) 或直接在 docker-compose.yml 的 environment 填写 PTCGL_LAN_ADMIN_USERNAME/PASSWORD。
+#    密码留空时使用镜像内置随机密码。
 
 # 3. 拉取并启动
 docker compose pull
@@ -331,8 +333,9 @@ rainier-data/
   设置或重置密码、直接注册新账号；
 - 管理员默认用户名为 `admin`，随机密码只在部署者本地保存明文，仓库/镜像仅包含 `server/seed/admin-credentials.json`
   中的 scrypt 加盐哈希（请勿提交明文密码）。推荐在 `docker-compose.yml` 的 `environment` 中配置
-  `PTCGL_LAN_ADMIN_USERNAME` 与 `PTCGL_LAN_ADMIN_PASSWORD`（留空则回退 seed 随机密码），修改后重建容器生效：
-  `docker compose up -d --force-recreate`。优先级为：环境变量（compose）> `data/admin-credentials.json`
+  `PTCGL_LAN_ADMIN_USERNAME` 与 `PTCGL_LAN_ADMIN_PASSWORD`，或把同目录 `.env.example` 复制为 `.env` 后修改其中密码
+  （`.env` 已被 `.gitignore` 忽略，请勿提交）；修改后重建容器生效：
+  `docker compose up -d --force-recreate`。优先级为：环境变量（compose/.env）> `data/admin-credentials.json`
   > `seed/admin-credentials.json`；直接填写在 compose 中的密码请使用引号，若密码含 `$` 需写成 `$$`（或使用 `.env`）；
   `data/admin-credentials.json` 可放置同格式 `{username,passwordSalt,passwordHash}` 作为环境变量未设置时的覆盖）；
 - 登出游戏后浏览器会回到 `/login`，输入其他用户名和密码即可切换账号，不会自动进入默认账号；
